@@ -6,8 +6,7 @@
  */
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import navBack from '../../assets/nav/nav-back.png';
-import navTopHome from '../../assets/nav/nav-top-home.png';
+import UiIcon from './ui-icon.vue';
 
 defineProps<{
   title: string;
@@ -30,10 +29,10 @@ const { t } = useI18n();
       <!-- 返回 + 主页拼成一颗胶囊，中间一条竖线；单独一个时才用小方块 -->
       <div v-if="showBack && showHome !== false" class="mtop-capsule">
         <button class="mtop-icon" type="button" :aria-label="t('nav.back')" @click="emit('back')">
-          <img :src="navBack" alt="" />
+          <UiIcon name="arrow-left" size="1.15rem" />
         </button>
         <button class="mtop-icon" type="button" :aria-label="t('nav.home')" @click="emit('home')">
-          <img :src="navTopHome" alt="" />
+          <UiIcon name="house" size="1.15rem" />
         </button>
       </div>
       <button
@@ -43,7 +42,7 @@ const { t } = useI18n();
         :aria-label="t('nav.home')"
         @click="emit('home')"
       >
-        <img :src="navTopHome" alt="" />
+        <UiIcon name="house" size="1.15rem" />
       </button>
       <button
         v-else-if="showBack"
@@ -52,7 +51,7 @@ const { t } = useI18n();
         :aria-label="t('nav.back')"
         @click="emit('back')"
       >
-        <img :src="navBack" alt="" />
+        <UiIcon name="arrow-left" size="1.15rem" />
       </button>
     </div>
 
@@ -71,11 +70,10 @@ const { t } = useI18n();
   gap: var(--space-2);
   padding: calc(var(--space-2) + env(safe-area-inset-top, 0px)) var(--space-2) var(--space-2)
     calc(var(--space-2) + env(safe-area-inset-left, 0px));
-  background: var(--c-ink);
-  color: #f7f4ec;
-  /* 顶栏与页面之间只留一条细分割线 + 极浅投影，不再靠两色硬接 */
-  border-bottom: 1px solid rgba(0, 0, 0, 0.32);
-  box-shadow: 0 2px 8px rgba(42, 46, 51, 0.10);
+  /* 纸色顶栏：跟页面同底，只在底部压一条细线（参考移动端信息类 App 的浅色导航） */
+  background: var(--c-bg);
+  color: var(--c-ink);
+  border-bottom: 1px solid var(--c-line);
 }
 
 .mtop-left {
@@ -92,14 +90,14 @@ const { t } = useI18n();
   display: flex;
   align-items: stretch;
   height: 2.4rem;
-  border: 1px solid rgba(247, 244, 236, 0.18);
+  border: 1px solid var(--c-line-strong);
   border-radius: 999px;
-  background: rgba(247, 244, 236, 0.06);
+  background: var(--c-surface);
   overflow: hidden;
 }
 
 .mtop-capsule .mtop-icon + .mtop-icon {
-  border-left: 1px solid rgba(247, 244, 236, 0.18);
+  border-left: 1px solid var(--c-line);
 }
 
 .mtop-icon {
@@ -113,23 +111,19 @@ const { t } = useI18n();
   cursor: pointer;
   transition: background 140ms ease;
 }
-.mtop-icon:hover { background: rgba(247, 244, 236, 0.14); }
+.mtop-icon:hover { background: var(--c-accent-soft); }
 
 /* 只有单个按钮时才自带边框与圆角 */
 .mtop-icon.solo {
   width: 2.4rem;
-  border: 1px solid rgba(247, 244, 236, 0.16);
+  border: 1px solid var(--c-line-strong);
   border-radius: var(--radius-s);
-  background: rgba(247, 244, 236, 0.06);
+  background: var(--c-surface);
 }
-.mtop-icon.solo:hover { border-color: rgba(247, 244, 236, 0.3); }
+.mtop-icon.solo:hover { border-color: var(--c-accent); color: var(--c-accent); }
 
-.mtop-icon img {
-  height: 1.2rem;
-  width: auto;
-  display: block;
-  opacity: 0.94;
-}
+.mtop-icon { color: var(--c-ink-soft); }
+.mtop-icon:hover { color: var(--c-accent); }
 
 .mtop-title {
   position: absolute;
@@ -174,9 +168,7 @@ const { t } = useI18n();
     height: 2.2rem;
   }
   .mtop-icon.solo { width: 2.2rem; }
-  .mtop-icon img {
-    height: 1.05rem;
-  }
+
   .mtop-title.has-icons { max-width: calc(100% - 12rem); }
   .mtop-title {
     font-size: 0.95rem;
@@ -184,5 +176,7 @@ const { t } = useI18n();
   }
 }
 </style>
+
+
 
 
