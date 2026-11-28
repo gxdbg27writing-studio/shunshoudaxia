@@ -1,13 +1,36 @@
 /* 顺手大匣 · 墨主题（0.1.0 唯一主题）
    颜色与字号全部走变量，后续主题切换只替换变量。 */
 
+/* 两款随包离线字体，均 OFL 许可（许可见同目录 OFL-LXGWWenKai.txt）：
+   - 行书：钟齐志莽行书，只截了「顺手大匣」四个字，专供品牌名与印章
+   - 行楷：霞鹜文楷 Lite，覆盖 GB2312，全站正文与标题都用它
+   不联网、不走 CDN，断网也照常显示。 */
+@font-face {
+  font-family: "SSDX Xingshu";
+  src: url("../../assets/fonts/brand-xingshu.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SSDX Xingkai";
+  src: url("../../assets/fonts/wenkai-lite.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   /* 字号档位：small 0.92 / medium 1 / large 1.14 */
   --fs-scale: 1;
   --fs-base: calc(16px * var(--fs-scale));
 
-  --font-body: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
-  --font-ui: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  /* 品牌名与印章走行书，其余文字走行楷 */
+  --font-brand: "SSDX Xingshu", "STXingkai", "KaiTi", cursive;  --font-body: "SSDX Xingkai", "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --font-ui: "SSDX Xingkai", -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  /* 代码与哈希等需要等宽的少量位置，保持系统等宽，避免书法字断行 */
+  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
 
   /* 纸与墨 */
   --c-bg: #f7f4ec;
@@ -50,6 +73,11 @@ html {
   box-sizing: border-box;
 }
 
+html,
+body {
+  height: 100%;
+}
+
 body {
   margin: 0;
   background: var(--c-bg);
@@ -57,6 +85,19 @@ body {
   font-family: var(--font-ui);
   font-size: 1rem;
   line-height: 1.6;
+  /* 整页不滚动：滚动只发生在 .app 内部的 .main 容器里 */
+  overflow: hidden;
+}
+
+#app {
+  height: 100%;
+}
+
+/* 品牌名「顺手大匣」处处用行书：正文里出现时用 <span class="brand"> 或 withBrand() 包一下 */
+.brand {
+  font-family: var(--font-brand);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 
 button,

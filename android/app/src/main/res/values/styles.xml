@@ -11,10 +11,12 @@
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-        <item name="android:background">@null</item>
-        <item name="android:statusBarColor">@color/ssdxPaper</item>
+        <!-- 窗口底色跟纸色一致：边到边时导航条区域透出的是这个颜色，不是白色 -->
+        <item name="android:windowBackground">@color/ssdxInk</item>
+        <!-- 状态栏跟顶栏同色，深墨一条连着，不出现纸色 + 深色的硬接缝；图标改浅色 -->
+        <item name="android:statusBarColor">@color/ssdxInk</item>
         <item name="android:navigationBarColor">@color/ssdxPaper</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
 
@@ -24,3 +26,4 @@
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>
+

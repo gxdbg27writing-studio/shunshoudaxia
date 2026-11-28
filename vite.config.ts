@@ -9,6 +9,13 @@ export default defineConfig(() => ({
   plugins: [vue()],
 
   clearScreen: false,
+
+  build: {
+    // 目标放到较老的安卓 WebView（Chrome 87）：
+    // 否则 lightningcss 会把媒体查询压成 width>=44rem 的 Level 4 区间写法，
+    // 老 WebView 不认识，整条媒体查询直接失效（表现为桌面栏和手机栏同时乱套）
+    cssTarget: 'chrome87',
+  },
   server: {
     port: 1420,
     strictPort: true,

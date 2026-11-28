@@ -4,11 +4,16 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { kv, StorageKeys } from '../../platform/storage/kv';
 import InstallHint from '../../ui/components/install-hint.vue';
+import UiIcon from '../../ui/components/ui-icon.vue';
+import SearchField from '../../ui/components/search-field.vue';
+import EmptyState from '../../ui/components/empty-state.vue';
+import { greetingKey } from '../../core/time/greeting';
+import { prefs } from '../../ui/theme/prefs';
 
 interface MenuItem {
   id: string;
   route?: string;
-  glyph: string;
+  icon: string;
   zh: string;
   en: string;
   zhDesc: string;
@@ -17,14 +22,14 @@ interface MenuItem {
 }
 
 const MENU: MenuItem[] = [
-  { id: 'shelf', route: '/shelf', glyph: '日', zh: '商品日期', en: 'Product dates', zhDesc: '保质期与临期计算', enDesc: 'Shelf life & expiry', ready: true },
-  { id: 'unit', glyph: '秤', zh: '单位换算', en: 'Unit converter', zhDesc: '长度重量体积互转', enDesc: 'Length, weight, volume' },
-  { id: 'image', glyph: '图', zh: '图片压缩', en: 'Image compress', zhDesc: '压到指定大小', enDesc: 'Shrink to a target size' },
-  { id: 'convert', glyph: '换', zh: '格式转换', en: 'Format convert', zhDesc: '图片文档互转', enDesc: 'Swap image & doc formats' },
-  { id: 'translate', glyph: '译', zh: '语言翻译', en: 'Translate', zhDesc: '整段文字互译', enDesc: 'Paragraph translation' },
-  { id: 'calendar', glyph: '历', zh: '万年历', en: 'Calendar', zhDesc: '农历节气与节假日', enDesc: 'Lunar dates & holidays' },
-  { id: 'notes', glyph: '记', zh: '记事本', en: 'Notes', zhDesc: '随手记几笔', enDesc: 'Quick notes' },
-  { id: 'reminder', glyph: '铃', zh: '日期提醒', en: 'Reminders', zhDesc: '快到期时提醒', enDesc: 'Nudge before due' },
+  { id: 'shelf', route: '/shelf', icon: 'calendar-days', zh: '商品日期', en: 'Product dates', zhDesc: '保质期与临期计算', enDesc: 'Shelf life & expiry', ready: true },
+  { id: 'unit', route: '/convert', icon: 'scale', zh: '单位换算', en: 'Unit converter', zhDesc: '斤两钱克、尺寸亩', enDesc: 'Weight, length, area', ready: true },
+  { id: 'notes', route: '/notes', icon: 'notebook-pen', zh: '记事本', en: 'Notes', zhDesc: '随手记几笔', enDesc: 'Quick notes', ready: true },
+  { id: 'image', icon: 'image', zh: '图片压缩', en: 'Image compress', zhDesc: '压到指定大小', enDesc: 'Shrink to a target size' },
+  { id: 'convert', icon: 'arrow-left-right', zh: '格式转换', en: 'Format convert', zhDesc: '图片文档互转', enDesc: 'Swap image & doc formats' },
+  { id: 'translate', icon: 'languages', zh: '语言翻译', en: 'Translate', zhDesc: '整段文字互译', enDesc: 'Paragraph translation' },
+  { id: 'calendar', icon: 'calendar', zh: '万年历', en: 'Calendar', zhDesc: '农历节气与节假日', enDesc: 'Lunar dates & holidays' },
+  { id: 'reminder', icon: 'bell', zh: '日期提醒', en: 'Reminders', zhDesc: '快到期时提醒', enDesc: 'Nudge before due' },
 ];
 
 const router = useRouter();
@@ -52,6 +57,11 @@ const lastAction = computed(() =>
   kv.get<{ text: string; at: string } | null>(StorageKeys.lastAction, null),
 );
 
+/** 问候语：设置里可关，关掉后首页不留空位 */
+const greeting = computed(() =>
+  prefs.greeting ? t('greeting.' + greetingKey(new Date())) : '',
+);
+
 function open(item: MenuItem) {
   if (item.route) router.push(item.route);
 }
@@ -60,22 +70,21 @@ function open(item: MenuItem) {
 <template>
   <section class="home">
     <InstallHint />
+    <h2 v-if="greeting" class="greeting">{{ greeting }}</h2>
     <p v-if="lastAction" class="last">
       <span class="dot" />
       {{ t('home.lastAction') }}：{{ lastAction.text }} · {{ lastAction.at }}
     </p>
     <p v-else class="last muted">{{ t('home.noRecord') }}</p>
 
-    <label class="search">
-      <input v-model="keyword" type="search" :placeholder="t('home.search')" />
-    </label>
+    <SearchField v-model="keyword" :placeholder="t('home.search')" />
 
     <section v-if="ready.length" class="group">
       <h2 class="group-title"><span class="tick" />{{ t('home.sectionReady') }}</h2>
       <ul class="grid ready">
         <li v-for="item in ready" :key="item.id">
           <button class="card" type="button" @click="open(item)">
-            <span class="glyph">{{ item.glyph }}</span>
+            <span class="glyph"><UiIcon :name="item.icon" size="1.5rem" /></span>
             <span class="text">
               <span class="label">{{ isZh ? item.zh : item.en }}</span>
               <span class="desc">{{ isZh ? item.zhDesc : item.enDesc }}</span>
@@ -90,7 +99,7 @@ function open(item: MenuItem) {
       <ul class="grid">
         <li v-for="item in soon" :key="item.id">
           <button class="card off" type="button" disabled>
-            <span class="glyph">{{ item.glyph }}</span>
+            <span class="glyph"><UiIcon :name="item.icon" size="1.5rem" /></span>
             <span class="text">
               <span class="label">{{ isZh ? item.zh : item.en }}</span>
               <span class="desc">{{ isZh ? item.zhDesc : item.enDesc }}</span>
@@ -101,12 +110,17 @@ function open(item: MenuItem) {
       </ul>
     </section>
 
-    <p v-if="!filtered.length" class="empty">{{ t('home.empty') }}</p>
+    <EmptyState v-if="!filtered.length" kind="search" :text="t('home.empty')" />
   </section>
 </template>
 
 <style scoped>
 .home { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.greeting {
+  margin: 0; font-family: var(--font-body); font-size: 1.35rem;
+  font-weight: 400; letter-spacing: 0.06em; color: var(--c-ink); line-height: 1.5;
+}
 
 .last {
   display: flex; align-items: center; gap: var(--space-2);
@@ -115,12 +129,6 @@ function open(item: MenuItem) {
 }
 .last.muted { color: var(--c-ink-faint); }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-accent); flex: 0 0 auto; }
-
-.search input {
-  width: 100%; min-height: 2.75rem; padding: 0 var(--space-3);
-  border: 1px solid var(--c-line); border-radius: var(--radius-m);
-  background: var(--c-surface); font-size: 0.95rem;
-}
 
 /* 分组标题：细竖条 + 小标题，参考作业端首页的分区样式 */
 .group { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -166,7 +174,6 @@ function open(item: MenuItem) {
   font-size: 0.65rem; color: var(--c-ink-faint);
 }
 
-.empty { margin: 0; padding: var(--space-4); text-align: center; font-size: 0.85rem; color: var(--c-ink-faint); }
 
 @media (min-width: 44rem) {
   .grid { grid-template-columns: repeat(4, 1fr); }
@@ -182,4 +189,8 @@ function open(item: MenuItem) {
   .grid.ready .text { align-items: flex-start; text-align: left; }
 }
 </style>
+
+
+
+
 

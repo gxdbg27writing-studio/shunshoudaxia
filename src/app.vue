@@ -1,59 +1,88 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { kv, StorageKeys } from './platform/storage/kv';
-import { toggleLocale } from './i18n';
+import { Capacitor } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
+import { applyScale, readScale } from './ui/theme/scale';
 import UpdateHint from './ui/components/update-hint.vue';
-
-type Scale = 'small' | 'medium' | 'large';
-const SCALES: { key: Scale; value: number }[] = [
-  { key: 'small', value: 0.92 },
-  { key: 'medium', value: 1 },
-  { key: 'large', value: 1.14 },
-];
+import MobileTopNav from './ui/components/mobile-top-nav.vue';
+import MobileTabbar from './ui/components/mobile-tabbar.vue';
+import WelcomeModal from './ui/components/welcome-modal.vue';
+import navHomeWhite from './assets/nav/nav-home-white.png';
+import navSettingsWhite from './assets/nav/nav-settings-white.png';
+import iconArrowLeft from './assets/icons/arrow-left.svg';
 
 const NAV = [
-  { id: 'home', name: 'home', glyph: '首', key: 'nav.home' },
-  { id: 'settings', name: 'settings', glyph: '设', key: 'nav.settings' },
+  { id: 'home', name: 'home', icon: navHomeWhite, key: 'nav.home' },
+  { id: 'settings', name: 'settings', icon: navSettingsWhite, key: 'nav.settings' },
 ] as const;
 
 const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
 
-const scale = ref<Scale>(kv.get<Scale>(StorageKeys.uiScale, 'medium'));
 const year = computed(() => new Date().getFullYear());
 
 /** 设置归设置，其余（含各工具页）都算首页那一支 */
 const active = computed(() => (route.path.startsWith('/settings') ? 'settings' : 'home'));
 
 const title = computed(() => {
-  if (route.name === 'settings') return t('settings.title');
-  if (route.name === 'home') return t('nav.home');
-  return t('shelf.title');
+  const map: Record<string, string> = {
+    home: 'app.name',
+    settings: 'settings.title',
+    shelf: 'shelf.title',
+    convert: 'convert.title',
+    notes: 'notes.title',
+  };
+  return t(map[String(route.name)] ?? 'app.name');
 });
 
-function applyScale(key: Scale) {
-  const found = SCALES.find((s) => s.key === key) ?? SCALES[1];
-  document.documentElement.style.setProperty('--fs-scale', String(found.value));
+/** 顶层页只有首页与设置，其余都算工具子页（手机不挂底栏） */
+const isTopLevel = computed(() => route.name === 'home' || route.name === 'settings');
+
+/** 换页时把内容区滚回顶部：滚动容器自己管滚动位置，不依赖浏览器 */
+const mainEl = ref<HTMLElement | null>(null);
+watch(
+  () => route.fullPath,
+  () => nextTick(() => { if (mainEl.value) mainEl.value.scrollTop = 0; }),
+);
+
+/** 手机顶栏：工具子页给返回图标，同时保留主页图标 */
+const canBack = computed(() => !isTopLevel.value);
+
+function goBack() {
+  // 有历史就退一步，直接落到子页（刷新/深链）时回首页兜底
+  if (window.history.state?.back) router.back();
+  else router.push({ name: 'home' });
 }
 
-function setScale(key: Scale) {
-  scale.value = key;
-  applyScale(key);
-  kv.set(StorageKeys.uiScale, key);
-}
+onMounted(() => {
+  applyScale(readScale());
+  bindNativeBack();
+});
 
-onMounted(() => applyScale(scale.value));
+/** 安卓系统返回键：子页回上一页，设置在设置页回首页，首页才真正退出 */
+async function bindNativeBack() {
+  if (!Capacitor.isNativePlatform()) return;
+  await CapApp.addListener('backButton', () => {
+    if (!isTopLevel.value) {
+      goBack();
+      return;
+    }
+    if (route.name === 'settings') {
+      go('home');
+      return;
+    }
+    CapApp.exitApp();
+  });
+}
 
 function go(name: string) {
   router.push({ name });
 }
 
-function onLang() {
-  toggleLocale();
-}
+
 </script>
 
 <template>
@@ -74,7 +103,7 @@ function onLang() {
           :class="{ on: active === item.id }"
           @click="go(item.name)"
         >
-          <span class="side-glyph">{{ item.glyph }}</span>
+          <span class="side-glyph"><img :src="item.icon" alt="" /></span>
           <span class="side-label">{{ t(item.key) }}</span>
         </button>
       </nav>
@@ -82,64 +111,65 @@ function onLang() {
       <p class="side-foot">0.1.0<br />GPL-3.0</p>
     </aside>
 
-    <div class="shell">
+    <div class="shell" :class="{ 'shell--sub': !isTopLevel }">
       <header class="bar">
         <button class="bar-brand" type="button" @click="go('home')">
           <span class="seal">匣</span>
           <span class="bar-name">{{ t('app.name') }}</span>
         </button>
-        <h1 class="bar-title">{{ title }}</h1>
-
-        <div class="tools">
-          <div class="scale" role="group" :aria-label="t('settings.scale')">
-            <button
-              v-for="s in SCALES"
-              :key="s.key"
-              type="button"
-              :class="{ on: scale === s.key }"
-              @click="setScale(s.key)"
-            >
-              {{ t('settings.' + s.key) }}
-            </button>
-          </div>
-          <button class="lang" type="button" @click="onLang">{{ t('settings.lang') }}</button>
-        </div>
+        <!-- 桌面没有系统返回键，子页在页名左侧给一个返回按钮 -->
+        <button
+          v-if="!isTopLevel"
+          class="bar-back"
+          type="button"
+          :aria-label="t('nav.back')"
+          @click="goBack"
+        >
+          <img class="back-icon" :src="iconArrowLeft" alt="" />{{ t('nav.back') }}
+        </button>
+        <h1 class="bar-title" :class="{ 'is-brand': title === t('app.name') }">{{ title }}</h1>
       </header>
+
+      <div class="only-mobile">
+        <MobileTopNav
+          :title="title"
+          :show-back="canBack"
+          :show-home="!isTopLevel"
+          @back="goBack"
+          @home="go('home')"
+        />
+      </div>
 
       <UpdateHint />
 
-      <main class="main">
-        <router-view />
+      <main ref="mainEl" class="main">
+        <div class="main-inner">
+          <router-view />
+        </div>
       </main>
 
       <footer class="foot">
-        <span>GPL-3.0 · {{ year }} 顺手大匣</span>
+        <span>GPL-3.0 · {{ year }} <span class="brand">{{ t('app.name') }}</span></span>
         <span class="local">数据只在本机</span>
       </footer>
+
+      <!-- 手机：底部导航只在首页/设置这两个顶层页出现，工具子页改由顶栏返回 -->
+      <div v-if="isTopLevel" class="only-mobile">
+        <MobileTabbar :active="active" @nav="go" />
+      </div>
     </div>
 
-    <!-- 手机：底部导航 -->
-    <nav class="tabbar" :aria-label="t('nav.menu')">
-      <button
-        v-for="item in NAV"
-        :key="item.id"
-        type="button"
-        class="tab"
-        :class="{ on: active === item.id }"
-        @click="go(item.name)"
-      >
-        <span class="tab-glyph">{{ item.glyph }}</span>
-        <span class="tab-label">{{ t(item.key) }}</span>
-      </button>
-    </nav>
+    <!-- 首次启动说一句话，把用户指到设置里的教程 -->
+    <WelcomeModal />
   </div>
 </template>
 
 <style scoped>
 .app {
-  /* 100dvh 跟随移动端地址栏收放，避免底部被裁 */
-  min-height: 100vh;
-  min-height: 100dvh;
+  /* 视口高度固定，整页不滚动；滚动只发生在 .main 里 */
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   display: flex;
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
@@ -169,7 +199,7 @@ function onLang() {
   width: 2.4rem; height: 2.4rem; display: grid; place-items: center;
   border: 1px solid var(--c-line-strong); border-radius: var(--radius-s);
   background: var(--c-surface); color: var(--c-accent);
-  font-family: var(--font-body); font-size: 1.2rem; line-height: 1;
+  font-family: var(--font-brand); font-size: 1.35rem; line-height: 1;
 }
 
 /* 侧栏在深色底上，印章换成浅色描边 */
@@ -180,33 +210,37 @@ function onLang() {
 }
 
 .side-name {
-  font-family: var(--font-body); font-size: 0.66rem; letter-spacing: 0.06em;
-  color: rgba(247, 244, 236, 0.62);
+  font-family: var(--font-brand); font-size: 0.78rem; letter-spacing: 0.04em;
+  color: rgba(247, 244, 236, 0.72);
 }
 
 .side-nav { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; padding: 0 0.4rem; }
 
 .side-item {
+  position: relative;
   width: 100%; padding: 0.55rem 0 0.5rem;
   display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
   border: 1px solid transparent; border-radius: var(--radius-s);
   background: transparent; color: rgba(247, 244, 236, 0.78);
   cursor: pointer; transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
 }
-.side-item:hover { background: rgba(247, 244, 236, 0.08); color: #fff; }
+.side-item:hover { color: #fff; }
 .side-item.on {
-  background: var(--c-accent);
-  border-color: rgba(247, 244, 236, 0.22);
+  border-color: transparent;
+  background: transparent;
   color: #fff;
-  box-shadow: inset 3px 0 0 #f7f4ec;
 }
+.side-item.on::before {
+  content: ''; position: absolute; left: 0.1rem; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 1.45rem; border-radius: 2px; background: #f7f4ec;
+}
+.side-item.on .side-label { font-weight: 600; }
 
 .side-glyph {
   width: 1.9rem; height: 1.9rem; display: grid; place-items: center;
-  border-radius: 50%; background: rgba(247, 244, 236, 0.12);
-  font-family: var(--font-body); font-size: 0.95rem; line-height: 1;
 }
-.side-item.on .side-glyph { background: rgba(247, 244, 236, 0.22); }
+.side-glyph img { height: 1.15rem; width: auto; display: block; opacity: 0.82; }
+.side-item.on .side-glyph img { opacity: 1; }
 
 .side-label { font-size: 0.72rem; letter-spacing: 0.04em; }
 
@@ -217,10 +251,11 @@ function onLang() {
 
 /* ---------- 内容区 ---------- */
 
-.shell { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.shell { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 
 .bar {
-  position: sticky; top: 0; z-index: 10;
+  position: relative; z-index: 10;
+  flex: 0 0 auto;
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
   padding: calc(var(--space-3) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-3);
   background: color-mix(in srgb, var(--c-bg) 88%, transparent);
@@ -232,80 +267,79 @@ function onLang() {
   display: flex; align-items: center; gap: var(--space-2);
   background: none; border: 0; padding: 0; cursor: pointer;
 }
-.bar-name { font-family: var(--font-body); font-size: 1rem; letter-spacing: 0.1em; color: var(--c-ink); }
+.bar-name { font-family: var(--font-brand); font-size: 1.16rem; letter-spacing: 0.1em; color: var(--c-ink); }
 
 .bar-title {
   display: none;
-  margin: 0; font-family: var(--font-body); font-size: 1.05rem; font-weight: 400;
-  letter-spacing: 0.14em; color: var(--c-ink);
+  margin: 0; font-family: var(--font-body); font-size: 1.1rem; font-weight: 400;
+  letter-spacing: 0.08em; color: var(--c-ink);
 }
+.bar-title.is-brand { font-family: var(--font-brand); font-size: 1.28rem; letter-spacing: 0.1em; }
 
-.tools { display: flex; align-items: center; gap: var(--space-2); }
-
-.scale {
-  display: flex; border: 1px solid var(--c-line); border-radius: var(--radius-s);
-  overflow: hidden; background: var(--c-surface);
+/* 桌面返回：胶囊小按钮，绝对定位在左侧，页名保持真居中 */
+.bar-back {
+  display: none;
+  position: absolute;
+  left: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  align-items: center;
+  gap: 0.3rem;
+  height: 2.2rem;
+  padding: 0 0.9rem 0 0.7rem;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 999px;
+  background: var(--c-surface);
+  color: var(--c-ink-soft);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease;
 }
-.scale button {
-  min-width: 2.25rem; min-height: 2.25rem; border: 0; background: transparent;
-  color: var(--c-ink-soft); cursor: pointer; font-size: 0.85rem; transition: background 120ms ease;
-}
-.scale button.on { background: var(--c-accent); color: #fff; }
+.bar-back:hover { border-color: var(--c-accent); color: var(--c-accent); }
+.bar-back .back-icon { width: 1rem; height: 1rem; display: block; }
 
-.lang {
-  min-height: 2.25rem; padding: 0 var(--space-3);
-  border: 1px solid var(--c-line); border-radius: var(--radius-s);
-  background: var(--c-surface); color: var(--c-ink-soft); cursor: pointer; font-size: 0.85rem;
+.main {
+  flex: 1 1 auto; min-height: 0; width: 100%;
+  overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
-
-.main { flex: 1; width: 100%; max-width: 62rem; margin: 0 auto; padding: var(--space-4); }
+.main-inner { max-width: 62rem; margin: 0 auto; padding: var(--space-4); min-width: 0; }
 
 .foot {
+  flex: 0 0 auto;
   display: flex; justify-content: center; gap: var(--space-3);
   padding: var(--space-3) var(--space-4) var(--space-4);
   font-size: 0.75rem; color: var(--c-ink-faint);
 }
 
-/* ---------- 手机底部导航 ---------- */
+/* ---------- 手机导航：顶部自定义栏 + 底部图标 tab ---------- */
 
-.tabbar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  display: flex;
-  padding: 0.35rem 0 calc(0.35rem + env(safe-area-inset-bottom, 0px));
-  background: var(--c-surface);
-  border-top: 1px solid var(--c-line);
-}
-
-.tab {
-  flex: 1; min-height: 3rem;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.18rem;
-  border: 0; background: none; color: var(--c-ink-faint);
-  cursor: pointer; transition: color 140ms ease;
-}
-
-.tab-glyph {
-  width: 1.55rem; height: 1.55rem; display: grid; place-items: center;
-  border-radius: 50%; font-family: var(--font-body); font-size: 0.9rem; line-height: 1;
-  background: transparent; color: inherit; transition: background 140ms ease, color 140ms ease;
-}
-.tab.on { color: var(--c-accent); }
-.tab.on .tab-glyph { background: var(--c-accent-soft); }
-.tab-label { font-size: 0.74rem; letter-spacing: 0.04em; }
-.tab.on .tab-label { font-weight: 500; }
+/* 桌面只留侧栏 + 吸顶标题，手机只留深墨顶栏 + 底部 tab */
+.only-mobile { display: none; }
 
 @media (max-width: 43.99rem) {
-  /* 手机：底部导航占位，避免最后一条内容被遮住 */
-  .shell { padding-bottom: calc(3.7rem + env(safe-area-inset-bottom, 0px)); }
-  .bar { padding: calc(var(--space-2) + env(safe-area-inset-top, 0px)) var(--space-3) var(--space-2); }
-  .main { padding: var(--space-3); }
+  /* 底栏是 .shell 的固定一员，不再需要给内容留占位 */
+  .main-inner { padding-bottom: var(--space-4); }
+  .bar { display: none; }
+  .only-mobile { display: block; }
+  .main-inner { padding: var(--space-3); }
   .foot { display: none; }
 }
 
 @media (min-width: 44rem) {
-  .tabbar { display: none; }
   .side { display: flex; }
+  .bar { justify-content: center; }
   .bar-brand { display: none; }
   .bar-title { display: block; }
+  .bar-back { display: inline-flex; }
 }
 </style>
+
+
+
+
+
+
+
 

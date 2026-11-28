@@ -5,6 +5,10 @@ import { evaluateRow, fmtDate, todayParts } from '../../core/date/shelf';
 import { parseBatch, type BatchResult } from '../../core/date/batch';
 import type { EvalOptions, RawRow, YMD } from '../../core/date/types';
 import { kv, StorageKeys } from '../../platform/storage/kv';
+import iconX from '../../assets/icons/x.svg';
+import iconPaste from '../../assets/icons/clipboard-paste.svg';
+import EmptyState from '../../ui/components/empty-state.vue';
+import iconMinus from '../../assets/icons/minus.svg';
 
 interface Item {
   id: string;
@@ -236,7 +240,7 @@ function remainText(r: Row): string {
 
     <div class="batch">
       <button class="batch-toggle" type="button" :aria-expanded="showBatch" @click="toggleBatch">
-        <span aria-hidden="true">{{ showBatch ? '−' : '+' }}</span>
+        <img class="bicon" :src="showBatch ? iconMinus : iconPaste" alt="" />
         {{ t('batch.toggle') }}
       </button>
 
@@ -309,11 +313,13 @@ function remainText(r: Row): string {
         <span class="exp col-exp">{{ r.expText }}</span>
         <span class="remain col-remain">{{ remainText(r) }}</span>
         <span class="badge col-badge">{{ t('shelf.status.' + r.status) }}</span>
-        <button class="del" type="button" :aria-label="t('common.remove')" @click="remove(r.id)">×</button>
+        <button class="del" type="button" :aria-label="t('common.remove')" @click="remove(r.id)">
+          <img :src="iconX" alt="" />
+        </button>
       </div>
     </div>
 
-    <p v-else class="empty">{{ t('shelf.empty') }}</p>
+    <EmptyState v-else :text="t('shelf.empty')" />
   </section>
 </template>
 
@@ -339,19 +345,22 @@ function remainText(r: Row): string {
 .form {
   display: grid; gap: var(--space-2); padding: var(--space-3);
   border: 1px solid var(--c-line); border-radius: var(--radius-m); background: var(--c-surface);
+  /* 单列：minmax(0,1fr) 让列宽跟着容器走，不被输入框的固有宽度撑开 */
+  grid-template-columns: minmax(0, 1fr);
 }
 .form input {
+  width: 100%; min-width: 0;
   min-height: 2.75rem; padding: 0 var(--space-3);
   border: 1px solid var(--c-line); border-radius: var(--radius-s);
   background: var(--c-bg); font-size: 0.95rem;
 }
-.actions { display: flex; gap: var(--space-2); }
+.actions { display: flex; gap: var(--space-2); min-width: 0; }
 .mode {
-  flex: 1; min-height: 2.75rem; border: 1px solid var(--c-line);
+  flex: 1; min-width: 0; min-height: 2.75rem; border: 1px solid var(--c-line);
   border-radius: var(--radius-s); background: var(--c-surface-2); cursor: pointer; font-size: 0.85rem;
 }
 .add {
-  flex: 1; min-height: 2.75rem; border: 1px solid var(--c-accent);
+  flex: 1; min-width: 0; min-height: 2.75rem; border: 1px solid var(--c-accent);
   border-radius: var(--radius-s); background: var(--c-accent); color: #fff; cursor: pointer; font-size: 0.95rem;
 }
 .error { margin: 0; font-size: 0.8rem; color: var(--c-danger); }
@@ -365,6 +374,7 @@ function remainText(r: Row): string {
   background: transparent; color: var(--c-ink-soft); font-size: 0.85rem; cursor: pointer;
 }
 .batch-toggle span { color: var(--c-accent); font-weight: 700; }
+.batch-toggle .bicon { width: 0.95rem; height: 0.95rem; display: block; opacity: 0.85; }
 
 .batch-body {
   display: flex; flex-direction: column; gap: var(--space-2);
@@ -447,13 +457,14 @@ function remainText(r: Row): string {
 
 .del {
   width: 1.6rem; height: 1.6rem; border: 0; background: none;
-  color: var(--c-ink-faint); cursor: pointer; font-size: 1rem; line-height: 1;
+  display: grid; place-items: center; color: var(--c-ink-faint); cursor: pointer; padding: 0;
 }
+.del img { width: 0.9rem; height: 0.9rem; display: block; opacity: 0.55; }
+.del:hover img { opacity: 1; }
 
-.empty { margin: var(--space-4) 0; text-align: center; color: var(--c-ink-faint); font-size: 0.85rem; }
 
 @media (min-width: 44rem) {
-  .form { grid-template-columns: 1fr 1fr; }
+  .form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .form .actions { grid-column: span 2; }
 
   .thead, .tr {
@@ -464,11 +475,12 @@ function remainText(r: Row): string {
   .meta { display: none; }
   .exp, .remain { font-size: 0.82rem; color: var(--c-ink-soft); white-space: nowrap; }
 }
-/* 桌面头部已显示页名，页内不再重复大标题 */
-@media (min-width: 44rem) {
-  .head h2 { display: none; }
-  .head { gap: 0; }
-}
+/* 顶栏（手机）与侧栏头部（桌面）都已显示页名，页内不再重复大标题 */
+.head h2 { display: none; }
+.head { gap: 0; }
 </style>
+
+
+
 
 

@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { kv, StorageKeys } from '../../platform/storage/kv';
+import iconX from '../../assets/icons/x.svg';
 import { isNativeShell } from '../../platform/storage/backend';
 import {
   detectPlatform,
@@ -73,7 +74,9 @@ function close() {
     <p class="text">{{ message }}</p>
     <div class="ops">
       <button v-if="canPrompt" class="act" type="button" @click="install">{{ t('pwa.install') }}</button>
-      <button class="close" type="button" :aria-label="t('common.close')" @click="close">×</button>
+      <button class="close" type="button" :aria-label="t('common.close')" @click="close">
+        <img :src="iconX" alt="" />
+      </button>
     </div>
   </div>
 </template>
@@ -96,7 +99,9 @@ function close() {
 }
 .close {
   width: 2rem; height: 2rem; border: 0; background: none;
-  color: var(--c-ink-faint); font-size: 1rem; cursor: pointer;
+  display: grid; place-items: center; color: var(--c-ink-faint); cursor: pointer; padding: 0;
 }
+.close img { width: 0.9rem; height: 0.9rem; display: block; opacity: 0.55; }
+.close:hover img { opacity: 1; }
 </style>
 

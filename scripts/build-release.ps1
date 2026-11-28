@@ -20,7 +20,8 @@
   跳过网页通用包。
 
 .PARAMETER Publish
-  构建完成后把正式包复制到 D:\下载\顺手大匣-{版本}\（文件名转中文可读），供直接交付。
+  构建完成后把正式包复制到 D:\下载\顺手大匣-{版本}\build-{yyyyMMdd-HHmm}\，供直接交付。
+  正式包文件名固定不带时间戳，靠这层时间戳文件夹区分每次迭代；版本根目录不再直接放散包。
 
 .PARAMETER KeystorePass
   安卓签名库密码，默认 ssdx2026。
@@ -179,6 +180,10 @@ if (-not $SkipAndroid) {
 
 # ---------- 桌面 ----------
 if (-not $SkipDesktop) {
+  # tauri-build 只在 build.rs 变更时才重跑，换了 icon.ico 后 exe 里仍会留着上次生成的图标资源。
+  # 每次构建前戳一下时间戳，逼它重新生成本地资源，避免便携版/安装包装着旧图标。
+  (Get-Item 'src-tauri\build.rs').LastWriteTime = Get-Date
+
   Invoke-Step "构建桌面（Tauri，msi + exe）" { & npx tauri build }
 
   $msi = Get-ChildItem 'src-tauri\target\release\bundle\msi' -Filter '*.msi' |
@@ -186,7 +191,8 @@ if (-not $SkipDesktop) {
   if (-not $msi) { throw "没找到桌面 msi 产物" }
   $exe = 'src-tauri\target\release\shunshoudaxia.exe'
   $msiOut = "$outDir\windows\ShunshouDaxia_${Version}_x64.msi"
-  $exeOut = "$outDir\windows\ShunshouDaxia-${Version}-portable.exe"
+  # 便携版故意用中文名：同名文件被覆盖时资源管理器常按旧路径沿用图标缓存，换个文件名能直接显示新图标
+  $exeOut = "$outDir\windows\顺手大匣-${Version}-便携版.exe"
 
   Copy-Item -LiteralPath $msi.FullName -Destination $msiOut -Force
   Copy-Item -LiteralPath $exe -Destination $exeOut -Force
@@ -219,12 +225,20 @@ Invoke-Step "生成 SHA256SUMS 与构建信息" {
 
 # ---------- 交付副本 ----------
 if ($Publish) {
-  $pubDir = "D:\下载\顺手大匣-$Version"
+  # 包名不带时间戳，就用一层时间戳文件夹区分每次迭代，避免跟上一版混在一起
+  $verDir = "D:\下载\顺手大匣-$Version"
+  $stamp = $startedAt.ToString('yyyyMMdd-HHmm')
+  $pubDir = Join-Path $verDir "build-$stamp"
   Invoke-Step "同步到交付目录 $pubDir" {
+    # 同一分钟重跑：先删掉这个时间戳文件夹，保证里面只有本次产物
+    if (Test-Path -LiteralPath $pubDir) { Remove-Item -LiteralPath $pubDir -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $pubDir | Out-Null
+    # 版本根目录不再放散包：清掉以前直接铺在这里的旧文件（历史 build-* 文件夹保留）
+    Get-ChildItem -LiteralPath $verDir -File -ErrorAction SilentlyContinue | Remove-Item -Force
+
     if (Test-Path "$outDir\windows\ShunshouDaxia_${Version}_x64.msi") {
       Copy-Item "$outDir\windows\ShunshouDaxia_${Version}_x64.msi" "$pubDir\ShunshouDaxia_${Version}_x64.msi" -Force
-      Copy-Item "$outDir\windows\ShunshouDaxia-${Version}-portable.exe" "$pubDir\ShunshouDaxia-${Version}-portable.exe" -Force
+      Copy-Item "$outDir\windows\顺手大匣-${Version}-便携版.exe" "$pubDir\顺手大匣-${Version}-便携版.exe" -Force
     }
     if (Test-Path "$outDir\android\shunshoudaxia-$Version.apk") {
       Copy-Item "$outDir\android\shunshoudaxia-$Version.apk" "$pubDir\顺手大匣-$Version.apk" -Force
@@ -234,6 +248,7 @@ if ($Publish) {
     }
     Copy-Item "$outDir\SHA256SUMS.txt" $pubDir -Force
   }
+  Write-Host "本次交付目录：$pubDir" -ForegroundColor Yellow
 }
 
 Write-Host ""
