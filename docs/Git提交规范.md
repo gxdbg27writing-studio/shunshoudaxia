@@ -10,17 +10,43 @@
 
 | 分支 | 角色 | 谁能进来 | 生命周期 |
 | --- | --- | --- | --- |
-| `dev` | 开发主线，日常提交都落这里 | 功能 / 修复提交直接提，文档分支合进来 | 长期存在，不删 |
-| `main` | 发布主干，只放「可对外发版」的树 | **只接受从 `dev` 整体合并**，不在上面写功能提交 | 长期存在，每次发版打 tag |
-| `docs/<主题>` | 纯文档 / 规范 / 说明类改动 | 从 `dev` 切出，写完合回 `dev` | 合完即删 |
-| `fix/<主题>` | 需要多人交接或跨天的修补 | 可选；单点小修直接提 `dev` 也行 | 合完即删 |
+| `dev` | 开发主线，日常开发都落这里 | **只接受 PR 合入**，由仓库所有者（`meng5536`）批准；所有者本人有 bypass，可应急直推 | 长期存在，不删 |
+| `main` | 发布主干，只放「可对外发版」的树 | **只接受从 `dev` 来的 PR**，所有者批准 + 打 tag，不在上面写功能提交 | 长期存在，每次发版打 tag |
+| `feat/<主题>` | 功能开发 | 协作者从 `dev` 切出，写完开 PR 回 `dev` | PR 合并后删 |
+| `docs/<主题>` | 纯文档 / 规范 / 说明类改动 | 同上，走 PR 回 `dev` | 合完即删 |
+| `fix/<主题>` | 需要交接或跨天的修补 | 同上，走 PR 回 `dev` | 合完即删 |
 
 规则：
 
 1. **首版先走 `dev`**。0.1.0 阶段 `dev` 是唯一开发入口，功能没验收完不进 `main`。
-2. **`dev` 稳定后才准进 `main`**。进 `main` 的动作就是一次发布：合并 → 打 tag → 推。
+2. **`dev` 稳定后才准进 `main`**。进 `main` 的动作就是一次发布：PR → 批准 → 合并 → 打 tag → 推。
 3. **`main` 上永远不要出现「改了一行又没发版」的提交**。要改就回 `dev` 改，等下一个版本一起发。
 4. 分支命名全小写 + 中划线，中文主题也写成 `docs/代码规范`、`fix/顶栏配色` 这种形式即可，不要用 `tmp`、`test1`、`new`。
+5. **`dev` / `main` 都不许直推**（所有者 bypass 除外）。协作者只能把改动推到自己的 `feat/*`、`docs/*`、`fix/*` 分支，然后开 PR 等批。
+
+### 远端权限与审核（已开启的规则集）
+
+仓库 `meng5536/shunshoudaxia` 上有两个 Ruleset，都处于 `active`：
+
+| 规则集 | 目标 | 规则 |
+| --- | --- | --- |
+| `dev`（id 28288083） | `refs/heads/dev` | 禁止删除分支、禁止非快进推送（禁强推）、**必须走 PR**：至少 1 个批准、推送后旧批准作废、需解决全部讨论串 |
+| `main`（id 28307930） | `refs/heads/main` | 同上 |
+
+- **只有仓库所有者 `meng5536` 能批、能合**。协作者加进来时给 **Write** 角色（不要给 Admin / Maintain，那两个能改规则）；Write 角色只能推自己的分支、开 PR，PR 必须拿到 1 个批准才能合 —— 而 GitHub 不允许自己批自己的 PR，所以协作者无法自行合并。
+- **所有者本人是 `bypass_actors`（mode: always）**。这是有意留的：单人仓库如果强制「1 个批准」，所有者自己的 PR 没人能批，会把自己锁死。所以自己的改动可以直接合 / 应急直推，别人的改动一律要你点批准。
+- 改规则只在 GitHub 网页 `Settings → Rules → Rulesets` 操作，改完同步更新本表。
+
+### 协作者的标准动作
+
+```bash
+git switch -c feat/单位换算加强   # 从最新 dev 切出
+# ... 改代码、提交 ...
+git push -u origin feat/单位换算加强
+# 然后到 GitHub 开 PR：base = dev，等所有者批准后由所有者合并
+```
+
+PR 里要写清：改了什么、为什么、怎么验的（真机截图 / 测试结果）。批准前所有者会先看这三项。
 
 ### 规范 / 文档类改动必须走分支提交
 
@@ -120,23 +146,28 @@ git commit -m "fix(安卓): 顶部改为纸色浅导航，去深色大块" -m "-
 
 ## 五、推送与合并
 
+因为 `dev` / `main` 都开了「必须走 PR」，日常分支不能直推（所有者 bypass 除外）。分两种情况操作：
+
 ```bash
-# 日常
-git add <文件>
-git commit -m "fix(界面): ..."
+# 协作者：推自己的分支 + 开 PR
+git push -u origin feat/<主题>     # PR base=dev，等所有者批准后由所有者合并
+
+# 所有者自己开发：本地提交后直接合入 dev 也可（bypass），或演练一遍审核走 PR
+git switch dev && git pull --ff-only
+git merge --ff-only feat/<主题>
 git push origin dev
 
-# 发布：dev → main
+# 发布：dev → main（建议走 PR，批准后合并，再打 tag）
 git switch dev && git pull --ff-only
-git switch main
-git merge --no-ff dev -m "release(0.1.0): dev 合入 main"
 git tag -a v0.1.0 -m "顺手大匣 0.1.0 · 三端首版"
-git push origin main --tags
+git push origin v0.1.0
 ```
+
+发布 PR 由 `dev` 指向 `main`，标题写 `release(<版本>): dev 合入 main`，正文列出本次含哪些提交与产物；批准合并后再在 `main` 上打 tag。
 
 规则：
 
-1. **只推 `dev` 日常提交**；`main` 只在发布时推。
+1. **`dev` 只收 PR**（本人 bypass 可直接合）；`main` 只在发布时通过 PR 从 `dev` 进来，tag 打在 `main` 上。
 2. 发布合并用 `--no-ff`，保留「这次发布包含哪些提交」的合并点；日常文档/修复合 `dev` 用 `--ff-only`，历史保持直线。
 3. tag 命名 `v<主版本>.<次版本>.<修订>`（`v0.1.0`），用附注 tag（`-a`），消息写版本号 + 一句范围。**tag 只打在 `main` 上**。
 4. 禁止 `git push --force` 到 `dev` / `main`。确实要改已推送的提交，先确认没有别人基于它工作，再单独说明。
@@ -195,3 +226,5 @@ git push origin dev              # 日常推
 git merge --ff-only docs/<主题>   # 文档合回 dev
 git tag -a v0.1.0 -m "顺手大匣 0.1.0"   # 只在 main
 ```
+
+
