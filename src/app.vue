@@ -170,6 +170,7 @@ function go(name: string) {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  /* 顶到系统栏的那条缝由原生主题 android:background 兜底，见 styles.xml */
   display: flex;
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
@@ -335,6 +336,10 @@ function go(name: string) {
   .bar-back { display: inline-flex; }
 }
 </style>
+
+
+
+
 
 
 

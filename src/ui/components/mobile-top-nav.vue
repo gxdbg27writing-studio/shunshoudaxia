@@ -73,7 +73,9 @@ const { t } = useI18n();
     calc(var(--space-2) + env(safe-area-inset-left, 0px));
   background: var(--c-ink);
   color: #f7f4ec;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18), 0 2px 10px rgba(42, 46, 51, 0.12);
+  /* 顶栏与页面之间只留一条细分割线 + 极浅投影，不再靠两色硬接 */
+  border-bottom: 1px solid rgba(0, 0, 0, 0.32);
+  box-shadow: 0 2px 8px rgba(42, 46, 51, 0.10);
 }
 
 .mtop-left {
@@ -182,4 +184,5 @@ const { t } = useI18n();
   }
 }
 </style>
+
 

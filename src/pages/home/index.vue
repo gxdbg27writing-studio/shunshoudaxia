@@ -159,11 +159,12 @@ function open(item: MenuItem) {
 .card.off { cursor: default; opacity: 0.6; }
 
 .glyph {
+  /* 不加底色方块：跟导航图标一致，只留线条图标本身 */
   width: 2.75rem; height: 2.75rem; display: grid; place-items: center;
-  border-radius: var(--radius-s); background: var(--c-accent-soft); color: var(--c-accent);
+  color: var(--c-accent);
   font-family: var(--font-body); font-size: 1.3rem; line-height: 1;
 }
-.card.off .glyph { background: var(--c-bg); color: var(--c-ink-faint); }
+.card.off .glyph { color: var(--c-ink-faint); }
 
 .text { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; text-align: center; }
 .label { font-size: 0.95rem; color: var(--c-ink); letter-spacing: 0.02em; }
@@ -189,6 +190,7 @@ function open(item: MenuItem) {
   .grid.ready .text { align-items: flex-start; text-align: left; }
 }
 </style>
+
 
 
 

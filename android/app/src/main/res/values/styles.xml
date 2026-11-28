@@ -11,8 +11,11 @@
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-        <!-- 窗口底色跟纸色一致：边到边时导航条区域透出的是这个颜色，不是白色 -->
+        <!-- 窗口 / 根视图底色都用墨色：加载期和系统栏边缘都跟顶栏连成一片，不闪白、不露纸白条 -->
         <item name="android:windowBackground">@color/ssdxInk</item>
+        <!-- 根视图底色：Capacitor 的根布局读的是主题的 android:background，不是 windowBackground，
+             这一项才是「状态栏与顶栏之间那条纸色夹层」的真正来源 -->
+        <item name="android:background">@color/ssdxInk</item>
         <!-- 状态栏跟顶栏同色，深墨一条连着，不出现纸色 + 深色的硬接缝；图标改浅色 -->
         <item name="android:statusBarColor">@color/ssdxInk</item>
         <item name="android:navigationBarColor">@color/ssdxPaper</item>
@@ -26,4 +29,9 @@
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>
+
+
+
+
+
 
