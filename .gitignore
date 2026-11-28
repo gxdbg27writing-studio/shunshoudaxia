@@ -1,0 +1,50 @@
+# 依赖与构建产物
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+.pnpm-store/
+
+# Tauri
+src-tauri/target/
+src-tauri/gen/
+
+# 日志与缓存
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+.cache/
+.temp/
+
+# 环境与密钥（本项目不落任何密钥）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# 编辑器与系统
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.sw?
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 本地数据（工具产生的用户数据一律不入库）
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+release/
+
+# 安卓签名库（私钥，绝不入库）
+android/keystore/
+*.jks
+*.keystore

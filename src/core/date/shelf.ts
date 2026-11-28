@@ -1,0 +1,160 @@
+/**
+ * 商品日期内核（保质期 / 临期）
+ * 语义与 prototype/shelf-life.html 的 @core 段完全一致，改动前先跑 shelf.test.ts。
+ */
+import type {
+  EvalOptions,
+  EvalResult,
+  RawRow,
+  ShelfLife,
+  ShelfUnit,
+  YMD,
+} from './types';
+
+export function todayParts(): YMD {
+  const d = new Date();
+  return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() };
+}
+
+function daysInMonth(y: number, m: number): number {
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
+export function validDate(y: number, m: number, d: number): YMD | null {
+  if (!Number.isInteger(y) || y < 1901 || y > 2100) return null;
+  if (m < 1 || m > 12 || d < 1) return null;
+  if (d > daysInMonth(y, m)) return null;
+  return { y, m, d };
+}
+
+/** 支持 2026-11-20 / 2026-11-20 / 2026.11.20 / 20261120 / 11-20（当年） */
+export function parseDate(input: unknown): YMD | null {
+  if (input === null || input === undefined) return null;
+  const s = String(input).trim();
+  if (!s) return null;
+  let m: RegExpMatchArray | null;
+
+  m = s.match(/^(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?$/);
+  if (m) return validDate(+m[1], +m[2], +m[3]);
+
+  m = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (m) return validDate(+m[1], +m[2], +m[3]);
+
+  m = s.match(/^(\d{1,2})\s*[-/.]\s*(\d{1,2})$/);
+  if (m) return validDate(todayParts().y, +m[1], +m[2]);
+
+  return null;
+}
+
+/** 自然月加法，月末自动对齐（1月31日 + 1个月 = 2月28/29日） */
+export function addMonths(base: YMD, months: number): YMD {
+  const total = base.m - 1 + months;
+  const y = base.y + Math.floor(total / 12);
+  const m = (((total % 12) + 12) % 12) + 1;
+  const dim = daysInMonth(y, m);
+  return { y, m, d: Math.min(base.d, dim) };
+}
+
+export function addDays(base: YMD, n: number): YMD {
+  const dt = new Date(Date.UTC(base.y, base.m - 1, base.d) + n * 86400000);
+  return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+}
+
+export function diffDays(a: YMD, b: YMD): number {
+  return Math.round(
+    (Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / 86400000,
+  );
+}
+
+/** "21天" / "6个月" / "1年" / "2周" / "21 days" / "7d" */
+export function parseShelf(input: unknown): ShelfLife | null {
+  if (!input) return null;
+  const s = String(input).trim().toLowerCase().replace(/\s+/g, ' ');
+  const m = s.match(
+    /^(\d+(?:\.\d+)?)\s*(个月|月|天|日|年|周|星期|days?|months?|years?|weeks?|d|w)$/,
+  );
+  if (!m) return null;
+  const n = parseFloat(m[1]);
+  if (!isFinite(n) || n <= 0) return null;
+
+  const u = m[2];
+  let unit: ShelfUnit = 'day';
+  if (/^(个月|月|months?)$/.test(u)) unit = 'month';
+  else if (/^(年|years?)$/.test(u)) unit = 'year';
+  else if (/^(周|星期|weeks?|w)$/.test(u)) unit = 'week';
+  return { n, unit };
+}
+
+/** 由生产日 + 保质期推到期日；includeFirst=true 表示把生产当天算进去 */
+export function shelfToExpiry(prod: YMD, shelf: ShelfLife, includeFirst: boolean): YMD {
+  let exp: YMD;
+  if (shelf.unit === 'day') exp = addDays(prod, Math.round(shelf.n));
+  else if (shelf.unit === 'week') exp = addDays(prod, Math.round(shelf.n * 7));
+  else if (shelf.unit === 'year') exp = addMonths(prod, Math.round(shelf.n * 12));
+  else exp = addMonths(prod, Math.round(shelf.n));
+
+  if (includeFirst) exp = addDays(exp, -1);
+  return exp;
+}
+
+/**
+ * 临期阈值：完全由用户填写。
+ * 返回 null 表示"未设置"，此时不做临期判定。
+ */
+export function nearThreshold(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  if (!isFinite(n) || n < 0) return null;
+  return Math.round(n);
+}
+
+/**
+ * 计算一行。
+ * 状态优先级：已过期 > 临期（仅在用户设置阈值后）> 安全。
+ */
+export function evaluateRow(row: RawRow, opts: EvalOptions, today: YMD): EvalResult {
+  const prod = parseDate(row.prod);
+  if (!prod) return { ok: false, reason: 'date' };
+
+  let exp: YMD;
+  let shelf: ShelfLife | null = null;
+
+  if (row.mode === 'exp') {
+    const parsed = parseDate(row.exp);
+    if (!parsed) return { ok: false, reason: 'exp' };
+    exp = parsed;
+  } else {
+    shelf = parseShelf(row.shelf);
+    if (!shelf) return { ok: false, reason: 'shelf' };
+    exp = shelfToExpiry(prod, shelf, opts.includeFirst);
+  }
+
+  const totalDays = diffDays(prod, exp);
+  if (totalDays <= 0) {
+    return { ok: false, reason: row.mode === 'exp' ? 'exp' : 'shelf' };
+  }
+
+  const remain = diffDays(today, exp);
+  const threshold = nearThreshold(opts.thresholdDays);
+
+  const status = remain < 0 ? 'over' : threshold !== null && remain <= threshold ? 'near' : 'safe';
+  const accept = opts.acceptRule ? (remain * 3 >= totalDays * 2 ? 'yes' : 'no') : 'na';
+
+  return {
+    ok: true,
+    prod,
+    exp,
+    shelf,
+    totalDays,
+    remain,
+    threshold,
+    status,
+    dueToday: remain === 0,
+    accept,
+  };
+}
+
+export function fmtDate(p: YMD): string {
+  const pad = (n: number) => (n < 10 ? '0' + n : String(n));
+  return p.y + '-' + pad(p.m) + '-' + pad(p.d);
+}

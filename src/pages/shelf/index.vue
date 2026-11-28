@@ -1,0 +1,474 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { evaluateRow, fmtDate, todayParts } from '../../core/date/shelf';
+import { parseBatch, type BatchResult } from '../../core/date/batch';
+import type { EvalOptions, RawRow, YMD } from '../../core/date/types';
+import { kv, StorageKeys } from '../../platform/storage/kv';
+
+interface Item {
+  id: string;
+  name: string;
+  mode: 'prod' | 'exp';
+  prod: string;
+  shelf?: string;
+  exp?: string;
+  createdAt: number;
+}
+
+interface Row extends Item {
+  status: 'safe' | 'near' | 'over';
+  remain: number;
+  expText: string;
+}
+
+const items = ref<Item[]>(kv.get<Item[]>(StorageKeys.shelfItems, []));
+const threshold = ref<string>(kv.get<string>(StorageKeys.shelfOptions, '').toString());
+
+const form = ref({
+  name: '',
+  prod: '',
+  shelf: '',
+  exp: '',
+  mode: 'prod' as 'prod' | 'exp',
+});
+const error = ref('');
+const notice = ref('');
+
+const { t, locale } = useI18n();
+const today = ref<YMD>(todayParts());
+
+const options = computed<EvalOptions>(() => ({
+  thresholdDays: threshold.value === '' ? null : threshold.value,
+  includeFirst: false,
+  acceptRule: false,
+}));
+
+watch(items, (v) => kv.set(StorageKeys.shelfItems, v), { deep: true });
+watch(threshold, (v) => kv.set(StorageKeys.shelfOptions, v));
+
+/* ---------------- 批量粘贴 ---------------- */
+const showBatch = ref(false);
+const batchText = ref('');
+const parsed = ref<BatchResult | null>(null);
+
+const existingRows = computed<RawRow[]>(() =>
+  items.value.map((i) => ({ name: i.name, mode: i.mode, prod: i.prod, shelf: i.shelf, exp: i.exp })),
+);
+
+const batchPreview = computed(() => {
+  if (!parsed.value) return null;
+  const out: (Row & { line: number })[] = [];
+  const bad: { line: number; raw: string; reason: string }[] = parsed.value.issues.map((i) => ({
+    line: i.line,
+    raw: i.raw,
+    reason: t('batch.reason.' + i.reason),
+  }));
+  for (const r of parsed.value.rows) {
+    const check = evaluateRow(r.row, options.value, today.value);
+    if (!check.ok) {
+      bad.push({
+        line: r.line,
+        raw: r.raw,
+        reason: t('batch.reason.' + (check.reason === 'exp' ? 'exp' : 'shelf')),
+      });
+      continue;
+    }
+    out.push({
+      id: 'line' + r.line,
+      name: r.row.name?.trim() || t('shelf.untitled'),
+      mode: r.row.mode,
+      prod: r.row.prod,
+      shelf: r.row.shelf,
+      exp: r.row.exp,
+      createdAt: 0,
+      status: check.status,
+      remain: check.remain,
+      expText: fmtDate(check.exp),
+      line: r.line,
+    });
+  }
+  return { rows: out, bad: bad.sort((a, b) => a.line - b.line) };
+});
+
+function toggleBatch() {
+  showBatch.value = !showBatch.value;
+  if (!showBatch.value) parsed.value = null;
+}
+
+function runParse() {
+  parsed.value = parseBatch(batchText.value, existingRows.value);
+}
+
+function clearBatch() {
+  batchText.value = '';
+  parsed.value = null;
+}
+
+function addBatch() {
+  const list = batchPreview.value;
+  if (!list || list.rows.length === 0) return;
+  const now = Date.now();
+  const added: Item[] = list.rows.map((r, i) => ({
+    id: String(now + i) + Math.random().toString(16).slice(2, 6),
+    name: r.name,
+    mode: r.mode,
+    prod: r.prod,
+    shelf: r.shelf,
+    exp: r.exp,
+    createdAt: now,
+  }));
+  items.value = [...items.value, ...added];
+  kv.set(StorageKeys.lastAction, {
+    text: t('batch.added', { n: added.length }),
+    at: fmtDate(today.value),
+  });
+  notice.value = t('batch.added', { n: added.length });
+  batchText.value = '';
+  parsed.value = null;
+  showBatch.value = false;
+}
+
+const rows = computed<Row[]>(() => {
+  const out: Row[] = [];
+  for (const item of items.value) {
+    const r = evaluateRow(item, options.value, today.value);
+    if (!r.ok) continue;
+    out.push({ ...item, status: r.status, remain: r.remain, expText: fmtDate(r.exp) });
+  }
+  return out.sort((a, b) => a.remain - b.remain);
+});
+
+const summary = computed(() => {
+  const over = rows.value.filter((r) => r.status === 'over').length;
+  const near = rows.value.filter((r) => r.status === 'near').length;
+  return { total: rows.value.length, over, near };
+});
+
+function toggleMode() {
+  form.value.mode = form.value.mode === 'prod' ? 'exp' : 'prod';
+  error.value = '';
+}
+
+function add() {
+  error.value = '';
+  const name = form.value.name.trim() || (locale.value === 'zh-CN' ? '未命名' : 'Untitled');
+  const draft: Item = {
+    id: String(Date.now()) + Math.random().toString(16).slice(2, 6),
+    name,
+    mode: form.value.mode,
+    prod: form.value.prod,
+    shelf: form.value.shelf,
+    exp: form.value.exp,
+    createdAt: Date.now(),
+  };
+
+  const check = evaluateRow(draft, options.value, today.value);
+  if (!check.ok) {
+    error.value = t('shelf.invalid');
+    return;
+  }
+
+  items.value = [...items.value, draft];
+  form.value.name = '';
+  form.value.shelf = '';
+  form.value.exp = '';
+
+  kv.set(StorageKeys.lastAction, {
+    text: `${name} · ${fmtDate(check.exp)}`,
+    at: fmtDate(today.value),
+  });
+}
+
+function remove(id: string) {
+  items.value = items.value.filter((i) => i.id !== id);
+}
+
+function remainText(r: Row): string {
+  if (r.remain === 0) return t('shelf.today');
+  if (r.remain < 0) return t('shelf.daysOver', { n: Math.abs(r.remain) });
+  return t('shelf.daysLeft', { n: r.remain });
+}
+</script>
+
+<template>
+  <section class="page">
+    <header class="head">
+      <h2>{{ t('shelf.title') }}</h2>
+      <p>{{ t('shelf.subtitle') }}</p>
+    </header>
+
+    <div class="threshold">
+      <label>
+        <span>{{ t('shelf.threshold') }}</span>
+        <input v-model="threshold" type="number" min="0" inputmode="numeric" placeholder="—" />
+        <span>{{ t('shelf.thresholdUnit') }}</span>
+      </label>
+      <small>{{ t('shelf.thresholdHint') }}</small>
+    </div>
+
+    <div class="form">
+      <input v-model="form.name" type="text" :placeholder="t('shelf.namePlaceholder')" :aria-label="t('shelf.name')" />
+      <input v-model="form.prod" type="text" inputmode="numeric" :placeholder="t('shelf.prod') + ' 2026-11-20'" :aria-label="t('shelf.prod')" />
+      <input
+        v-if="form.mode === 'prod'"
+        v-model="form.shelf"
+        type="text"
+        :placeholder="t('shelf.shelfLifePlaceholder')"
+        :aria-label="t('shelf.shelfLife')"
+      />
+      <input
+        v-else
+        v-model="form.exp"
+        type="text"
+        inputmode="numeric"
+        :placeholder="t('shelf.expiry') + ' 2026-12-11'"
+        :aria-label="t('shelf.expiry')"
+      />
+      <div class="actions">
+        <button class="mode" type="button" @click="toggleMode">
+          {{ form.mode === 'prod' ? t('shelf.modeExpiry') : t('shelf.modeProd') }}
+        </button>
+        <button class="add" type="button" @click="add">{{ t('shelf.add') }}</button>
+      </div>
+      <p v-if="error" class="error">{{ error }}</p>
+    </div>
+
+    <div class="batch">
+      <button class="batch-toggle" type="button" :aria-expanded="showBatch" @click="toggleBatch">
+        <span aria-hidden="true">{{ showBatch ? '−' : '+' }}</span>
+        {{ t('batch.toggle') }}
+      </button>
+
+      <div v-if="showBatch" class="batch-body">
+        <textarea
+          v-model="batchText"
+          rows="4"
+          :placeholder="t('batch.hint')"
+          :aria-label="t('batch.toggle')"
+        />
+        <div class="batch-ops">
+          <button class="rx" type="button" @click="clearBatch">{{ t('batch.clear') }}</button>
+          <button class="rx primary" type="button" :disabled="!batchText.trim()" @click="runParse">
+            {{ t('batch.parse') }}
+          </button>
+        </div>
+
+        <template v-if="batchPreview">
+          <p class="batch-count">
+            {{ t('batch.count', { n: batchPreview.rows.length }) }}
+            <em v-if="batchPreview.bad.length">· {{ t('batch.badCount', { n: batchPreview.bad.length }) }}</em>
+          </p>
+
+          <ul v-if="batchPreview.rows.length" class="batch-list">
+            <li v-for="r in batchPreview.rows" :key="r.id" :class="r.status">
+              <span class="bname">{{ r.name }}</span>
+              <span class="bmeta">{{ r.expText }} · {{ remainText(r) }}</span>
+            </li>
+          </ul>
+
+          <ul v-if="batchPreview.bad.length" class="batch-bad">
+            <li v-for="b in batchPreview.bad" :key="b.line">
+              <span class="bline">{{ t('batch.line', { n: b.line }) }}</span>
+              <span class="bwhy">{{ b.reason }}</span>
+              <code>{{ b.raw }}</code>
+            </li>
+          </ul>
+
+          <button
+            class="rx primary wide"
+            type="button"
+            :disabled="batchPreview.rows.length === 0"
+            @click="addBatch"
+          >
+            {{ t('batch.add', { n: batchPreview.rows.length }) }}
+          </button>
+        </template>
+      </div>
+    </div>
+
+    <p v-if="notice" class="notice">{{ notice }}</p>
+
+    <p class="summary">
+      {{ summary.total }} · {{ t('shelf.status.safe') }} {{ summary.total - summary.over - summary.near }}
+      · {{ t('shelf.status.near') }} {{ threshold === '' ? '—' : summary.near }}
+      · {{ t('shelf.status.over') }} {{ summary.over }}
+    </p>
+
+    <div v-if="rows.length" class="table">
+      <div class="thead" aria-hidden="true">
+        <span>{{ t('shelf.name') }}</span>
+        <span class="col-exp">{{ t('shelf.expireAt') }}</span>
+        <span class="col-remain">{{ t('shelf.remain') }}</span>
+        <span class="col-badge" />
+        <span />
+      </div>
+      <div v-for="r in rows" :key="r.id" class="tr" :class="r.status">
+        <span class="name">{{ r.name }}</span>
+        <span class="meta">{{ r.expText }} · {{ remainText(r) }}</span>
+        <span class="exp col-exp">{{ r.expText }}</span>
+        <span class="remain col-remain">{{ remainText(r) }}</span>
+        <span class="badge col-badge">{{ t('shelf.status.' + r.status) }}</span>
+        <button class="del" type="button" :aria-label="t('common.remove')" @click="remove(r.id)">×</button>
+      </div>
+    </div>
+
+    <p v-else class="empty">{{ t('shelf.empty') }}</p>
+  </section>
+</template>
+
+<style scoped>
+.page { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.head h2 { margin: 0; font-family: var(--font-body); font-size: 1.3rem; letter-spacing: 0.08em; }
+.head p { margin: var(--space-1) 0 0; font-size: 0.8rem; color: var(--c-ink-faint); }
+
+.threshold {
+  display: flex; flex-direction: column; gap: var(--space-1);
+  padding: var(--space-3); border: 1px solid var(--c-line);
+  border-radius: var(--radius-m); background: var(--c-surface-2);
+}
+.threshold label { display: flex; align-items: center; gap: var(--space-2); font-size: 0.9rem; }
+.threshold input {
+  width: 5rem; min-height: 2.25rem; padding: 0 var(--space-2);
+  border: 1px solid var(--c-line-strong); border-radius: var(--radius-s);
+  background: var(--c-surface); text-align: center;
+}
+.threshold small { font-size: 0.72rem; color: var(--c-ink-faint); }
+
+.form {
+  display: grid; gap: var(--space-2); padding: var(--space-3);
+  border: 1px solid var(--c-line); border-radius: var(--radius-m); background: var(--c-surface);
+}
+.form input {
+  min-height: 2.75rem; padding: 0 var(--space-3);
+  border: 1px solid var(--c-line); border-radius: var(--radius-s);
+  background: var(--c-bg); font-size: 0.95rem;
+}
+.actions { display: flex; gap: var(--space-2); }
+.mode {
+  flex: 1; min-height: 2.75rem; border: 1px solid var(--c-line);
+  border-radius: var(--radius-s); background: var(--c-surface-2); cursor: pointer; font-size: 0.85rem;
+}
+.add {
+  flex: 1; min-height: 2.75rem; border: 1px solid var(--c-accent);
+  border-radius: var(--radius-s); background: var(--c-accent); color: #fff; cursor: pointer; font-size: 0.95rem;
+}
+.error { margin: 0; font-size: 0.8rem; color: var(--c-danger); }
+
+/* 批量粘贴：默认折叠，只留一行按钮，不占手机竖屏 */
+.batch { display: flex; flex-direction: column; gap: var(--space-2); }
+.batch-toggle {
+  display: inline-flex; align-items: center; gap: var(--space-2); align-self: flex-start;
+  min-height: 2.5rem; padding: 0 var(--space-3);
+  border: 1px dashed var(--c-line-strong); border-radius: var(--radius-s);
+  background: transparent; color: var(--c-ink-soft); font-size: 0.85rem; cursor: pointer;
+}
+.batch-toggle span { color: var(--c-accent); font-weight: 700; }
+
+.batch-body {
+  display: flex; flex-direction: column; gap: var(--space-2);
+  padding: var(--space-3); border: 1px solid var(--c-line);
+  border-radius: var(--radius-m); background: var(--c-surface);
+}
+.batch-body textarea {
+  min-height: 7rem; padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--c-line); border-radius: var(--radius-s);
+  background: var(--c-bg); font-size: 0.85rem; line-height: 1.7; resize: vertical;
+  font-family: var(--font-ui);
+}
+.batch-ops { display: flex; gap: var(--space-2); justify-content: flex-end; }
+.rx {
+  min-height: 2.25rem; padding: 0 var(--space-3);
+  border: 1px solid var(--c-line-strong); border-radius: var(--radius-s);
+  background: var(--c-bg); color: var(--c-ink); font-size: 0.85rem; cursor: pointer;
+}
+.rx.primary { border-color: var(--c-accent); background: var(--c-accent); color: #fff; }
+.rx.primary:disabled { opacity: 0.5; cursor: default; }
+.rx.wide { width: 100%; }
+
+.batch-count { margin: 0; font-size: 0.8rem; color: var(--c-ink-soft); }
+.batch-count em { font-style: normal; color: var(--c-danger); }
+
+.batch-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--c-line); border-radius: var(--radius-s); overflow: hidden; }
+.batch-list li {
+  display: flex; justify-content: space-between; gap: var(--space-2); align-items: baseline;
+  padding: var(--space-2) var(--space-3); border-left: 3px solid var(--c-ok); font-size: 0.85rem;
+}
+.batch-list li + li { border-top: 1px solid var(--c-line); }
+.batch-list li.near { border-left-color: var(--c-warn); }
+.batch-list li.over { border-left-color: var(--c-danger); }
+.bname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bmeta { color: var(--c-ink-soft); font-size: 0.8rem; flex: 0 0 auto; }
+
+.batch-bad { list-style: none; margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--c-danger); border-radius: var(--radius-s); background: color-mix(in srgb, var(--c-danger) 6%, var(--c-surface)); }
+.batch-bad li { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: baseline; padding: var(--space-1) 0; font-size: 0.78rem; }
+.bline { color: var(--c-danger); font-weight: 600; }
+.bwhy { color: var(--c-danger); }
+.batch-bad code { font-family: var(--font-ui); color: var(--c-ink-soft); word-break: break-all; }
+
+.notice { margin: 0; font-size: 0.8rem; color: var(--c-ok); }
+
+.summary { margin: 0; font-size: 0.78rem; color: var(--c-ink-soft); }
+
+/* 紧凑清单：一行一条，容器本身是一块，行间用细线分隔 */
+.table { border: 1px solid var(--c-line); border-radius: var(--radius-m); overflow: hidden; background: var(--c-surface); }
+
+.thead, .tr {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto auto 1.9rem;
+  gap: var(--space-2);
+  padding: 0.45rem var(--space-3);
+}
+
+.thead {
+  font-size: 0.72rem; color: var(--c-ink-faint);
+  background: var(--c-surface-2); border-bottom: 1px solid var(--c-line);
+}
+.thead .col-exp, .thead .col-remain, .thead .col-badge { display: none; }
+
+.tr { border-bottom: 1px solid var(--c-line); border-left: 3px solid var(--c-ok); min-height: 2.5rem; }
+.tr:last-child { border-bottom: 0; }
+.tr.near { border-left-color: var(--c-warn); }
+.tr.over { border-left-color: var(--c-danger); }
+
+.name { font-size: 0.92rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.meta { font-size: 0.78rem; color: var(--c-ink-soft); white-space: nowrap; }
+
+.exp, .remain, .badge { display: none; }
+
+.badge {
+  padding: 0.05rem 0.4rem; border-radius: 999px; font-size: 0.7rem;
+  background: var(--c-accent-soft); color: var(--c-ok); text-align: center;
+}
+.tr.near .badge { background: #fbf1dc; color: var(--c-warn); }
+.tr.over .badge { background: #fbe7e5; color: var(--c-danger); }
+
+.del {
+  width: 1.6rem; height: 1.6rem; border: 0; background: none;
+  color: var(--c-ink-faint); cursor: pointer; font-size: 1rem; line-height: 1;
+}
+
+.empty { margin: var(--space-4) 0; text-align: center; color: var(--c-ink-faint); font-size: 0.85rem; }
+
+@media (min-width: 44rem) {
+  .form { grid-template-columns: 1fr 1fr; }
+  .form .actions { grid-column: span 2; }
+
+  .thead, .tr {
+    grid-template-columns: minmax(0, 1fr) 6rem 5rem 3.6rem 1.9rem;
+  }
+  .thead .col-exp, .thead .col-remain, .thead .col-badge,
+  .tr .col-exp, .tr .col-remain, .tr .col-badge { display: inline-block; }
+  .meta { display: none; }
+  .exp, .remain { font-size: 0.82rem; color: var(--c-ink-soft); white-space: nowrap; }
+}
+/* 桌面头部已显示页名，页内不再重复大标题 */
+@media (min-width: 44rem) {
+  .head h2 { display: none; }
+  .head { gap: 0; }
+}
+</style>
+
+

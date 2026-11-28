@@ -1,0 +1,25 @@
+# 统一换行与二进制标记，避免 Windows/Linux 互相污染
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.icns binary
+*.gif binary
+*.webp binary
+*.mp3 binary
+*.wav binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+*.apk binary
+*.jar binary
+*.db binary
+*.msi binary
+*.exe binary
+
+gradlew text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf

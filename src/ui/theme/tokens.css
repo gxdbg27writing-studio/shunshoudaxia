@@ -1,0 +1,80 @@
+/* 顺手大匣 · 墨主题（0.1.0 唯一主题）
+   颜色与字号全部走变量，后续主题切换只替换变量。 */
+
+:root {
+  /* 字号档位：small 0.92 / medium 1 / large 1.14 */
+  --fs-scale: 1;
+  --fs-base: calc(16px * var(--fs-scale));
+
+  --font-body: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  --font-ui: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+
+  /* 纸与墨 */
+  --c-bg: #f7f4ec;
+  --c-surface: #fffdf7;
+  --c-surface-2: #f1ece0;
+  --c-ink: #2a2e33;
+  --c-ink-soft: #5d646b;
+  --c-ink-faint: #8b9096;
+  --c-line: #ddd6c6;
+  --c-line-strong: #c6bdab;
+
+  /* 强调色：靛 */
+  --c-accent: #2e4e7e;
+  --c-accent-soft: #e6ecf5;
+  --c-ok: #3d6b52;
+  --c-warn: #a8761c;
+  --c-danger: #9d3b32;
+
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 16px;
+
+  --space-1: calc(var(--fs-base) * 0.25);
+  --space-2: calc(var(--fs-base) * 0.5);
+  --space-3: calc(var(--fs-base) * 0.75);
+  --space-4: var(--fs-base);
+  --space-5: calc(var(--fs-base) * 1.5);
+  --space-6: calc(var(--fs-base) * 2);
+
+  --shadow-1: 0 1px 2px rgba(42, 46, 51, 0.06);
+  --shadow-2: 0 4px 14px rgba(42, 46, 51, 0.09);
+}
+
+html {
+  font-size: var(--fs-base);
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+/* 大字档下横向不滚动：所有容器都是流式宽度 */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

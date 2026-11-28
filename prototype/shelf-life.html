@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>顺手大匣 · 商品日期</title>
+<!-- 单文件、零外链、零网络请求。复制到任何设备用浏览器打开即可用。 -->
+<style>
+  :root{
+    --paper:#f7f4ec;
+    --card:#fffdf8;
+    --ink:#1b1e23;
+    --ink-2:#4b515a;
+    --ink-3:#8a919b;
+    --line:#e5dfcf;
+    --line-2:#efe9da;
+    --accent:#2f4f7f;
+    --accent-soft:#eef2f9;
+    --safe:#3d6a4d;   --safe-bg:#eaf3ec;
+    --near:#8f6410;   --near-bg:#fdf3dc;
+    --over:#a4392d;   --over-bg:#fbe9e6;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;color:var(--ink);background:var(--paper);
+    font:15px/1.65 system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:16px 14px 44px}
+
+  /* 顶栏 */
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .name{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",Georgia,serif;
+        font-size:18px;font-weight:600;letter-spacing:.04em}
+  .sub{font-size:12.5px;color:var(--ink-3)}
+  #langBtn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink-2);
+           height:30px;padding:0 11px;border-radius:6px;font:inherit;font-size:12.5px;cursor:pointer}
+
+  /* 一行设置 */
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+       margin-top:12px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:9px}
+  details.more[open]{flex:1 1 100%}
+  details.more[open] > summary{text-align:right}
+  .bar label{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--ink-2);white-space:nowrap}
+  .bar input{width:64px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:6px;
+             background:#fff;font:inherit;font-size:14px;color:var(--ink);outline:none;text-align:center}
+  .bar input:focus{border-color:var(--accent)}
+  .bar .unit{color:var(--ink-3);font-size:12.5px}
+  details.more{margin-left:auto}
+  details.more > summary{list-style:none;cursor:pointer;font-size:12.5px;color:var(--accent);padding:3px 4px}
+  details.more > summary::-webkit-details-marker{display:none}
+  details.more > summary::after{content:" ›";color:var(--ink-3)}
+  details.more[open] > summary::after{content:" ⌄";}
+  .more-body{margin-top:8px;padding-top:10px;border-top:1px dashed var(--line-2);display:flex;flex-direction:column;gap:9px}
+  .switch{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);cursor:pointer;user-select:none}
+  .switch input{appearance:none;flex:0 0 34px;width:34px;height:19px;border-radius:10px;background:#ded8c6;
+                position:relative;cursor:pointer;transition:.15s;margin:0;padding:0;border:none}
+  .switch input:checked{background:var(--accent)}
+  .switch input::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;
+                       background:#fff;transition:.15s}
+  .switch input:checked::after{left:17px}
+  .note{margin:0;font-size:12px;line-height:1.7;color:var(--ink-3)}
+
+  /* 录入 */
+  .card{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:12px}
+  .fields{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px}
+  .fields input{width:100%;height:40px;padding:0 11px;border:1px solid var(--line);border-radius:7px;
+                background:#fff;font:inherit;font-size:14px;outline:none;min-width:0}
+  .fields input:focus{border-color:var(--accent)}
+  .actions{display:flex;align-items:center;gap:12px;margin-top:9px;flex-wrap:wrap}
+  .btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink-2);
+       height:38px;padding:0 15px;border-radius:7px;font:inherit;font-size:14px;cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:active{background:#27436d}
+  .link{appearance:none;border:none;background:none;padding:0;font:inherit;font-size:12.5px;
+        color:var(--accent);cursor:pointer}
+  details.batch{margin-left:auto}
+  details.batch > summary{list-style:none;cursor:pointer;font-size:12.5px;color:var(--accent)}
+  details.batch > summary::-webkit-details-marker{display:none}
+  details.batch[open]{flex:1 1 100%}
+  .batch-body{display:flex;flex-direction:column;gap:8px}
+  .batch-body textarea{min-height:96px;padding:9px 10px;border:1px solid var(--line);border-radius:7px;
+                       background:#fff;font:inherit;font-size:13.5px;line-height:1.7;resize:vertical;outline:none}
+  .batch-body textarea:focus{border-color:var(--accent)}
+
+  /* 汇总行 */
+  .sum{display:flex;align-items:center;justify-content:space-between;gap:10px;
+       margin-top:14px;padding:0 2px;flex-wrap:wrap}
+  .sum .nums{font-size:13px;color:var(--ink-2);letter-spacing:.02em}
+  .sum .nums b{color:var(--ink);font-weight:600}
+  .sum .ops{display:flex;gap:12px}
+
+  /* 列表 */
+  .list{margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .list-head{display:grid;grid-template-columns:1.55fr .95fr .8fr 1.1fr 28px;gap:8px;
+             padding:9px 12px 7px;border-bottom:1px solid var(--line-2);
+             font-size:11.5px;color:var(--ink-3);letter-spacing:.06em}
+  .item{display:grid;grid-template-columns:1.55fr .95fr .8fr 1.1fr 28px;gap:8px;align-items:center;
+        padding:10px 12px;border-top:1px solid var(--line-2);font-size:13.5px}
+  .item:first-child{border-top:none}
+  .i-name{display:flex;align-items:center;gap:7px;min-width:0}
+  .i-name b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .num{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+  .badge{padding:1px 7px;border-radius:4px;font-size:11.5px;white-space:nowrap;flex:0 0 auto}
+  .badge.safe{background:var(--safe-bg);color:var(--safe)}
+  .badge.near{background:var(--near-bg);color:var(--near)}
+  .badge.over{background:var(--over-bg);color:var(--over)}
+  .i-act{font-size:12.5px;color:var(--ink-2)}
+  .del{appearance:none;border:none;background:none;color:#c6cbd2;font-size:15px;cursor:pointer;
+       width:26px;height:26px;border-radius:5px;line-height:1}
+  .del:hover{color:var(--over)}
+  .empty{padding:26px 12px;text-align:center;color:var(--ink-3);font-size:13px}
+
+  /* 手机：把每个商品压成两行 */
+  @media (max-width:620px){
+    .wrap{padding:14px 11px 40px}
+    .fields{grid-template-columns:1fr 1fr}
+    .fields input:first-child{grid-column:1 / -1}
+    .fields input{font-size:16px}          /* 防 iOS 聚焦缩放 */
+    .bar{flex-wrap:wrap;gap:8px}
+    .item{display:block;position:relative;padding:11px 12px 12px}
+    .i-name{margin-bottom:3px;padding-right:26px;font-size:15px}
+    .i-name b{white-space:normal}
+    .i-exp,.i-left,.i-act{display:inline;font-size:13px}
+    .i-exp::after{content:" · ";color:var(--ink-3)}
+    .i-act{color:var(--ink-3)}
+    .i-act::before{content:" · ";color:var(--ink-3)}
+    .i-act.only-safe{display:none}
+    .del{position:absolute;top:8px;right:8px}
+    .sum .ops{gap:14px}
+    .list-head{display:none}
+  }
+
+  @media print{
+    body{background:#fff}
+    .bar,.card,.sum .ops,footer,.del,.toast{display:none !important}
+    .list{border:none}
+    .item{border-bottom:1px solid #ddd;padding:6px 0}
+    .item:first-child{border-top:none}
+    .badge{background:none}
+  }
+
+  footer{margin-top:16px;text-align:center;font-size:11.5px;color:var(--ink-3);letter-spacing:.02em}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,10px);opacity:0;
+         background:rgba(27,30,35,.94);color:#fff;padding:8px 15px;border-radius:7px;font-size:13px;
+         pointer-events:none;transition:.18s;z-index:20;max-width:86vw;text-align:center}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <span class="name" data-i18n="brand">顺手大匣</span>
+      <span class="sub" data-i18n="brandSub">商品日期</span>
+    </div>
+    <button id="langBtn">EN</button>
+  </header>
+
+  <div class="bar">
+    <label><span data-i18n="thLabel">临期 ≤</span>
+      <input type="number" id="thDays" min="0" max="365" step="1" inputmode="numeric" placeholder="—">
+      <span class="unit" data-i18n="thUnit">天</span>
+    </label>
+    <details class="more">
+      <summary data-i18n="more">更多</summary>
+      <div class="more-body">
+        <label class="switch"><input type="checkbox" id="firstDay"><span data-i18n="includeFirst">含生产当天（到期日 -1 天）</span></label>
+        <label class="switch"><input type="checkbox" id="acceptRule"><span data-i18n="acceptLabel">剩余 ≥ 2/3 才建议收货</span></label>
+        <p class="note" data-i18n="ruleNote">临期天数按你门店制度自己填；不填就不判临期。各地口径不一（浙江 45/30/20/10/2/1 天，北京看不足 1/10），只作参考。</p>
+        <p class="note" data-i18n="privacy">数据只存在这台设备的浏览器里，不上传任何服务器；清除浏览器数据、换设备就会丢失，重要的表请先导出。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="fields">
+      <input type="text" id="fName" autocomplete="off">
+      <input type="text" id="fProd" autocomplete="off" inputmode="numeric">
+      <input type="text" id="fShelf" autocomplete="off">
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="addBtn" data-i18n="addBtn">加进清单</button>
+      <button class="link" id="modeBtn" data-i18n="modeToExp">有到期日？</button>
+      <details class="batch">
+        <summary data-i18n="batch">批量粘贴</summary>
+        <div class="batch-body" style="margin-top:8px">
+          <textarea id="batch" spellcheck="false"></textarea>
+          <div class="ops" style="display:flex;gap:12px;align-items:center">
+            <button class="btn" id="batchBtn" data-i18n="batchBtn">解析并加入</button>
+            <button class="link" id="demoBtn" data-i18n="demoBtn">填示例</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="sum">
+    <div class="nums" id="sum"></div>
+    <div class="ops">
+      <button class="link" id="csvBtn" data-i18n="csvBtn">导出</button>
+      <button class="link" id="printBtn" data-i18n="printBtn">打印</button>
+      <button class="link" id="clearBtn" data-i18n="clearBtn">清空</button>
+    </div>
+  </div>
+
+  <div class="list">
+    <div class="list-head">
+      <div data-i18n="colName">商品</div>
+      <div data-i18n="colExp">到期日</div>
+      <div data-i18n="colLeft">剩余</div>
+      <div data-i18n="colAct">建议</div>
+      <div></div>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <footer>
+    <span>顺手大匣 0.1b</span> · <span data-i18n="offline">离线可用</span> · <span>GPL-3.0</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   一、i18n
+   ===================================================================== */
+const I18N = {
+  zh: {
+    brand:"顺手大匣", brandSub:"商品日期",
+    thLabel:"临期 ≤", thUnit:"天", more:"更多",
+    includeFirst:"含生产当天（到期日 -1 天）",
+    acceptLabel:"剩余 ≥ 2/3 才建议收货",
+    ruleNote:"临期天数按你门店制度自己填；不填就不判临期。各地口径不一（浙江 45/30/20/10/2/1 天，北京看不足 1/10），只作参考。",
+    privacy:"数据只存在这台设备的浏览器里，不上传任何服务器；清除浏览器数据、换设备就会丢失，重要的表请先导出。",
+    fNamePh:"商品名（可不填）", fProdPh:"生产日期", fShelfPh:"保质期 21天",
+    fExpPh:"到期日 2026-12-11",
+    addBtn:"加进清单", modeToExp:"有到期日？", modeToProd:"按保质期算？",
+    batch:"批量粘贴", batchPh:"鲜牛奶 2026-11-20 21天\n吐司面包 20261118 7天\n原味酸奶 2026-11-01 6个月",
+    batchBtn:"解析并加入", demoBtn:"填示例",
+    csvBtn:"导出", printBtn:"打印", clearBtn:"清空",
+    sum:"<b>{t}</b> 件 · {s} 安全{mid} · {o} 过期",
+    sumMid:" · <b>{n}</b> 临期",
+    colName:"商品", colExp:"到期日", colLeft:"剩余", colAct:"建议",
+    empty:"还没有商品。上面填一行加进来，或点「批量粘贴」。",
+    confirmClear:"清空全部？本机数据会一起删掉。",
+    added:"已加入 {n} 条", addedSkip:"已加入 {n} 条，跳过 {m} 行",
+    parsedNothing:"没解析出有效行，看看是不是少了日期或保质期。",
+    badDate:"生产日期看不懂，试试 2026-11-20 或 20261120。",
+    badShelf:"保质期看不懂，写成 21天 / 6个月 / 1年。",
+    needExp:"到期日看不懂，写成 2026-12-11。",
+    cleared:"已清空", demoLoaded:"已填入 {n} 条示例",
+    offline:"离线可用",
+    leftDay:"剩 {n} 天", leftToday:"今天到期", leftOver:"过期 {n} 天",
+    stSafe:"安全", stNear:"临期", stOver:"已过期", needCheck:"需检查",
+    acSafe:"继续卖", acNear:"移临期专区", acOver:"立即下架", actFix:"补全信息"
+  },
+  en: {
+    brand:"Shunshou Daxia", brandSub:"Shelf Life",
+    thLabel:"Near expiry ≤", thUnit:"days", more:"More",
+    includeFirst:"Count production day (expiry - 1)",
+    acceptLabel:"Require ≥ 2/3 shelf life to accept",
+    ruleNote:"Enter the number your store uses; leave it empty and near-expiry is off. Local rules differ (Zhejiang 45/30/20/10/2/1 days; Beijing looks at under 1/10 left) — reference only.",
+    privacy:"Records stay in this browser only, nothing is uploaded. Clearing browser data or switching devices erases them — export a CSV if it matters.",
+    fNamePh:"Product (optional)", fProdPh:"Production date", fShelfPh:"Shelf life, e.g. 21 days",
+    fExpPh:"Expiry 2026-12-11",
+    addBtn:"Add", modeToExp:"Have an expiry date?", modeToProd:"Use shelf life?",
+    batch:"Paste a batch", batchPh:"Fresh milk 2026-11-20 21 days\nToast 20261118 7d\nYoghurt 2026-11-01 6 months",
+    batchBtn:"Parse and add", demoBtn:"Fill sample",
+    csvBtn:"Export", printBtn:"Print", clearBtn:"Clear",
+    sum:"<b>{t}</b> items · {s} safe{mid} · {o} expired",
+    sumMid:" · <b>{n}</b> near",
+    colName:"Product", colExp:"Expires", colLeft:"Left", colAct:"Action",
+    empty:"No items yet. Add one above, or use \"Paste a batch\".",
+    confirmClear:"Clear everything? Data on this device will be deleted.",
+    added:"{n} added", addedSkip:"{n} added, {m} skipped",
+    parsedNothing:"No valid line — check the date and shelf life.",
+    badDate:"Cannot read the production date. Try 2026-11-20 or 20261120.",
+    badShelf:"Cannot read the shelf life. Try 21 days / 6 months / 1 year.",
+    needExp:"Cannot read the expiry date. Try 2026-12-11.",
+    cleared:"Cleared", demoLoaded:"{n} samples filled",
+    offline:"Works offline",
+    leftDay:"{n} days left", leftToday:"due today", leftOver:"{n} days overdue",
+    stSafe:"Safe", stNear:"Near", stOver:"Expired", needCheck:"Check",
+    acSafe:"Sell", acNear:"Clearance", acOver:"Remove", actFix:"Fix info"
+  }
+};
+
+let LANG = "zh";
+function t(k){ return (I18N[LANG] && I18N[LANG][k] !== undefined) ? I18N[LANG][k] : (I18N.zh[k] || k); }
+function tf(k, map){
+  let s = t(k);
+  Object.keys(map || {}).forEach(x => { s = s.split("{" + x + "}").join(String(map[x])); });
+  return s;
+}
+
+/* =====================================================================
+   二、日期内核（与桌面版共用同一套算法，勿改语义）
+   ===================================================================== */
+// @core-begin
+
+function todayParts(){
+  const d = new Date();
+  return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() };
+}
+
+function validDate(y, m, d){
+  if (!Number.isInteger(y) || y < 1901 || y > 2100) return null;
+  if (m < 1 || m > 12 || d < 1) return null;
+  const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  if (d > dim) return null;
+  return { y: y, m: m, d: d };
+}
+
+/** 支持 2026-11-20 / 2026/11/20 / 2026.11.20 / 20261120 / 11-20（当年） */
+function parseDate(input){
+  if (input === null || input === undefined) return null;
+  const s = String(input).trim();
+  if (!s) return null;
+  let m;
+  m = s.match(/^(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?$/);
+  if (m) return validDate(+m[1], +m[2], +m[3]);
+  m = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (m) return validDate(+m[1], +m[2], +m[3]);
+  m = s.match(/^(\d{1,2})\s*[-/.]\s*(\d{1,2})$/);
+  if (m) return validDate(todayParts().y, +m[1], +m[2]);
+  return null;
+}
+
+/** 自然月加法，月末自动对齐（1 月 31 日 + 1 个月 = 2 月 28/29 日） */
+function addMonths(base, months){
+  const total = (base.m - 1) + months;
+  const y = base.y + Math.floor(total / 12);
+  const m = ((total % 12) + 12) % 12 + 1;
+  const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return { y: y, m: m, d: Math.min(base.d, dim) };
+}
+
+function addDays(base, n){
+  const dt = new Date(Date.UTC(base.y, base.m - 1, base.d) + n * 86400000);
+  return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+}
+
+function diffDays(a, b){
+  return Math.round((Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / 86400000);
+}
+
+/** "21天" / "6个月" / "1年" / "2周" / "21 days" / "7d" */
+function parseShelf(input){
+  if (!input) return null;
+  const s = String(input).trim().toLowerCase().replace(/\s+/g, " ");
+  const m = s.match(/^(\d+(?:\.\d+)?)\s*(个月|月|天|日|年|周|星期|days?|months?|years?|weeks?|d|w)$/);
+  if (!m) return null;
+  const n = parseFloat(m[1]);
+  if (!isFinite(n) || n <= 0) return null;
+  const u = m[2];
+  let unit = "day";
+  if (/^(个月|月|months?)$/.test(u)) unit = "month";
+  else if (/^(年|years?)$/.test(u)) unit = "year";
+  else if (/^(周|星期|weeks?|w)$/.test(u)) unit = "week";
+  return { n: n, unit: unit };
+}
+
+/** 由生产日 + 保质期推到期日；includeFirst=true 表示把生产当天算进去 */
+function shelfToExpiry(prod, shelf, includeFirst){
+  let exp;
+  if (shelf.unit === "day") exp = addDays(prod, Math.round(shelf.n));
+  else if (shelf.unit === "week") exp = addDays(prod, Math.round(shelf.n * 7));
+  else if (shelf.unit === "year") exp = addMonths(prod, Math.round(shelf.n * 12));
+  else exp = addMonths(prod, Math.round(shelf.n));
+  if (includeFirst) exp = addDays(exp, -1);
+  return exp;
+}
+
+/**
+ * 临期阈值：完全由用户填写。
+ * 返回 null 表示"未设置"，此时不做临期判定。
+ */
+function nearThreshold(value){
+  if (value === null || value === undefined || value === "") return null;
+  const n = Number(value);
+  if (!isFinite(n) || n < 0) return null;
+  return Math.round(n);
+}
+
+/**
+ * 计算一行
+ * row: {name, mode:'prod'|'exp', prod, shelf, exp}
+ * opts: {thresholdDays, includeFirst, acceptRule}
+ * 返回 {ok:true, ...} 或 {ok:false, reason:'date'|'shelf'|'exp'}
+ */
+function evaluateRow(row, opts, today){
+  const prod = parseDate(row.prod);
+  if (!prod) return { ok: false, reason: "date" };
+
+  let exp, shelf = null;
+  if (row.mode === "exp"){
+    exp = parseDate(row.exp);
+    if (!exp) return { ok: false, reason: "exp" };
+  } else {
+    shelf = parseShelf(row.shelf);
+    if (!shelf) return { ok: false, reason: "shelf" };
+    exp = shelfToExpiry(prod, shelf, opts.includeFirst);
+  }
+
+  const totalDays = diffDays(prod, exp);
+  if (totalDays <= 0) return { ok: false, reason: row.mode === "exp" ? "exp" : "shelf" };
+
+  const remain = diffDays(today, exp);
+  const threshold = nearThreshold(opts.thresholdDays);
+  // 未设置阈值时只有两种状态：已过期 / 安全
+  const status = remain < 0 ? "over" : (threshold !== null && remain <= threshold ? "near" : "safe");
+  const accept = opts.acceptRule ? (remain * 3 >= totalDays * 2 ? "yes" : "no") : "na";
+
+  return {
+    ok: true, prod: prod, exp: exp, shelf: shelf,
+    totalDays: totalDays, remain: remain, threshold: threshold,
+    status: status, dueToday: remain === 0, accept: accept
+  };
+}
+
+function fmtDate(p){
+  const pad = n => (n < 10 ? "0" + n : String(n));
+  return p.y + "-" + pad(p.m) + "-" + pad(p.d);
+}
+// @core-end
+
+/* =====================================================================
+   三、状态
+   ===================================================================== */
+const STORE_KEY = "ssdx.shelflife.v1";
+const state = {
+  rows: [],
+  opts: { thresholdDays: null, includeFirst: false, acceptRule: false },
+  mode: "prod"            // prod: 按保质期算 / exp: 直接填到期日
+};
+
+function load(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (Array.isArray(data.rows)) state.rows = data.rows.filter(r => r && typeof r === "object");
+    if (data.opts) Object.assign(state.opts, data.opts);
+    if (data.lang === "en" || data.lang === "zh") LANG = data.lang;
+    if (data.mode === "exp" || data.mode === "prod") state.mode = data.mode;
+  } catch (e) { /* 存储不可用时退化为纯内存 */ }
+}
+
+function save(){
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      rows: state.rows, opts: state.opts, lang: LANG, mode: state.mode
+    }));
+  } catch (e) { /* 无痕 / 配额满：不阻塞使用 */ }
+}
+
+let uidSeq = 0;
+function newId(){ uidSeq += 1; return "r" + Date.now().toString(36) + uidSeq.toString(36); }
+
+function esc(s){
+  return String(s === null || s === undefined ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+/* =====================================================================
+   四、渲染
+   ===================================================================== */
+const el = id => document.getElementById(id);
+
+function statusText(st){
+  return st === "over" ? t("stOver") : st === "near" ? t("stNear") : t("stSafe");
+}
+function actionText(st){
+  return st === "over" ? t("acOver") : st === "near" ? t("acNear") : t("acSafe");
+}
+function leftText(r){
+  if (r.remain < 0) return tf("leftOver", { n: Math.abs(r.remain) });
+  if (r.remain === 0) return t("leftToday");
+  return tf("leftDay", { n: r.remain });
+}
+
+function computed(){
+  const today = todayParts();
+  return state.rows.map(row => ({ row: row, res: evaluateRow(row, state.opts, today) }));
+}
+
+function applyI18n(){
+  document.querySelectorAll("[data-i18n]").forEach(node => {
+    const v = t(node.getAttribute("data-i18n"));
+    node.innerHTML = v;                       // 少量文案含 <b>，统一按 HTML 处理
+  });
+  el("langBtn").textContent = LANG === "zh" ? "EN" : "中文";
+  document.documentElement.setAttribute("lang", LANG === "zh" ? "zh-CN" : "en");
+
+  el("fName").setAttribute("placeholder", t("fNamePh"));
+  el("fProd").setAttribute("placeholder", t("fProdPh"));
+  el("fShelf").setAttribute("placeholder", t(state.mode === "exp" ? "fExpPh" : "fShelfPh"));
+  el("batch").setAttribute("placeholder", t("batchPh"));
+  el("modeBtn").textContent = state.mode === "exp" ? t("modeToProd") : t("modeToExp");
+  render();
+}
+
+function render(){
+  const items = computed();
+  const list = el("list");
+
+  const rank = { over: 0, near: 1, safe: 2 };
+  items.sort((a, b) => {
+    if (!a.res.ok && b.res.ok) return 1;
+    if (a.res.ok && !b.res.ok) return -1;
+    if (!a.res.ok && !b.res.ok) return 0;
+    const r = rank[a.res.status] - rank[b.res.status];
+    return r !== 0 ? r : a.res.remain - b.res.remain;
+  });
+
+  let safe = 0, near = 0, over = 0;
+  items.forEach(it => {
+    if (!it.res.ok) return;
+    if (it.res.status === "safe") safe += 1;
+    else if (it.res.status === "near") near += 1;
+    else over += 1;
+  });
+
+  const hasTh = nearThreshold(state.opts.thresholdDays) !== null;
+  el("sum").innerHTML = tf("sum", {
+    t: state.rows.length, s: safe, o: over,
+    mid: hasTh ? tf("sumMid", { n: near }) : ""
+  });
+
+  if (!items.length){
+    list.innerHTML = "<div class='empty'>" + esc(t("empty")) + "</div>";
+    return;
+  }
+
+  let html = "";
+  items.forEach(it => {
+    const row = it.row, res = it.res;
+    if (!res.ok){
+      html += "<div class='item'>"
+        + "<div class='i-name'><b>" + esc(row.name || "—") + "</b><span class='badge over'>" + esc(t("needCheck")) + "</span></div>"
+        + "<div class='i-exp num'>—</div><div class='i-left num'>—</div>"
+        + "<div class='i-act'>" + esc(t("actFix")) + "</div>"
+        + "<button class='del' data-del='" + row.id + "'>×</button></div>";
+      return;
+    }
+    html += "<div class='item'>"
+      + "<div class='i-name'><b>" + esc(row.name || "—") + "</b><span class='badge " + res.status + "'>" + esc(statusText(res.status)) + "</span></div>"
+      + "<div class='i-exp num'>" + fmtDate(res.exp) + "</div>"
+      + "<div class='i-left num'>" + esc(leftText(res)) + "</div>"
+      + "<div class='i-act" + (res.status === "safe" ? " only-safe" : "") + "'>" + esc(actionText(res.status)) + "</div>"
+      + "<button class='del' data-del='" + row.id + "'>×</button></div>";
+  });
+  list.innerHTML = html;
+}
+
+/* =====================================================================
+   五、交互
+   ===================================================================== */
+function toast(msg){
+  const box = el("toast");
+  box.textContent = msg;
+  box.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => box.classList.remove("on"), 2000);
+}
+
+function addRow(name, prod, shelf, exp, mode){
+  state.rows.push({
+    id: newId(),
+    name: (name || "").trim(),
+    mode: mode || "prod",
+    prod: (prod || "").trim(),
+    shelf: (shelf || "").trim(),
+    exp: (exp || "").trim()
+  });
+  save(); render();
+}
+
+/** 一行文本：商品名 日期 保质期（兼容 tab / 逗号） */
+function parseLine(line){
+  const raw = String(line).trim();
+  if (!raw) return null;
+
+  const dateRe = /(\d{4}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2}\s*日?|\b\d{8}\b|\b\d{1,2}\s*[-/.]\s*\d{1,2}\b)/;
+  const dm = raw.match(dateRe);
+  if (!dm) return null;
+  const prod = parseDate(dm[1]);
+  if (!prod) return null;
+
+  const shelfRe = /(\d+(?:\.\d+)?\s*(?:个月|月|天|日|年|周|星期|days?|months?|years?|weeks?|d|w))/i;
+  const sm = raw.match(shelfRe);
+  if (!sm) return null;
+  if (!parseShelf(sm[1])) return null;
+
+  let name = raw.replace(dm[1], " ").replace(sm[1], " ");
+  name = name.replace(/[\t,，;；:：|\u3000]+/g, " ").replace(/\s{2,}/g, " ").trim();
+
+  return { name: name, prod: fmtDate(prod), shelf: sm[1].replace(/\s+/g, "") };
+}
+
+function setMode(m){
+  state.mode = m;
+  el("fShelf").value = "";
+  el("fShelf").setAttribute("placeholder", t(m === "exp" ? "fExpPh" : "fShelfPh"));
+  el("modeBtn").textContent = t(m === "exp" ? "modeToProd" : "modeToExp");
+  save();
+}
+
+function exportCsv(){
+  const items = computed().filter(it => it.res.ok);
+  if (!items.length) return toast(t("empty"));
+  const head = ["商品", "生产日期", "保质期", "到期日", "剩余", "状态", "建议"];
+  const lines = [head.join(",")];
+  items.forEach(it => {
+    const r = it.res, row = it.row;
+    const cells = [
+      row.name || "", fmtDate(r.prod), row.mode === "exp" ? "" : row.shelf,
+      fmtDate(r.exp), leftText(r), statusText(r.status), actionText(r.status)
+    ];
+    lines.push(cells.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(","));
+  });
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const tp = todayParts();
+  const pad = n => (n < 10 ? "0" + n : n);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "商品日期-" + tp.y + pad(tp.m) + pad(tp.d) + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 100);
+}
+
+function bind(){
+  el("langBtn").addEventListener("click", () => { LANG = LANG === "zh" ? "en" : "zh"; save(); applyI18n(); });
+
+  el("thDays").addEventListener("input", e => {
+    const raw = e.target.value.trim();
+    state.opts.thresholdDays = raw === "" ? null : (isFinite(Number(raw)) ? Math.max(0, Math.round(Number(raw))) : null);
+    save(); render();
+  });
+
+  el("firstDay").addEventListener("change", e => { state.opts.includeFirst = e.target.checked; save(); render(); });
+  el("acceptRule").addEventListener("change", e => { state.opts.acceptRule = e.target.checked; save(); render(); });
+
+  el("modeBtn").addEventListener("click", () => setMode(state.mode === "exp" ? "prod" : "exp"));
+
+  el("addBtn").addEventListener("click", () => {
+    const name = el("fName").value;
+    const prod = el("fProd").value;
+    const third = el("fShelf").value;
+    const p = parseDate(prod);
+    if (!p) return toast(t("badDate"));
+    if (state.mode === "prod"){
+      if (!parseShelf(third)) return toast(t("badShelf"));
+      addRow(name, fmtDate(p), third, "", "prod");
+    } else {
+      const e = parseDate(third);
+      if (!e) return toast(t("needExp"));
+      addRow(name, fmtDate(p), "", fmtDate(e), "exp");
+    }
+    el("fName").value = ""; el("fShelf").value = "";
+    el("fName").focus();
+    toast(tf("added", { n: 1 }));
+  });
+
+  el("batchBtn").addEventListener("click", () => {
+    let ok = 0, skip = 0;
+    el("batch").value.split(/\r?\n/).forEach(line => {
+      if (!line.trim()) return;
+      const p = parseLine(line);
+      if (!p) { skip += 1; return; }
+      addRow(p.name, p.prod, p.shelf, "", "prod");
+      ok += 1;
+    });
+    if (!ok) return toast(t("parsedNothing"));
+    el("batch").value = "";
+    toast(skip ? tf("addedSkip", { n: ok, m: skip }) : tf("added", { n: ok }));
+  });
+
+  el("demoBtn").addEventListener("click", () => {
+    const demo = [
+      ["鲜牛奶", "2026-11-20", "21天"],
+      ["吐司面包", "20261118", "7天"],
+      ["原味酸奶", "2026-11-01", "6个月"],
+      ["火腿肠", "2026-10-30", "90天"]
+    ];
+    demo.forEach(d => addRow(d[0], d[1], d[2], "", "prod"));
+    toast(tf("demoLoaded", { n: demo.length }));
+  });
+
+  el("list").addEventListener("click", e => {
+    const btn = e.target.closest("[data-del]");
+    if (!btn) return;
+    const id = btn.getAttribute("data-del");
+    state.rows = state.rows.filter(r => r.id !== id);
+    save(); render();
+  });
+
+  el("clearBtn").addEventListener("click", () => {
+    if (!state.rows.length) return;
+    if (!window.confirm(t("confirmClear"))) return;
+    state.rows = []; save(); render(); toast(t("cleared"));
+  });
+
+  el("csvBtn").addEventListener("click", exportCsv);
+  el("printBtn").addEventListener("click", () => window.print());
+}
+
+(function init(){
+  load();
+  applyI18n();
+
+  el("thDays").value = (state.opts.thresholdDays === null || state.opts.thresholdDays === undefined)
+    ? "" : state.opts.thresholdDays;
+  el("firstDay").checked = !!state.opts.includeFirst;
+  el("acceptRule").checked = !!state.opts.acceptRule;
+  setMode(state.mode);
+  bind();
+  render();
+})();
+</script>
+</body>
+</html>
