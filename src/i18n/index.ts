@@ -10,7 +10,20 @@ const messages = {
       empty: '还没有记录，用一下工具就会出现在这里。',
       clear: '清空',
       clearHint: '清空后记录不再恢复，本地数据不受影响。',
-    },
+    },  feedback: {
+    title: '意见反馈',
+    way: '去哪儿提',
+    wayHint: '反馈集中放在 GitHub Issues，需要一个 GitHub 账号：公开、可跟进，也不采集你的账号和设备信息。',
+    newIssue: '提交问题或建议',
+    allIssues: '看看别人提过什么',
+    copyLink: '复制反馈链接',
+    copied: '链接已复制，粘到浏览器或聊天里都能打开。',
+    openFailed: '没能自动打开浏览器。点「复制反馈链接」，粘到浏览器里再打开。',
+    tipsTitle: '提之前顺手看一眼',
+    tip1: '说清在哪一页、点了什么、看到什么，最好附截图。',
+    tip2: '版本号在「关于」里能看到，填上更快定位。',
+    tip3: '别把自己的订单号、手机号等私人信息贴进公开页面。',
+  },
     hub: {
       subtitle: '设置、说明、协议，都从这里进去',
       groupBasic: '基础设置',
@@ -30,6 +43,8 @@ const messages = {
       privacyHint: '数据存在哪，会不会联网',
       third: '第三方服务',
       thirdHint: '随包用到的开源组件',
+      feedback: '意见反馈',
+      feedbackHint: '提问题、报 bug、提建议',
       about: '关于',
       aboutHint: '版本、许可、源代码',
     },
@@ -333,7 +348,20 @@ const messages = {
       empty: 'Nothing yet. Use a tool and it shows up here.',
       clear: 'Clear',
       clearHint: 'Clearing removes the log only; your data stays.',
-    },
+    },  feedback: {
+    title: 'Feedback',
+    way: 'Where to send it',
+    wayHint: 'Feedback lives in GitHub Issues and needs a GitHub account: public, trackable, and no device data collected.',
+    newIssue: 'Open a new issue',
+    allIssues: 'Browse existing issues',
+    copyLink: 'Copy the link',
+    copied: 'Link copied. Paste it into a browser or a chat.',
+    openFailed: 'Could not open a browser. Tap "Copy the link" and paste it manually.',
+    tipsTitle: 'Before you post',
+    tip1: 'Say which page, what you tapped, what you saw. A screenshot helps.',
+    tip2: 'Your version is shown on the About page; include it.',
+    tip3: 'Do not paste private details such as order or phone numbers in public issues.',
+  },
     hub: {
       subtitle: 'Everything else lives here: settings, guides, legal.',
       groupBasic: 'Basics',
@@ -352,7 +380,8 @@ const messages = {
       privacy: 'Privacy policy',
       privacyHint: 'Where data lives, whether we go online',
       third: 'Third-party services',
-      thirdHint: 'Open-source pieces shipped inside',
+      thirdHint: 'Open-source pieces shipped inside',      feedback: 'Feedback',
+      feedbackHint: 'Report a bug or suggest something',
       about: 'About',
       aboutHint: 'Version, license, source code',
     },
@@ -662,6 +691,8 @@ export function toggleLocale(): void {
   i18n.global.locale.value = next;
   kv.set(StorageKeys.locale, next);
 }
+
+
 
 
 

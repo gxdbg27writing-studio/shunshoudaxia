@@ -38,6 +38,7 @@ const title = computed(() => {
     data: 'data.title',
     guide: 'guide.title',
     records: 'records.title',
+    feedback: 'feedback.title',
     about: 'about.title',
     terms: 'legal.termsTitle',
     privacy: 'legal.privacyTitle',
@@ -351,6 +352,7 @@ function go(name: string) {
   .bar-back { display: inline-flex; }
 }
 </style>
+
 
 
 
