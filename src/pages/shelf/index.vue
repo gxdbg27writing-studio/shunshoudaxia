@@ -140,7 +140,13 @@ const rows = computed<Row[]>(() => {
   for (const item of items.value) {
     const r = evaluateRow(item, options.value, today.value);
     if (!r.ok) continue;
-    out.push({ ...item, status: r.status, remain: r.remain, prodText: fmtDate(r.prod), expText: fmtDate(r.exp) });
+    out.push({
+      ...item,
+      status: r.status,
+      remain: r.remain,
+      prodText: fmtDate(r.prod),
+      expText: fmtDate(r.exp),
+    });
   }
   return out.sort((a, b) => a.remain - b.remain);
 });
@@ -236,20 +242,19 @@ function remainText(r: Row): string {
     <div class="threshold">
       <label>
         <span>{{ t('shelf.threshold') }}</span>
-        <StepField
-          v-model="threshold"
-          :min="0"
-          :max="365"
-          :step="1"
-          :aria-label="t('shelf.threshold')"
-        />
+        <StepField v-model="threshold" :min="0" :max="365" :step="1" :aria-label="t('shelf.threshold')" />
         <span>{{ t('shelf.thresholdUnit') }}</span>
       </label>
       <small>{{ t('shelf.thresholdHint') }}</small>
     </div>
 
     <div class="form">
-      <input v-model="form.name" type="text" :placeholder="t('shelf.namePlaceholder')" :aria-label="t('shelf.name')" />
+      <input
+        v-model="form.name"
+        type="text"
+        :placeholder="t('shelf.namePlaceholder')"
+        :aria-label="t('shelf.name')"
+      />
       <DateField
         v-model="form.prod"
         :placeholder="t('shelf.prod') + ' 2026-11-20'"
@@ -300,7 +305,9 @@ function remainText(r: Row): string {
         <template v-if="batchPreview">
           <p class="batch-count">
             {{ t('batch.count', { n: batchPreview.rows.length }) }}
-            <em v-if="batchPreview.bad.length">· {{ t('batch.badCount', { n: batchPreview.bad.length }) }}</em>
+            <em v-if="batchPreview.bad.length"
+              >· {{ t('batch.badCount', { n: batchPreview.bad.length }) }}</em
+            >
           </p>
 
           <ul v-if="batchPreview.rows.length" class="batch-list">
@@ -333,10 +340,9 @@ function remainText(r: Row): string {
     <p v-if="notice" class="notice">{{ notice }}</p>
 
     <p class="summary">
-      {{ summary.total }} · {{ t('shelf.status.safe') }} {{ summary.safe }}
-      · {{ t('shelf.status.near') }} {{ threshold === '' ? '—' : summary.near }}
-      · {{ t('shelf.status.due') }} {{ summary.due }}
-      · {{ t('shelf.status.over') }} {{ summary.over }}
+      {{ summary.total }} · {{ t('shelf.status.safe') }} {{ summary.safe }} · {{ t('shelf.status.near') }}
+      {{ threshold === '' ? '—' : summary.near }} · {{ t('shelf.status.due') }} {{ summary.due }} ·
+      {{ t('shelf.status.over') }} {{ summary.over }}
     </p>
 
     <div v-if="rows.length" class="table">
@@ -374,104 +380,278 @@ function remainText(r: Row): string {
 </template>
 
 <style scoped>
-.page { display: flex; flex-direction: column; gap: var(--space-3); }
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
 
-.head h2 { margin: 0; font-family: var(--font-body); font-size: 1.3rem; letter-spacing: 0.08em; }
-.head p { margin: var(--space-1) 0 0; font-size: 0.8rem; color: var(--c-ink-faint); }
+.head h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.3rem;
+  letter-spacing: 0.08em;
+}
+.head p {
+  margin: var(--space-1) 0 0;
+  font-size: 0.8rem;
+  color: var(--c-ink-faint);
+}
 
 .threshold {
-  display: flex; flex-direction: column; gap: var(--space-1);
-  padding: var(--space-3); border: 1px solid var(--c-line);
-  border-radius: var(--radius-m); background: var(--c-surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-m);
+  background: var(--c-surface-2);
 }
-.threshold label { display: flex; align-items: center; gap: var(--space-2); font-size: 0.9rem; }
+.threshold label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.9rem;
+}
 
-.threshold small { font-size: 0.72rem; color: var(--c-ink-faint); }
+.threshold small {
+  font-size: 0.72rem;
+  color: var(--c-ink-faint);
+}
 
 .form {
-  display: grid; gap: var(--space-2); padding: var(--space-3);
-  border: 1px solid var(--c-line); border-radius: var(--radius-m); background: var(--c-surface);
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-m);
+  background: var(--c-surface);
   /* 单列：minmax(0,1fr) 让列宽跟着容器走，不被输入框的固有宽度撑开 */
   grid-template-columns: minmax(0, 1fr);
 }
 .form input {
-  width: 100%; min-width: 0;
-  min-height: 2.75rem; padding: 0 var(--space-3);
-  border: 1px solid var(--c-line); border-radius: var(--radius-s);
-  background: var(--c-bg); font-size: 0.95rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-s);
+  background: var(--c-bg);
+  font-size: 0.95rem;
 }
-.actions { display: flex; gap: var(--space-2); min-width: 0; }
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
 .mode {
-  flex: 1; min-width: 0; min-height: 2.75rem; border: 1px solid var(--c-line);
-  border-radius: var(--radius-s); background: var(--c-surface-2); cursor: pointer; font-size: 0.85rem;
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-s);
+  background: var(--c-surface-2);
+  cursor: pointer;
+  font-size: 0.85rem;
 }
 .add {
-  flex: 1; min-width: 0; min-height: 2.75rem; border: 1px solid var(--c-accent);
-  border-radius: var(--radius-s); background: var(--c-accent); color: #fff; cursor: pointer; font-size: 0.95rem;
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 1px solid var(--c-accent);
+  border-radius: var(--radius-s);
+  background: var(--c-accent);
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.95rem;
 }
-.error { margin: 0; font-size: 0.8rem; color: var(--c-danger); }
+.error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--c-danger);
+}
 
 /* 批量粘贴：默认折叠，只留一行按钮，不占手机竖屏 */
-.batch { display: flex; flex-direction: column; gap: var(--space-2); }
-.batch-toggle {
-  display: inline-flex; align-items: center; gap: var(--space-2); align-self: flex-start;
-  min-height: 2.5rem; padding: 0 var(--space-3);
-  border: 1px dashed var(--c-line-strong); border-radius: var(--radius-s);
-  background: transparent; color: var(--c-ink-soft); font-size: 0.85rem; cursor: pointer;
+.batch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
-.batch-toggle span { color: var(--c-accent); font-weight: 700; }
-.batch-toggle .bicon { width: 0.95rem; height: 0.95rem; display: block; opacity: 0.85; }
+.batch-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
+  border: 1px dashed var(--c-line-strong);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--c-ink-soft);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.batch-toggle span {
+  color: var(--c-accent);
+  font-weight: 700;
+}
+.batch-toggle .bicon {
+  width: 0.95rem;
+  height: 0.95rem;
+  display: block;
+  opacity: 0.85;
+}
 
 .batch-body {
-  display: flex; flex-direction: column; gap: var(--space-2);
-  padding: var(--space-3); border: 1px solid var(--c-line);
-  border-radius: var(--radius-m); background: var(--c-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-m);
+  background: var(--c-surface);
 }
 .batch-body textarea {
-  min-height: 7rem; padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--c-line); border-radius: var(--radius-s);
-  background: var(--c-bg); font-size: 0.85rem; line-height: 1.7; resize: vertical;
+  min-height: 7rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-s);
+  background: var(--c-bg);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  resize: vertical;
   font-family: var(--font-ui);
 }
-.batch-ops { display: flex; gap: var(--space-2); justify-content: flex-end; }
+.batch-ops {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
 .rx {
-  min-height: 2.25rem; padding: 0 var(--space-3);
-  border: 1px solid var(--c-line-strong); border-radius: var(--radius-s);
-  background: var(--c-bg); color: var(--c-ink); font-size: 0.85rem; cursor: pointer;
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius-s);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-size: 0.85rem;
+  cursor: pointer;
 }
-.rx.primary { border-color: var(--c-accent); background: var(--c-accent); color: #fff; }
-.rx.primary:disabled { opacity: 0.5; cursor: default; }
-.rx.wide { width: 100%; }
+.rx.primary {
+  border-color: var(--c-accent);
+  background: var(--c-accent);
+  color: #fff;
+}
+.rx.primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.rx.wide {
+  width: 100%;
+}
 
-.batch-count { margin: 0; font-size: 0.8rem; color: var(--c-ink-soft); }
-.batch-count em { font-style: normal; color: var(--c-danger); }
+.batch-count {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--c-ink-soft);
+}
+.batch-count em {
+  font-style: normal;
+  color: var(--c-danger);
+}
 
-.batch-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--c-line); border-radius: var(--radius-s); overflow: hidden; }
+.batch-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-s);
+  overflow: hidden;
+}
 .batch-list li {
-  display: flex; justify-content: space-between; gap: var(--space-2); align-items: baseline;
-  padding: var(--space-2) var(--space-3); border-left: 3px solid var(--c-ok); font-size: 0.85rem;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  align-items: baseline;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--c-ok);
+  font-size: 0.85rem;
 }
-.batch-list li + li { border-top: 1px solid var(--c-line); }
-.batch-list li.near { border-left-color: var(--c-warn); }
-.batch-list li.due { border-left-color: #d2691e; }
-.batch-list li.over { border-left-color: var(--c-danger); }
-.bname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bmeta { color: var(--c-ink-soft); font-size: 0.8rem; flex: 0 0 auto; }
+.batch-list li + li {
+  border-top: 1px solid var(--c-line);
+}
+.batch-list li.near {
+  border-left-color: var(--c-warn);
+}
+.batch-list li.due {
+  border-left-color: #d2691e;
+}
+.batch-list li.over {
+  border-left-color: var(--c-danger);
+}
+.bname {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bmeta {
+  color: var(--c-ink-soft);
+  font-size: 0.8rem;
+  flex: 0 0 auto;
+}
 
-.batch-bad { list-style: none; margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--c-danger); border-radius: var(--radius-s); background: color-mix(in srgb, var(--c-danger) 6%, var(--c-surface)); }
-.batch-bad li { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: baseline; padding: var(--space-1) 0; font-size: 0.78rem; }
-.bline { color: var(--c-danger); font-weight: 600; }
-.bwhy { color: var(--c-danger); }
-.batch-bad code { font-family: var(--font-ui); color: var(--c-ink-soft); word-break: break-all; }
+.batch-bad {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--c-danger);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--c-danger) 6%, var(--c-surface));
+}
+.batch-bad li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+  padding: var(--space-1) 0;
+  font-size: 0.78rem;
+}
+.bline {
+  color: var(--c-danger);
+  font-weight: 600;
+}
+.bwhy {
+  color: var(--c-danger);
+}
+.batch-bad code {
+  font-family: var(--font-ui);
+  color: var(--c-ink-soft);
+  word-break: break-all;
+}
 
-.notice { margin: 0; font-size: 0.8rem; color: var(--c-ok); }
+.notice {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--c-ok);
+}
 
-.summary { margin: 0; font-size: 0.78rem; color: var(--c-ink-soft); }
+.summary {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--c-ink-soft);
+}
 
 /* 商品记录表：一行一条，五列（-25）。窄屏隐藏「生产日期」，其余列都保留 */
-.table { border: 1px solid var(--c-line); border-radius: var(--radius-m); overflow: hidden; background: var(--c-surface); }
+.table {
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  background: var(--c-surface);
+}
 
-.thead, .tr {
+.thead,
+.tr {
   display: grid;
   align-items: center;
   grid-template-columns: minmax(0, 1fr) 5.2rem 3rem 4.5rem;
@@ -480,93 +660,168 @@ function remainText(r: Row): string {
 }
 
 .thead {
-  font-size: 0.72rem; color: var(--c-ink-faint);
-  background: var(--c-surface-2); border-bottom: 1px solid var(--c-line);
+  font-size: 0.72rem;
+  color: var(--c-ink-faint);
+  background: var(--c-surface-2);
+  border-bottom: 1px solid var(--c-line);
   white-space: nowrap;
 }
-.thead .col-prod, .tr .col-prod { display: none; }
+.thead .col-prod,
+.tr .col-prod {
+  display: none;
+}
 
 .tr {
-  position: relative; overflow: hidden;
-  border-bottom: 1px solid var(--c-line); min-height: 2.6rem;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--c-line);
+  min-height: 2.6rem;
 }
-.tr:last-child { border-bottom: 0; }
-.tr.near { background: color-mix(in srgb, var(--c-warn) 5%, transparent); }
-.tr.due { background: color-mix(in srgb, #d2691e 7%, transparent); }
-.tr.over { background: color-mix(in srgb, var(--c-danger) 6%, transparent); }
+.tr:last-child {
+  border-bottom: 0;
+}
+.tr.near {
+  background: color-mix(in srgb, var(--c-warn) 5%, transparent);
+}
+.tr.due {
+  background: color-mix(in srgb, #d2691e 7%, transparent);
+}
+.tr.over {
+  background: color-mix(in srgb, var(--c-danger) 6%, transparent);
+}
 
-.col-name { font-size: 0.92rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.col-prod, .col-exp, .col-remain {
-  font-size: 0.76rem; color: var(--c-ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums;
+.col-name {
+  font-size: 0.92rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.col-remain { text-align: right; }
-.col-badge { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.28rem; white-space: nowrap; }
+.col-prod,
+.col-exp,
+.col-remain {
+  font-size: 0.76rem;
+  color: var(--c-ink-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.col-remain {
+  text-align: right;
+}
+.col-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.28rem;
+  white-space: nowrap;
+}
 
 /* 状态用「颜色圆点 + 文字」，不复用色块背景（-25） */
 .dot {
-  flex: 0 0 auto; width: 0.42rem; height: 0.42rem; border-radius: 50%;
+  flex: 0 0 auto;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
   background: var(--c-ok);
 }
-.tr.near .dot { background: var(--c-warn); }
-.tr.due .dot { background: #d2691e; }
-.tr.over .dot { background: var(--c-danger); }
-.badge { font-size: 0.72rem; color: var(--c-ink-soft); }
+.tr.near .dot {
+  background: var(--c-warn);
+}
+.tr.due .dot {
+  background: #d2691e;
+}
+.tr.over .dot {
+  background: var(--c-danger);
+}
+.badge {
+  font-size: 0.72rem;
+  color: var(--c-ink-soft);
+}
 
 /* 删除按钮平时藏起来，手机右滑或桌面悬停才滑进来，不占列表宽度（-26） */
 .del {
-  position: absolute; top: 0; right: 0; bottom: 0; width: 3.1rem;
-  border: 0; border-left: 1px solid var(--c-line); background: var(--c-surface);
-  display: grid; place-items: center; color: var(--c-ink-faint); cursor: pointer; padding: 0;
-  transform: translateX(100%); pointer-events: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 3.1rem;
+  border: 0;
+  border-left: 1px solid var(--c-line);
+  background: var(--c-surface);
+  display: grid;
+  place-items: center;
+  color: var(--c-ink-faint);
+  cursor: pointer;
+  padding: 0;
+  transform: translateX(100%);
+  pointer-events: none;
   visibility: hidden;
-  transition: transform 180ms ease, visibility 0s linear 180ms;
+  transition:
+    transform 180ms ease,
+    visibility 0s linear 180ms;
   box-shadow: -10px 0 14px -12px rgba(50, 42, 34, 0.45);
 }
-.del img { width: 0.9rem; height: 0.9rem; display: block; opacity: 0.6; }
-.del:hover img { opacity: 1; }
-.del:focus-visible img { opacity: 1; }
+.del img {
+  width: 0.9rem;
+  height: 0.9rem;
+  display: block;
+  opacity: 0.6;
+}
+.del:hover img {
+  opacity: 1;
+}
+.del:focus-visible img {
+  opacity: 1;
+}
 
 .tr.is-open .del {
-  transform: none; pointer-events: auto; visibility: visible;
-  transition: transform 180ms ease, visibility 0s;
+  transform: none;
+  pointer-events: auto;
+  visibility: visible;
+  transition:
+    transform 180ms ease,
+    visibility 0s;
 }
 
 /* 桌面（有精确指针）用悬停；触屏不会命中这条 */
 @media (hover: hover) and (pointer: fine) {
   .tr:hover .del {
-    transform: none; pointer-events: auto; visibility: visible;
-    transition: transform 180ms ease, visibility 0s;
+    transform: none;
+    pointer-events: auto;
+    visibility: visible;
+    transition:
+      transform 180ms ease,
+      visibility 0s;
   }
 }
 
 @media (min-width: 44rem) {
-  .form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .form .actions { grid-column: span 2; }
+  .form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .form .actions {
+    grid-column: span 2;
+  }
 
-  .thead, .tr {
+  .thead,
+  .tr {
     grid-template-columns: minmax(0, 1fr) 6rem 6rem 4.6rem 4.2rem;
   }
-  .thead .col-prod, .tr .col-prod { display: inline; }
-  .col-prod, .col-exp, .col-remain, .badge { font-size: 0.8rem; }
+  .thead .col-prod,
+  .tr .col-prod {
+    display: inline;
+  }
+  .col-prod,
+  .col-exp,
+  .col-remain,
+  .badge {
+    font-size: 0.8rem;
+  }
 }
 /* 顶栏（手机）与侧栏头部（桌面）都已显示页名，页内不再重复大标题 */
-.head h2 { display: none; }
-.head { gap: 0; }
+.head h2 {
+  display: none;
+}
+.head {
+  gap: 0;
+}
 </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

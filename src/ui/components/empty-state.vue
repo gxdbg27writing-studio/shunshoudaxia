@@ -27,6 +27,13 @@ withDefaults(defineProps<{ kind?: 'empty' | 'search'; text: string }>(), { kind:
   color: var(--c-ink-faint);
   text-align: center;
 }
-.empty .art { width: 8.5rem; max-width: 100%; height: auto; }
-.empty p { margin: 0; font-size: 0.9rem; }
+.empty .art {
+  width: 8.5rem;
+  max-width: 100%;
+  height: auto;
+}
+.empty p {
+  margin: 0;
+  font-size: 0.9rem;
+}
 </style>

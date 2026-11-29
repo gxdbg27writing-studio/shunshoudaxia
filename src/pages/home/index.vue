@@ -23,14 +23,76 @@ interface MenuItem {
 }
 
 const MENU: MenuItem[] = [
-  { id: 'shelf', route: '/shelf', icon: 'calendar-days', zh: '商品日期', en: 'Product dates', zhDesc: '保质期与临期计算', enDesc: 'Shelf life & expiry', ready: true },
-  { id: 'unit', route: '/convert', icon: 'scale', zh: '单位换算', en: 'Unit converter', zhDesc: '斤两钱克、尺寸亩', enDesc: 'Weight, length, area', ready: true },
-  { id: 'notes', route: '/notes', icon: 'notebook-pen', zh: '记事本', en: 'Notes', zhDesc: '随手记几笔', enDesc: 'Quick notes', ready: true },
-  { id: 'image', icon: 'image', zh: '图片压缩', en: 'Image compress', zhDesc: '压到指定大小', enDesc: 'Shrink to a target size' },
-  { id: 'convert', icon: 'arrow-left-right', zh: '格式转换', en: 'Format convert', zhDesc: '图片文档互转', enDesc: 'Swap image & doc formats' },
-  { id: 'translate', icon: 'languages', zh: '语言翻译', en: 'Translate', zhDesc: '整段文字互译', enDesc: 'Paragraph translation' },
-  { id: 'calendar', icon: 'calendar', zh: '万年历', en: 'Calendar', zhDesc: '农历节气与节假日', enDesc: 'Lunar dates & holidays' },
-  { id: 'reminder', icon: 'bell', zh: '日期提醒', en: 'Reminders', zhDesc: '快到期时提醒', enDesc: 'Nudge before due' },
+  {
+    id: 'shelf',
+    route: '/shelf',
+    icon: 'calendar-days',
+    zh: '商品日期',
+    en: 'Product dates',
+    zhDesc: '保质期与临期计算',
+    enDesc: 'Shelf life & expiry',
+    ready: true,
+  },
+  {
+    id: 'unit',
+    route: '/convert',
+    icon: 'scale',
+    zh: '单位换算',
+    en: 'Unit converter',
+    zhDesc: '斤两钱克、尺寸亩',
+    enDesc: 'Weight, length, area',
+    ready: true,
+  },
+  {
+    id: 'notes',
+    route: '/notes',
+    icon: 'notebook-pen',
+    zh: '记事本',
+    en: 'Notes',
+    zhDesc: '随手记几笔',
+    enDesc: 'Quick notes',
+    ready: true,
+  },
+  {
+    id: 'image',
+    icon: 'image',
+    zh: '图片压缩',
+    en: 'Image compress',
+    zhDesc: '压到指定大小',
+    enDesc: 'Shrink to a target size',
+  },
+  {
+    id: 'convert',
+    icon: 'arrow-left-right',
+    zh: '格式转换',
+    en: 'Format convert',
+    zhDesc: '图片文档互转',
+    enDesc: 'Swap image & doc formats',
+  },
+  {
+    id: 'translate',
+    icon: 'languages',
+    zh: '语言翻译',
+    en: 'Translate',
+    zhDesc: '整段文字互译',
+    enDesc: 'Paragraph translation',
+  },
+  {
+    id: 'calendar',
+    icon: 'calendar',
+    zh: '万年历',
+    en: 'Calendar',
+    zhDesc: '农历节气与节假日',
+    enDesc: 'Lunar dates & holidays',
+  },
+  {
+    id: 'reminder',
+    icon: 'bell',
+    zh: '日期提醒',
+    en: 'Reminders',
+    zhDesc: '快到期时提醒',
+    enDesc: 'Nudge before due',
+  },
 ];
 
 const router = useRouter();
@@ -61,9 +123,7 @@ const lastAction = computed(() => {
 });
 
 /** 问候语：设置里可关，关掉后首页不留空位 */
-const greeting = computed(() =>
-  prefs.greeting ? t('greeting.' + greetingKey(new Date())) : '',
-);
+const greeting = computed(() => (prefs.greeting ? t('greeting.' + greetingKey(new Date())) : ''));
 
 function open(item: MenuItem) {
   if (item.route) router.push(item.route);
@@ -74,12 +134,7 @@ function open(item: MenuItem) {
   <section class="home">
     <InstallHint />
     <h2 v-if="greeting" class="greeting">{{ greeting }}</h2>
-    <button
-      v-if="lastAction"
-      class="last"
-      type="button"
-      @click="router.push({ name: 'records' })"
-    >
+    <button v-if="lastAction" class="last" type="button" @click="router.push({ name: 'records' })">
       <span class="dot" />
       <span class="last-text">{{ lastAction.text }}</span>
       <span class="last-at">{{ lastAction.at }}</span>
@@ -125,94 +180,209 @@ function open(item: MenuItem) {
 </template>
 
 <style scoped>
-.home { display: flex; flex-direction: column; gap: var(--space-4); }
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
 
 .greeting {
-  margin: 0; font-family: var(--font-body); font-size: 1.35rem;
-  font-weight: 400; letter-spacing: 0.06em; color: var(--c-ink); line-height: 1.5;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--c-ink);
+  line-height: 1.5;
 }
 
 .last {
-  display: flex; align-items: center; gap: var(--space-2);
-  margin: 0; font-size: 0.85rem; color: var(--c-ink-soft);
-  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--c-ink-soft);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .last {
-  display: flex; align-items: center; gap: var(--space-2);
-  margin: 0; padding: 0; border: 0; background: none; cursor: pointer;
-  font-family: var(--font-body); font-size: 0.85rem; color: var(--c-ink-soft);
-  overflow: hidden; white-space: nowrap; text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--c-ink-soft);
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: left;
 }
-.last-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.last-at { flex: 0 0 auto; font-size: 0.75rem; color: var(--c-ink-faint); }
-.last :deep(.ui-icon) { flex: 0 0 auto; color: var(--c-ink-faint); }
-.last.muted { color: var(--c-ink-faint); cursor: default; }
-.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-accent); flex: 0 0 auto; }
+.last-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.last-at {
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  color: var(--c-ink-faint);
+}
+.last :deep(.ui-icon) {
+  flex: 0 0 auto;
+  color: var(--c-ink-faint);
+}
+.last.muted {
+  color: var(--c-ink-faint);
+  cursor: default;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c-accent);
+  flex: 0 0 auto;
+}
 
 /* 分组标题：细竖条 + 小标题，参考作业端首页的分区样式 */
-.group { display: flex; flex-direction: column; gap: var(--space-2); }
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
 
 .group-title {
-  display: flex; align-items: center; gap: 0.5rem;
-  margin: 0; font-size: 0.85rem; font-weight: 500; letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   color: var(--c-ink-soft);
 }
-.tick { width: 3px; height: 0.95rem; border-radius: 1px; background: var(--c-accent); flex: 0 0 auto; }
-.tick.dim { background: var(--c-ink-faint); }
+.tick {
+  width: 3px;
+  height: 0.95rem;
+  border-radius: 1px;
+  background: var(--c-accent);
+  flex: 0 0 auto;
+}
+.tick.dim {
+  background: var(--c-ink-faint);
+}
 
 .grid {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
   grid-template-columns: repeat(2, 1fr);
 }
 
 .card {
-  width: 100%; height: 100%; min-height: 8.5rem; padding: var(--space-3);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 0.55rem; position: relative;
-  border: 1px solid var(--c-line); border-radius: var(--radius-m);
-  background: var(--c-surface); box-shadow: var(--shadow-1);
-  cursor: pointer; transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+  width: 100%;
+  height: 100%;
+  min-height: 8.5rem;
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  position: relative;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-m);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-1);
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    border-color 120ms ease;
 }
-.card:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-2); border-color: var(--c-line-strong); }
-.card.off { cursor: default; opacity: 0.6; }
+.card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+  border-color: var(--c-line-strong);
+}
+.card.off {
+  cursor: default;
+  opacity: 0.6;
+}
 
 .glyph {
   /* 不加底色方块：跟导航图标一致，只留线条图标本身 */
-  width: 2.75rem; height: 2.75rem; display: grid; place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
   color: var(--c-accent);
-  font-family: var(--font-body); font-size: 1.3rem; line-height: 1;
+  font-family: var(--font-body);
+  font-size: 1.3rem;
+  line-height: 1;
 }
-.card.off .glyph { color: var(--c-ink-faint); }
+.card.off .glyph {
+  color: var(--c-ink-faint);
+}
 
-.text { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; text-align: center; }
-.label { font-size: 0.95rem; color: var(--c-ink); letter-spacing: 0.02em; }
-.desc { font-size: 0.72rem; color: var(--c-ink-faint); line-height: 1.4; }
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  text-align: center;
+}
+.label {
+  font-size: 0.95rem;
+  color: var(--c-ink);
+  letter-spacing: 0.02em;
+}
+.desc {
+  font-size: 0.72rem;
+  color: var(--c-ink-faint);
+  line-height: 1.4;
+}
 
 .soon {
-  position: absolute; top: 0.5rem; right: 0.55rem;
-  font-size: 0.65rem; color: var(--c-ink-faint);
+  position: absolute;
+  top: 0.5rem;
+  right: 0.55rem;
+  font-size: 0.65rem;
+  color: var(--c-ink-faint);
 }
-
 
 @media (min-width: 44rem) {
-  .grid { grid-template-columns: repeat(4, 1fr); }
-  .card { min-height: 9rem; }
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .card {
+    min-height: 9rem;
+  }
 
   /* 可用工具常常只有一两件，横排卡片比空一整行好看 */
-  .grid.ready { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
-  .grid.ready li { max-width: 24rem; }
-  .grid.ready .card {
-    min-height: 5.6rem; flex-direction: row; justify-content: flex-start;
-    gap: var(--space-3); padding: var(--space-3) var(--space-4);
+  .grid.ready {
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
   }
-  .grid.ready .text { align-items: flex-start; text-align: left; }
+  .grid.ready li {
+    max-width: 24rem;
+  }
+  .grid.ready .card {
+    min-height: 5.6rem;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+  .grid.ready .text {
+    align-items: flex-start;
+    text-align: left;
+  }
 }
 </style>
-
-
-
-
-
-
-

@@ -83,25 +83,56 @@ function close() {
 
 <style scoped>
 .hint {
-  display: flex; align-items: center; gap: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--c-line);
   border-left: 3px solid var(--c-accent);
   border-radius: var(--radius-s);
   background: var(--c-surface);
 }
-.text { margin: 0; flex: 1; font-size: 0.85rem; color: var(--c-ink-soft); line-height: 1.5; }
-.ops { display: flex; align-items: center; gap: var(--space-2); flex: 0 0 auto; }
+.text {
+  margin: 0;
+  flex: 1;
+  font-size: 0.85rem;
+  color: var(--c-ink-soft);
+  line-height: 1.5;
+}
+.ops {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+}
 .act {
-  min-height: 2.25rem; padding: 0 var(--space-3);
-  border: 1px solid var(--c-accent); border-radius: var(--radius-s);
-  background: var(--c-accent); color: #fff; font-size: 0.85rem; cursor: pointer;
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--c-accent);
+  border-radius: var(--radius-s);
+  background: var(--c-accent);
+  color: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 .close {
-  width: 2rem; height: 2rem; border: 0; background: none;
-  display: grid; place-items: center; color: var(--c-ink-faint); cursor: pointer; padding: 0;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  color: var(--c-ink-faint);
+  cursor: pointer;
+  padding: 0;
 }
-.close img { width: 0.9rem; height: 0.9rem; display: block; opacity: 0.55; }
-.close:hover img { opacity: 1; }
+.close img {
+  width: 0.9rem;
+  height: 0.9rem;
+  display: block;
+  opacity: 0.55;
+}
+.close:hover img {
+  opacity: 1;
+}
 </style>
-

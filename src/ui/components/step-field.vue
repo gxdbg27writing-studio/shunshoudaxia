@@ -57,32 +57,64 @@ function onInput(e: Event) {
 
 <style scoped>
 .stepper {
-  display: inline-flex; align-items: stretch;
-  min-height: 2.4rem; border: 1px solid var(--c-line-strong);
-  border-radius: var(--radius-s); background: var(--c-surface);
+  display: inline-flex;
+  align-items: stretch;
+  min-height: 2.4rem;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius-s);
+  background: var(--c-surface);
   overflow: hidden;
 }
-.stepper.disabled { opacity: 0.55; }
+.stepper.disabled {
+  opacity: 0.55;
+}
 
 .btn {
-  flex: 0 0 2.2rem; border: 0; background: var(--c-surface-2);
-  color: var(--c-ink-soft); cursor: pointer; line-height: 1;
-  display: grid; place-items: center;
-  transition: background 120ms ease, color 120ms ease;
+  flex: 0 0 2.2rem;
+  border: 0;
+  background: var(--c-surface-2);
+  color: var(--c-ink-soft);
+  cursor: pointer;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition:
+    background 120ms ease,
+    color 120ms ease;
 }
-.btn:hover:not(:disabled) { background: var(--c-accent-soft); color: var(--c-accent); }
-.btn:active:not(:disabled) { background: var(--c-accent); color: #fffdf6; }
-.btn:disabled { cursor: default; }
+.btn:hover:not(:disabled) {
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+}
+.btn:active:not(:disabled) {
+  background: var(--c-accent);
+  color: #fffdf6;
+}
+.btn:disabled {
+  cursor: default;
+}
 
 input {
-  flex: 1 1 auto; min-width: 0; width: 3.6rem;
-  border: 0; border-left: 1px solid var(--c-line); border-right: 1px solid var(--c-line);
-  background: var(--c-surface); color: var(--c-ink);
-  font-family: var(--font-body); font-size: 0.95rem; text-align: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 3.6rem;
+  border: 0;
+  border-left: 1px solid var(--c-line);
+  border-right: 1px solid var(--c-line);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  text-align: center;
   padding: 0 0.2rem;
 }
 input::-webkit-outer-spin-button,
-input::-webkit-inner-spin-button { appearance: none; margin: 0; }
-input:focus { outline: none; background: #fff; }
+input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+input:focus {
+  outline: none;
+  background: #fff;
+}
 </style>
-

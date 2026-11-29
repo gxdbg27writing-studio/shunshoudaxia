@@ -1,0 +1,8 @@
+dist
+node_modules
+android
+src-tauri/target
+public/sw.js
+docs
+*.lock
+package-lock.json

@@ -70,9 +70,7 @@ export function parseLine(
   raw: string,
   line: number,
   existing: RawRow[] = [],
-):
-  | { ok: true; row: BatchRow }
-  | { ok: false; issue: BatchIssue } {
+): { ok: true; row: BatchRow } | { ok: false; issue: BatchIssue } {
   const text = normalizeLine(raw);
 
   const dates: { text: string; index: number }[] = [];
@@ -99,7 +97,8 @@ export function parseLine(
     const exp = toYmd(dates[1].text);
     if (!exp) return { ok: false, issue: { line, raw, reason: 'exp' } };
     const row: RawRow = { name, mode: 'exp', prod, exp };
-    if (existing.some((e) => sameRow(e, row))) return { ok: false, issue: { line, raw, reason: 'duplicate' } };
+    if (existing.some((e) => sameRow(e, row)))
+      return { ok: false, issue: { line, raw, reason: 'duplicate' } };
     return { ok: true, row: { line, raw, row } };
   }
 

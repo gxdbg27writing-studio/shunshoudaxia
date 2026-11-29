@@ -54,4 +54,3 @@ export interface EvalFailure {
 }
 
 export type EvalResult = EvalSuccess | EvalFailure;
-

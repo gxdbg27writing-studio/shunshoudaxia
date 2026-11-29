@@ -2,14 +2,7 @@
  * 商品日期内核（保质期 / 临期）
  * 语义与 prototype/shelf-life.html 的 @core 段完全一致，改动前先跑 shelf.test.ts。
  */
-import type {
-  EvalOptions,
-  EvalResult,
-  RawRow,
-  ShelfLife,
-  ShelfUnit,
-  YMD,
-} from './types';
+import type { EvalOptions, EvalResult, RawRow, ShelfLife, ShelfUnit, YMD } from './types';
 
 export function todayParts(): YMD {
   const d = new Date();
@@ -45,8 +38,11 @@ export function parseDate(input: unknown): YMD | null {
 
   // 全角转半角，统一连接符，去掉时间尾巴与星期
   s = s.replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));
-  s = s.replace(/[／／]/g, '/').replace(/[．。]/g, '.').replace(/[－—–]/g, '-');
-  s = s.replace(/[Tt]\s*\d{1,2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/,'');
+  s = s
+    .replace(/[／／]/g, '/')
+    .replace(/[．。]/g, '.')
+    .replace(/[－—–]/g, '-');
+  s = s.replace(/[Tt]\s*\d{1,2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/, '');
   s = s.replace(/\s*[（(]?\s*(?:星期|周)\s*[一二三四五六日天]\s*[）)]?\s*$/, '').trim();
   s = s.replace(/\s+/g, '');
 
@@ -82,18 +78,14 @@ export function addDays(base: YMD, n: number): YMD {
 }
 
 export function diffDays(a: YMD, b: YMD): number {
-  return Math.round(
-    (Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / 86400000,
-  );
+  return Math.round((Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / 86400000);
 }
 
 /** "21天" / "6个月" / "1年" / "2周" / "21 days" / "7d" */
 export function parseShelf(input: unknown): ShelfLife | null {
   if (!input) return null;
   const s = String(input).trim().toLowerCase().replace(/\s+/g, ' ');
-  const m = s.match(
-    /^(\d+(?:\.\d+)?)\s*(个月|月|天|日|年|周|星期|days?|months?|years?|weeks?|d|w)$/,
-  );
+  const m = s.match(/^(\d+(?:\.\d+)?)\s*(个月|月|天|日|年|周|星期|days?|months?|years?|weeks?|d|w)$/);
   if (!m) return null;
   const n = parseFloat(m[1]);
   if (!isFinite(n) || n <= 0) return null;
@@ -181,6 +173,3 @@ export function fmtDate(p: YMD): string {
   const pad = (n: number) => (n < 10 ? '0' + n : String(n));
   return p.y + '-' + pad(p.m) + '-' + pad(p.d);
 }
-
-
-

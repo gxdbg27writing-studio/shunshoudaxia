@@ -17,8 +17,7 @@ export interface BackupPayload {
 }
 
 export type ParseResult =
-  | { ok: true; payload: BackupPayload }
-  | { ok: false; reason: 'json' | 'schema' | 'version' | 'shape' };
+  { ok: true; payload: BackupPayload } | { ok: false; reason: 'json' | 'schema' | 'version' | 'shape' };
 
 export function createBackup(
   data: Record<string, unknown>,

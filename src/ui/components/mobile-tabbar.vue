@@ -1,7 +1,5 @@
-/**
- * 移动端底部导航（双 tab）。
- * 图标取自 asset-library/icons/nav/mobile-bottom：未选中用灰版，选中切换主题色版。
- */
+/** * 移动端底部导航（双 tab）。 * 图标取自
+asset-library/icons/nav/mobile-bottom：未选中用灰版，选中切换主题色版。 */
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import navHome from '../../assets/nav/nav-home.png';
@@ -93,4 +91,3 @@ const ITEMS = [
   font-weight: 500;
 }
 </style>
-

@@ -104,16 +104,10 @@ export async function replaceAllData(data: Record<string, unknown>): Promise<voi
   }
 }
 
-export async function importData(
-  data: Record<string, unknown>,
-  mode: 'replace' | 'merge',
-): Promise<void> {
+export async function importData(data: Record<string, unknown>, mode: 'replace' | 'merge'): Promise<void> {
   await replaceAllData(importInto(exportAllData(), data, mode));
 }
 
 export async function clearAllData(): Promise<void> {
   await replaceAllData({});
 }
-
-
-

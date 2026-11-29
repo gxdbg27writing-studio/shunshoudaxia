@@ -48,10 +48,7 @@ function inline(text: string): string {
   // 表格里用 <br> 换行，转义后还原成真换行
   s = s.replace(/&lt;br\s*\/?&gt;/gi, '<br />');
   // 站外链接交给系统浏览器
-  s = s.replace(
-    /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,
-    '<a href="$2" data-external="1">$1</a>',
-  );
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" data-external="1">$1</a>');
   return s;
 }
 
@@ -196,55 +193,118 @@ const html = computed(() => {
 </template>
 
 <style scoped>
-.page { display: flex; flex-direction: column; gap: var(--space-4); }
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
 
 .doc {
   padding: var(--space-5) var(--space-4);
-  border: 1px solid var(--c-line); border-radius: var(--radius-m);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-m);
   background: var(--c-surface);
-  font-size: 0.86rem; line-height: 1.9; color: var(--c-ink);
+  font-size: 0.86rem;
+  line-height: 1.9;
+  color: var(--c-ink);
 }
 .doc :deep(h2) {
-  margin: 0 0 var(--space-3); font-family: var(--font-body);
-  font-size: 1.15rem; letter-spacing: 0.08em;
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
 }
-.doc :deep(h3) { margin: var(--space-4) 0 var(--space-2); font-size: 0.95rem; color: var(--c-accent); }
-.doc :deep(p) { margin: 0 0 var(--space-2); }
-.doc :deep(ul) { margin: 0 0 var(--space-3); padding-left: 1.1rem; }
-.doc :deep(li) { margin: 0.2rem 0; }
-.doc :deep(li::marker) { color: var(--c-accent); }
-.doc :deep(strong) { color: var(--c-ink); font-weight: 600; }
+.doc :deep(h3) {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 0.95rem;
+  color: var(--c-accent);
+}
+.doc :deep(p) {
+  margin: 0 0 var(--space-2);
+}
+.doc :deep(ul) {
+  margin: 0 0 var(--space-3);
+  padding-left: 1.1rem;
+}
+.doc :deep(li) {
+  margin: 0.2rem 0;
+}
+.doc :deep(li::marker) {
+  color: var(--c-accent);
+}
+.doc :deep(strong) {
+  color: var(--c-ink);
+  font-weight: 600;
+}
 .doc :deep(code) {
-  padding: 0.05rem 0.3rem; border-radius: 4px;
-  background: var(--c-surface-2); font-family: var(--font-mono); font-size: 0.8rem;
-}
-.doc :deep(a) { color: var(--c-accent); text-underline-offset: 3px; word-break: break-all; }
-.doc :deep(.ref) { color: var(--c-ink-soft); }
-.doc :deep(pre) {
-  margin: 0 0 var(--space-3); padding: 0.6rem 0.7rem; overflow-x: auto;
-  border: 1px solid var(--c-line); border-radius: var(--radius-s);
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
   background: var(--c-surface-2);
-  font-family: var(--font-mono); font-size: 0.76rem; line-height: 1.7;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
 }
-.doc :deep(pre code) { padding: 0; background: none; font-size: inherit; }
+.doc :deep(a) {
+  color: var(--c-accent);
+  text-underline-offset: 3px;
+  word-break: break-all;
+}
+.doc :deep(.ref) {
+  color: var(--c-ink-soft);
+}
+.doc :deep(pre) {
+  margin: 0 0 var(--space-3);
+  padding: 0.6rem 0.7rem;
+  overflow-x: auto;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-s);
+  background: var(--c-surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.7;
+}
+.doc :deep(pre code) {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
 .doc :deep(.quote) {
-  margin: var(--space-2) 0; padding: 0.4rem 0.7rem;
-  border-left: 3px solid var(--c-accent); background: var(--c-accent-soft);
-  color: var(--c-ink-soft); font-size: 0.82rem;
+  margin: var(--space-2) 0;
+  padding: 0.4rem 0.7rem;
+  border-left: 3px solid var(--c-accent);
+  background: var(--c-accent-soft);
+  color: var(--c-ink-soft);
+  font-size: 0.82rem;
 }
-.doc :deep(.num) { padding-left: 0.2rem; }
-.doc :deep(hr) { margin: var(--space-3) 0; border: 0; border-top: 1px solid var(--c-line); }
-.doc :deep(.tw) { overflow-x: auto; margin: 0 0 var(--space-3); }
-.doc :deep(table) { border-collapse: collapse; width: max-content; min-width: 100%; font-size: 0.8rem; }
-.doc :deep(th), .doc :deep(td) {
-  padding: 0.4rem 0.5rem; border: 1px solid var(--c-line); text-align: left; vertical-align: top;
-  max-width: 14rem; word-break: break-word;
+.doc :deep(.num) {
+  padding-left: 0.2rem;
 }
-.doc :deep(th) { background: var(--c-surface-2); color: var(--c-ink); font-weight: 600; }
+.doc :deep(hr) {
+  margin: var(--space-3) 0;
+  border: 0;
+  border-top: 1px solid var(--c-line);
+}
+.doc :deep(.tw) {
+  overflow-x: auto;
+  margin: 0 0 var(--space-3);
+}
+.doc :deep(table) {
+  border-collapse: collapse;
+  width: max-content;
+  min-width: 100%;
+  font-size: 0.8rem;
+}
+.doc :deep(th),
+.doc :deep(td) {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--c-line);
+  text-align: left;
+  vertical-align: top;
+  max-width: 14rem;
+  word-break: break-word;
+}
+.doc :deep(th) {
+  background: var(--c-surface-2);
+  color: var(--c-ink);
+  font-weight: 600;
+}
 </style>
-
-
-
-
-
-
