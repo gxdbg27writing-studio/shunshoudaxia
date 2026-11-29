@@ -27,20 +27,41 @@ export function validDate(y: number, m: number, d: number): YMD | null {
   return { y, m, d };
 }
 
-/** 支持 2026-11-20 / 2026-11-20 / 2026.11.20 / 20261120 / 11-20（当年） */
+/**
+ * 日期解析（需求 -23：多种写法都要能吃下）
+ * 支持写法：
+ * - 2026-11-20 / 2026/11/20 / 2026.11.20 / 2026_11_20
+ * - 2026年11月20日 / 2026年11月20 / 2026 年 11 月 20 日
+ * - 20261120
+ * - 11-20 / 11/20 / 11.20 / 11月20日 / 11月20（当年）
+ * - 2026-11-20T08:00:00Z 这类带时间的，取日期部分
+ * - 全角数字 ２０２６－１１－２０
+ * 解析不出来返回 null，由调用方决定怎么提示。
+ */
 export function parseDate(input: unknown): YMD | null {
   if (input === null || input === undefined) return null;
-  const s = String(input).trim();
+  let s = String(input).trim();
   if (!s) return null;
+
+  // 全角转半角，统一连接符，去掉时间尾巴与星期
+  s = s.replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));
+  s = s.replace(/[／／]/g, '/').replace(/[．。]/g, '.').replace(/[－—–]/g, '-');
+  s = s.replace(/[Tt]\s*\d{1,2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/,'');
+  s = s.replace(/\s*[（(]?\s*(?:星期|周)\s*[一二三四五六日天]\s*[）)]?\s*$/, '').trim();
+  s = s.replace(/\s+/g, '');
+
   let m: RegExpMatchArray | null;
 
-  m = s.match(/^(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?$/);
+  // 带年：2026-11-20 / 2026年11月20日 / 2026.11.20
+  m = s.match(/^(\d{4})[-_/.年](\d{1,2})[-_/.月](\d{1,2})日?$/);
   if (m) return validDate(+m[1], +m[2], +m[3]);
 
+  // 纯 8 位：20261120
   m = s.match(/^(\d{4})(\d{2})(\d{2})$/);
   if (m) return validDate(+m[1], +m[2], +m[3]);
 
-  m = s.match(/^(\d{1,2})\s*[-/.]\s*(\d{1,2})$/);
+  // 不带年：11-20 / 11月20日（按今年）
+  m = s.match(/^(\d{1,2})[-_/.月](\d{1,2})日?$/);
   if (m) return validDate(todayParts().y, +m[1], +m[2]);
 
   return null;
@@ -137,7 +158,9 @@ export function evaluateRow(row: RawRow, opts: EvalOptions, today: YMD): EvalRes
   const remain = diffDays(today, exp);
   const threshold = nearThreshold(opts.thresholdDays);
 
-  const status = remain < 0 ? 'over' : threshold !== null && remain <= threshold ? 'near' : 'safe';
+  // 四档：已过期（红）→ 今日到期（橙）→ 临期（黄，需用户设阈值）→ 正常（绿）
+  const status =
+    remain < 0 ? 'over' : remain === 0 ? 'due' : threshold !== null && remain <= threshold ? 'near' : 'safe';
   const accept = opts.acceptRule ? (remain * 3 >= totalDays * 2 ? 'yes' : 'no') : 'na';
 
   return {
@@ -158,3 +181,6 @@ export function fmtDate(p: YMD): string {
   const pad = (n: number) => (n < 10 ? '0' + n : String(n));
   return p.y + '-' + pad(p.m) + '-' + pad(p.d);
 }
+
+
+
