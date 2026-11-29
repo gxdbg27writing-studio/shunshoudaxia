@@ -11,7 +11,7 @@ import MobileTabbar from './ui/components/mobile-tabbar.vue';
 
 import navHomeWhite from './assets/nav/nav-home-white.png';
 import navSettingsWhite from './assets/nav/nav-settings-white.png';
-import iconArrowLeft from './assets/icons/arrow-left.svg';
+import iconArrowLeft from './assets/icons/chevron-left.svg';
 
 const NAV = [
   { id: 'home', name: 'home', icon: navHomeWhite, key: 'nav.home' },
@@ -37,6 +37,7 @@ const title = computed(() => {
     appearance: 'hub.appearance',
     data: 'data.title',
     guide: 'guide.title',
+    records: 'records.title',
     about: 'about.title',
     terms: 'legal.termsTitle',
     privacy: 'legal.privacyTitle',
@@ -289,7 +290,7 @@ function go(name: string) {
   margin: 0; font-family: var(--font-body); font-size: 1.1rem; font-weight: 400;
   letter-spacing: 0.08em; color: var(--c-ink);
 }
-.bar-title.is-brand { font-family: var(--font-brand); font-size: 1.28rem; letter-spacing: 0.1em; }
+.bar-title.is-brand { font-family: var(--font-brand); font-size: 1.55rem; letter-spacing: 0.1em; }
 
 /* 桌面返回：胶囊小按钮，绝对定位在左侧，页名保持真居中 */
 .bar-back {
@@ -350,6 +351,8 @@ function go(name: string) {
   .bar-back { display: inline-flex; }
 }
 </style>
+
+
 
 
 

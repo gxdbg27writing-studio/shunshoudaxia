@@ -7,6 +7,7 @@ import SettingsPage from '../pages/settings/index.vue';
 import AppearancePage from '../pages/appearance/index.vue';
 import DataPage from '../pages/data/index.vue';
 import GuidePage from '../pages/guide/index.vue';
+import RecordsPage from '../pages/records/index.vue';
 import AboutPage from '../pages/about/index.vue';
 import LegalPage from '../pages/legal/index.vue';
 import WelcomePage from '../pages/welcome/index.vue';
@@ -27,6 +28,7 @@ export const router = createRouter({
     { path: '/settings', name: 'settings', component: SettingsPage },
     { path: '/settings/appearance', name: 'appearance', component: AppearancePage },
     { path: '/settings/data', name: 'data', component: DataPage },
+    { path: '/records', name: 'records', component: RecordsPage },
     { path: '/guide', name: 'guide', component: GuidePage },
     { path: '/about', name: 'about', component: AboutPage },
     // 三份条款共用一个渲染页，靠路由名选正文
@@ -49,3 +51,4 @@ router.beforeEach((to) => {
   if (CONSENT_FREE.has(String(to.name))) return true;
   return { name: 'welcome' };
 });
+

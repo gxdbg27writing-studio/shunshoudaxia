@@ -6,6 +6,7 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { kv } from '../../platform/storage/kv';
+import { pushRecord } from '../../platform/storage/records';
 import iconX from '../../assets/icons/x.svg';
 import SearchField from '../../ui/components/search-field.vue';
 import EmptyState from '../../ui/components/empty-state.vue';
@@ -47,6 +48,7 @@ function add() {
     updatedAt: Date.now(),
   };
   notes.value = [note, ...notes.value];
+  pushRecord(title, 'notes');
   draft.value = { title: '', body: '' };
   editing.value = note.id;
 }
@@ -169,6 +171,7 @@ function stamp(n: Note): string {
 .del:hover img { opacity: 1; }
 
 </style>
+
 
 
 

@@ -10,6 +10,7 @@ import bell from '../../assets/icons/bell.svg?raw';
 import calendar from '../../assets/icons/calendar.svg?raw';
 import calendarDays from '../../assets/icons/calendar-days.svg?raw';
 import check from '../../assets/icons/check.svg?raw';
+import chevronLeft from '../../assets/icons/chevron-left.svg?raw';
 import chevronRight from '../../assets/icons/chevron-right.svg?raw';
 import house from '../../assets/icons/house.svg?raw';
 import image from '../../assets/icons/image.svg?raw';
@@ -46,6 +47,7 @@ const REGISTRY: Record<string, string> = {
   calendar,
   'calendar-days': calendarDays,
   check,
+  'chevron-left': chevronLeft,
   'chevron-right': chevronRight,
   house,
   image,
@@ -96,3 +98,5 @@ function svgOf(name: string): string {
 .ui-icon { display: inline-flex; flex: 0 0 auto; }
 .ui-icon :deep(svg) { width: 100%; height: 100%; display: block; }
 </style>
+
+

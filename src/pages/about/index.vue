@@ -1,12 +1,32 @@
 <script setup lang="ts">
-/** 关于：版本、构建、许可、源码地址，以及协议/隐私/第三方的入口。 */
+/** 关于：版本、检查更新、许可、源码地址、条款入口、来源与免责。 */
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import UiIcon from '../../ui/components/ui-icon.vue';
 import { APP_VERSION, BUILD_ID, LICENSE, REPO_URL } from '../../ui/app-meta';
+import { checkUpdate } from '../../platform/update';
 
 const { t } = useI18n();
 const router = useRouter();
+
+const checking = ref(false);
+const result = ref<{ kind: 'latest' | 'newer' | 'failed'; latest?: string; url?: string } | null>(null);
+
+async function onCheck() {
+  if (checking.value) return;
+  checking.value = true;
+  result.value = null;
+  const r = await checkUpdate();
+  checking.value = false;
+  if (!r.ok) result.value = { kind: 'failed' };
+  else if (r.newer) result.value = { kind: 'newer', latest: r.latest, url: r.url };
+  else result.value = { kind: 'latest', latest: r.latest };
+}
+
+function openLink(url?: string) {
+  if (url) window.open(url, '_blank', 'noopener');
+}
 </script>
 
 <template>
@@ -34,6 +54,27 @@ const router = useRouter();
       <h3><UiIcon name="database" size="1rem" />{{ t('about.source') }}</h3>
       <p class="hint">{{ t('about.sourceHint') }}</p>
       <a class="link" :href="REPO_URL" target="_blank" rel="noopener noreferrer">{{ REPO_URL }}</a>
+    </div>
+
+    <div class="card">
+      <h3><UiIcon name="download" size="1rem" />{{ t('about.check') }}</h3>
+      <button class="btn" type="button" :disabled="checking" @click="onCheck">
+        {{ checking ? t('about.checking') : t('about.check') }}
+      </button>
+      <p v-if="result?.kind === 'latest'" class="note ok">{{ t('about.latest') }}</p>
+      <p v-else-if="result?.kind === 'failed'" class="bad">{{ t('about.failed') }}</p>
+      <template v-else-if="result?.kind === 'newer'">
+        <p class="ok">{{ t('about.newer', { v: result.latest ?? '' }) }}</p>
+        <button class="btn is-accent" type="button" @click="openLink(result.url)">
+          {{ t('about.download') }}
+        </button>
+      </template>
+    </div>
+
+    <div class="card">
+      <h3><UiIcon name="info" size="1rem" />{{ t('about.sources') }}</h3>
+      <p class="hint">{{ t('about.sourcesText') }}</p>
+      <p class="note"><strong>{{ t('about.disclaimer') }}：</strong>{{ t('about.disclaimerText') }}</p>
     </div>
 
     <div class="card">
@@ -99,6 +140,21 @@ h3 :deep(.ui-icon) { color: var(--c-accent); }
 .entry + .entry { border-top: 1px solid var(--c-line); padding-top: var(--space-2); margin-top: var(--space-2); }
 .entry :deep(.ui-icon) { color: var(--c-ink-faint); }
 
+.note { margin: 0; font-size: 0.78rem; line-height: 1.7; color: var(--c-ink-soft); }
+.note strong { color: var(--c-ink); font-weight: 600; }
+
+.btn {
+  align-self: flex-start; min-height: 2.5rem; padding: 0 1.4rem;
+  border: 1px solid var(--c-line-strong); border-radius: var(--radius-s);
+  background: var(--c-surface); color: var(--c-ink);
+  font-family: var(--font-body); font-size: 0.85rem; letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn.is-accent { border-color: var(--c-accent); background: var(--c-accent); color: #fffdf6; }
+
 .thanks, .copy { margin: 0; font-size: 0.75rem; line-height: 1.7; color: var(--c-ink-faint); }
 .copy { text-align: center; }
 </style>
+
+

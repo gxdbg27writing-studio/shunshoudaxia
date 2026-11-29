@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { kv, StorageKeys } from '../../platform/storage/kv';
+import { loadRecords, fmtRecordTime } from '../../platform/storage/records';
 import InstallHint from '../../ui/components/install-hint.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
 import SearchField from '../../ui/components/search-field.vue';
@@ -53,9 +54,11 @@ const filtered = computed(() => {
 const ready = computed(() => filtered.value.filter((m) => m.ready));
 const soon = computed(() => filtered.value.filter((m) => !m.ready));
 
-const lastAction = computed(() =>
-  kv.get<{ text: string; at: string } | null>(StorageKeys.lastAction, null),
-);
+const lastAction = computed(() => {
+  const r = loadRecords()[0];
+  if (r) return { text: r.text, at: fmtRecordTime(r.at) };
+  return kv.get<{ text: string; at: string } | null>(StorageKeys.lastAction, null);
+});
 
 /** 问候语：设置里可关，关掉后首页不留空位 */
 const greeting = computed(() =>
@@ -71,10 +74,17 @@ function open(item: MenuItem) {
   <section class="home">
     <InstallHint />
     <h2 v-if="greeting" class="greeting">{{ greeting }}</h2>
-    <p v-if="lastAction" class="last">
+    <button
+      v-if="lastAction"
+      class="last"
+      type="button"
+      @click="router.push({ name: 'records' })"
+    >
       <span class="dot" />
-      {{ t('home.lastAction') }}：{{ lastAction.text }} · {{ lastAction.at }}
-    </p>
+      <span class="last-text">{{ lastAction.text }}</span>
+      <span class="last-at">{{ lastAction.at }}</span>
+      <UiIcon name="chevron-right" size="0.9rem" />
+    </button>
     <p v-else class="last muted">{{ t('home.noRecord') }}</p>
 
     <SearchField v-model="keyword" :placeholder="t('home.search')" />
@@ -127,7 +137,16 @@ function open(item: MenuItem) {
   margin: 0; font-size: 0.85rem; color: var(--c-ink-soft);
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
-.last.muted { color: var(--c-ink-faint); }
+.last {
+  display: flex; align-items: center; gap: var(--space-2);
+  margin: 0; padding: 0; border: 0; background: none; cursor: pointer;
+  font-family: var(--font-body); font-size: 0.85rem; color: var(--c-ink-soft);
+  overflow: hidden; white-space: nowrap; text-align: left;
+}
+.last-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.last-at { flex: 0 0 auto; font-size: 0.75rem; color: var(--c-ink-faint); }
+.last :deep(.ui-icon) { flex: 0 0 auto; color: var(--c-ink-faint); }
+.last.muted { color: var(--c-ink-faint); cursor: default; }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-accent); flex: 0 0 auto; }
 
 /* 分组标题：细竖条 + 小标题，参考作业端首页的分区样式 */
@@ -190,6 +209,7 @@ function open(item: MenuItem) {
   .grid.ready .text { align-items: flex-start; text-align: left; }
 }
 </style>
+
 
 
 
