@@ -14,6 +14,12 @@ const messages = {
     title: '意见反馈',
     way: '去哪儿提',
     wayHint: '反馈集中放在 GitHub Issues，需要一个 GitHub 账号：公开、可跟进，也不采集你的账号和设备信息。',
+    firstTitle: '第一次用 GitHub？三步就够了',
+    firstHint: '不用装 App、不用填邮箱以外的任何信息，注册免费。',
+    step1: '1. 打开 github.com/signup，用邮箱注册，设一个用户名和密码。',
+    step2: '2. 回到这里点「提交问题或建议」，浏览器会让你登录 GitHub。',
+    step3: '3. 登录后页面已经填好标题，你补一句描述再点 Create 就提交了。',
+    signup: '去注册 GitHub 账号',
     newIssue: '提交问题或建议',
     allIssues: '看看别人提过什么',
     copyLink: '复制反馈链接',
@@ -215,11 +221,15 @@ const messages = {
       ok: '知道了',
     },
     greeting: {
-      night: '夜深了，早点歇着',
-      morning: '早上好，今天的事一件件来',
-      noon: '中午好，吃完再干活',
+      dawn: '天刚亮，起得真早，先喝口温水',
+      breakfast: '早上好，这个点正适合吃早饭',
+      forenoon: '上午好，记得起身走两步',
+      lunch: '午饭时间，吃好了再忙',
       afternoon: '下午好，顺手的事交给我',
-      evening: '晚上好，收个尾就休息',
+      supper: '晚饭时间，别拖到八点以后',
+      evening: '晚上好，收个尾就歇着',
+      rest: '快十点了，洗漱一下准备睡吧',
+      night: '夜深了，先睡，明天再说',
     },
     convert: {
       title: '单位换算',
@@ -352,6 +362,12 @@ const messages = {
     title: 'Feedback',
     way: 'Where to send it',
     wayHint: 'Feedback lives in GitHub Issues and needs a GitHub account: public, trackable, and no device data collected.',
+    firstTitle: 'New to GitHub? Three steps',
+    firstHint: 'No app to install, nothing beyond an email, and it is free.',
+    step1: '1. Open github.com/signup and sign up with your email plus a username and password.',
+    step2: '2. Come back and tap "Open a new issue"; the browser will ask you to sign in.',
+    step3: '3. The title is prefilled — add a description and press Create.',
+    signup: 'Sign up for GitHub',
     newIssue: 'Open a new issue',
     allIssues: 'Browse existing issues',
     copyLink: 'Copy the link',
@@ -552,11 +568,15 @@ const messages = {
       ok: 'Got it',
     },
     greeting: {
-      night: 'Late again — get some sleep',
-      morning: 'Good morning, one thing at a time',
-      noon: 'Good noon, eat first',
-      afternoon: 'Good afternoon, leave the handy stuff to me',
-      evening: 'Good evening, wrap it up and rest',
+      dawn: 'Up before the sun — start with a glass of water',
+      breakfast: 'Good morning — perfect time for breakfast',
+      forenoon: 'Good morning — remember to stand up and stretch',
+      lunch: 'Lunch time — eat first, then work',
+      afternoon: 'Good afternoon — leave the handy stuff to me',
+      supper: 'Dinner time — try not to eat past eight',
+      evening: 'Good evening — wrap up and rest soon',
+      rest: 'Nearly ten — get ready for bed',
+      night: 'Late again — sleep first, tomorrow can wait',
     },
     convert: {
       title: 'Unit converter',
@@ -691,6 +711,9 @@ export function toggleLocale(): void {
   i18n.global.locale.value = next;
   kv.set(StorageKeys.locale, next);
 }
+
+
+
 
 
 

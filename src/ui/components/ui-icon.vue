@@ -39,6 +39,7 @@ import sun from '../../assets/icons/sun.svg?raw';
 import tag from '../../assets/icons/tag.svg?raw';
 import upload from '../../assets/icons/upload.svg?raw';
 import weight from '../../assets/icons/weight.svg?raw';
+import circleHelp from '../../assets/icons/circle-help.svg?raw';
 
 const REGISTRY: Record<string, string> = {
   'arrow-left': arrowLeft,
@@ -68,6 +69,7 @@ const REGISTRY: Record<string, string> = {
   download,
   globe,
   info: infoIcon,
+  'circle-help': circleHelp,
   pencil,
   ruler,
   'search-x': searchX,
@@ -98,5 +100,6 @@ function svgOf(name: string): string {
 .ui-icon { display: inline-flex; flex: 0 0 auto; }
 .ui-icon :deep(svg) { width: 100%; height: 100%; display: block; }
 </style>
+
 
 

@@ -13,6 +13,7 @@ const { t } = useI18n();
 
 const NEW_ISSUE = `${REPO_URL}/issues/new?labels=feedback&title=${encodeURIComponent('[反馈] ')}`;
 const ALL_ISSUES = `${REPO_URL}/issues`;
+const SIGNUP = 'https://github.com/signup';
 
 const tip = ref('');
 
@@ -55,6 +56,20 @@ async function copy() {
     </div>
 
     <div class="card">
+      <h3><UiIcon name="circle-help" size="1.05rem" />{{ t('feedback.firstTitle') }}</h3>
+      <p class="hint">{{ t('feedback.firstHint') }}</p>
+      <ul class="tips steps">
+        <li>{{ t('feedback.step1') }}</li>
+        <li>{{ t('feedback.step2') }}</li>
+        <li>{{ t('feedback.step3') }}</li>
+      </ul>
+      <button class="entry primary" type="button" @click="go(SIGNUP)">
+        <span>{{ t('feedback.signup') }}</span>
+        <UiIcon name="chevron-right" size="1rem" />
+      </button>
+    </div>
+
+    <div class="card">
       <h3><UiIcon name="info" size="1.05rem" />{{ t('feedback.tipsTitle') }}</h3>
       <ul class="tips">
         <li>{{ t('feedback.tip1') }}</li>
@@ -92,6 +107,9 @@ h3 :deep(.ui-icon) { color: var(--c-accent); }
 
 .tips { margin: 0; padding-left: 1.1rem; font-size: 0.78rem; line-height: 1.8; color: var(--c-ink-soft); }
 .tips li::marker { color: var(--c-accent); }
+.steps { margin-bottom: var(--space-1); }
+.steps li { margin: 0.15rem 0; }
 
 .tip { margin: 0; font-size: 0.78rem; line-height: 1.6; color: var(--c-ink-soft); word-break: break-all; }
 </style>
+
