@@ -8,6 +8,9 @@ import { ref } from 'vue';
 import StepField from '../../ui/components/step-field.vue';
 import DateField from '../../ui/components/date-field.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
+import UiButton from '../../ui/components/ui-button.vue';
+import StatusDot from '../../ui/components/status-dot.vue';
+import UiTag from '../../ui/components/ui-tag.vue';
 
 const count = ref('1');
 const date = ref('');
@@ -28,7 +31,7 @@ const colors = [
 ];
 
 const dots = [
-  ['正常', 'ok', 'var(--c-ok)'],
+  ['正常', 'safe', 'var(--c-ok)'],
   ['临期', 'near', 'var(--c-warn)'],
   ['今日到期', 'due', '#d2691e'],
   ['已过期', 'over', 'var(--c-danger)'],
@@ -71,9 +74,14 @@ const types = [
     <section class="card">
       <h3>按钮</h3>
       <div class="row">
-        <button class="btn btn--primary" type="button">加入</button>
-        <button class="btn" type="button">有到期日？</button>
-        <button class="btn btn--ghost" type="button">批量粘贴</button>
+        <UiButton variant="primary">加入</UiButton>
+        <UiButton>有到期日？</UiButton>
+        <UiButton variant="ghost">批量粘贴</UiButton>
+        <UiButton variant="primary" size="sm">小号</UiButton>
+      </div>
+      <div class="row">
+        <UiTag>标签</UiTag>
+        <UiTag tone="plain">朴素</UiTag>
       </div>
     </section>
 
@@ -91,9 +99,7 @@ const types = [
     <section class="card">
       <h3>状态圆点</h3>
       <div class="row row--wide">
-        <span v-for="d in dots" :key="d[1]" class="badge">
-          <i class="dot" :style="{ background: d[2] }" />{{ d[0] }}
-        </span>
+        <StatusDot v-for="d in dots" :key="d[1]" :status="d[1]" :label="d[0]" />
       </div>
     </section>
 
