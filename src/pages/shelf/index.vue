@@ -5,6 +5,7 @@ import { evaluateRow, fmtDate, todayParts } from '../../core/date/shelf';
 import { parseBatch, type BatchResult } from '../../core/date/batch';
 import type { EvalOptions, RawRow, YMD } from '../../core/date/types';
 import { kv, StorageKeys } from '../../platform/storage/kv';
+import { pushRecord } from '../../platform/storage/records';
 import iconX from '../../assets/icons/x.svg';
 import iconPaste from '../../assets/icons/clipboard-paste.svg';
 import EmptyState from '../../ui/components/empty-state.vue';
@@ -123,10 +124,7 @@ function addBatch() {
     createdAt: now,
   }));
   items.value = [...items.value, ...added];
-  kv.set(StorageKeys.lastAction, {
-    text: t('batch.added', { n: added.length }),
-    at: fmtDate(today.value),
-  });
+  pushRecord(t('batch.added', { n: added.length }), 'shelf');
   notice.value = t('batch.added', { n: added.length });
   batchText.value = '';
   parsed.value = null;
@@ -178,10 +176,7 @@ function add() {
   form.value.shelf = '';
   form.value.exp = '';
 
-  kv.set(StorageKeys.lastAction, {
-    text: `${name} · ${fmtDate(check.exp)}`,
-    at: fmtDate(today.value),
-  });
+  pushRecord(`${name} · ${fmtDate(check.exp)}`, 'shelf');
 }
 
 function remove(id: string) {
@@ -479,6 +474,7 @@ function remainText(r: Row): string {
 .head h2 { display: none; }
 .head { gap: 0; }
 </style>
+
 
 
 

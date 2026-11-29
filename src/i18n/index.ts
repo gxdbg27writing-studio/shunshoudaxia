@@ -3,15 +3,25 @@ import { kv, StorageKeys } from '../platform/storage/kv';
 
 const messages = {
   'zh-CN': {
+    records: {
+      title: '操作记录',
+      lede: '最近 {n} 条，点一条就回到那个功能。',
+      go: '去看看',
+      empty: '还没有记录，用一下工具就会出现在这里。',
+      clear: '清空',
+      clearHint: '清空后记录不再恢复，本地数据不受影响。',
+    },
     hub: {
       subtitle: '设置、说明、协议，都从这里进去',
       groupBasic: '基础设置',
       groupHelp: '说明与条款',
-      groupAbout: '关于本作',
+      groupAbout: '关于',
       appearance: '外观',
       appearanceHint: '字号、语言、问候语',
       data: '数据备份',
       dataHint: '导出、导入、清空',
+      records: '操作记录',
+      recordsHint: '最近 100 条，点一条回到功能',
       guide: '使用说明',
       guideHint: '每个工具怎么用，一步步来',
       terms: '用户协议',
@@ -20,7 +30,7 @@ const messages = {
       privacyHint: '数据存在哪，会不会联网',
       third: '第三方服务',
       thirdHint: '随包用到的开源组件',
-      about: '关于本作',
+      about: '关于',
       aboutHint: '版本、许可、源代码',
     },
     consent: {
@@ -84,6 +94,16 @@ const messages = {
       third: '第三方服务与许可',
       thanks: '字体为霞鹜文楷与钟齐志莽行书（OFL），图标取自 Lucide（ISC）',
       copyright: '© 2026 顺手大匣',
+      check: '检查更新',
+      checking: '正在检查…',
+      latest: '已经是最新版本',
+      newer: '发现新版本 {v}',
+      download: '前往下载',
+      failed: '检查失败，稍后再试，或直接去仓库看',
+      sources: '来源与免责',
+      sourcesText: '两款字体均为 OFL 许可（霞鹜文楷 Lite、钟齐志莽行书），图标取自 Lucide（ISC）；完整署名清单见「第三方服务」。',
+      disclaimer: '免责',
+      disclaimerText: '本作按「现状」免费提供，不承诺适用性；数据只在本机，重要内容请自行导出备份。',
     },
     legal: {
       termsTitle: '用户协议',
@@ -306,6 +326,14 @@ const messages = {
     },
   },
   en: {
+    records: {
+      title: 'Activity',
+      lede: 'Last {n} actions. Tap one to jump back to the tool.',
+      go: 'Open',
+      empty: 'Nothing yet. Use a tool and it shows up here.',
+      clear: 'Clear',
+      clearHint: 'Clearing removes the log only; your data stays.',
+    },
     hub: {
       subtitle: 'Everything else lives here: settings, guides, legal.',
       groupBasic: 'Basics',
@@ -315,6 +343,8 @@ const messages = {
       appearanceHint: 'Text size, language, greeting',
       data: 'Backup',
       dataHint: 'Export, import, erase',
+      records: 'Activity',
+      recordsHint: 'Last 100 actions, tap to jump back',
       guide: 'User guide',
       guideHint: 'How each tool works, step by step',
       terms: 'Terms of use',
@@ -387,6 +417,16 @@ const messages = {
       third: 'Third-party services & notices',
       thanks: 'Fonts: LXGW WenKai and Zhongqi Zhimang Xingshu (OFL). Icons: Lucide (ISC)',
       copyright: '© 2026 Shunshou Daxia',
+      check: 'Check for updates',
+      checking: 'Checking…',
+      latest: 'You are on the latest version',
+      newer: 'New version available: {v}',
+      download: 'Open download page',
+      failed: 'Check failed. Try later, or open the repo.',
+      sources: 'Sources & disclaimer',
+      sourcesText: 'Fonts are OFL-licensed (LXGW WenKai Lite, Zhongqi Zhimang Xingshu); icons from Lucide (ISC). Full credits on the third-party page.',
+      disclaimer: 'Disclaimer',
+      disclaimerText: 'Provided free, as is, with no fitness guarantee. Data lives on this device only; export a backup for anything important.',
     },
     legal: {
       termsTitle: 'Terms of Use',
@@ -622,6 +662,11 @@ export function toggleLocale(): void {
   i18n.global.locale.value = next;
   kv.set(StorageKeys.locale, next);
 }
+
+
+
+
+
 
 
 

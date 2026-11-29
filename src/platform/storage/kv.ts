@@ -78,6 +78,7 @@ export const StorageKeys = {
   locale: 'ui.locale',
   uiInstallHint: 'ui.installHint',
   uiConsent: 'ui.consent',
+  records: 'app.records',
 } as const;
 
 /** 导出全部本地数据（键名不带前缀） */
@@ -113,5 +114,6 @@ export async function importData(
 export async function clearAllData(): Promise<void> {
   await replaceAllData({});
 }
+
 
 

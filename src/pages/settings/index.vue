@@ -24,6 +24,7 @@ const groups: { title: string; items: Entry[] }[] = [
     items: [
       { name: 'appearance', icon: 'sliders-horizontal', label: 'hub.appearance', hint: 'hub.appearanceHint' },
       { name: 'data', icon: 'database', label: 'hub.data', hint: 'hub.dataHint' },
+      { name: 'records', icon: 'calendar-clock', label: 'hub.records', hint: 'hub.recordsHint' },
     ],
   },
   {
@@ -101,3 +102,4 @@ const groups: { title: string; items: Entry[] }[] = [
 
 .entry :deep(.ui-icon:last-child) { color: var(--c-ink-faint); }
 </style>
+

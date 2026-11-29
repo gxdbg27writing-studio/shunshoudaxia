@@ -29,7 +29,7 @@ const { t } = useI18n();
       <!-- 返回 + 主页拼成一颗胶囊，中间一条竖线；单独一个时才用小方块 -->
       <div v-if="showBack && showHome !== false" class="mtop-capsule">
         <button class="mtop-icon" type="button" :aria-label="t('nav.back')" @click="emit('back')">
-          <UiIcon name="arrow-left" size="1.15rem" />
+          <UiIcon name="chevron-left" size="1.15rem" />
         </button>
         <button class="mtop-icon" type="button" :aria-label="t('nav.home')" @click="emit('home')">
           <UiIcon name="house" size="1.15rem" />
@@ -51,7 +51,7 @@ const { t } = useI18n();
         :aria-label="t('nav.back')"
         @click="emit('back')"
       >
-        <UiIcon name="arrow-left" size="1.15rem" />
+        <UiIcon name="chevron-left" size="1.15rem" />
       </button>
     </div>
 
@@ -147,6 +147,7 @@ const { t } = useI18n();
 
 .mtop-title.is-brand {
   font-family: var(--font-brand);
+  font-size: 1.5rem;
   letter-spacing: 0.12em;
 }
 
@@ -176,6 +177,7 @@ const { t } = useI18n();
   }
 }
 </style>
+
 
 
 
