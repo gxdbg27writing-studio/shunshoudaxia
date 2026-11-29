@@ -5,6 +5,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import PageHead from '../../ui/components/page-head.vue';
 import StepField from '../../ui/components/step-field.vue';
 import UiCard from '../../ui/components/ui-card.vue';
 import { convertAll, fmt, parseNumber, stepOf, UNITS, type Category } from '../../core/convert';
@@ -50,10 +51,7 @@ function labelOf(key: string) {
 
 <template>
   <section class="page">
-    <header class="head">
-      <h2>{{ t('convert.title') }}</h2>
-      <p>{{ t('convert.subtitle') }}</p>
-    </header>
+    <PageHead :title="t('convert.title')" :subtitle="t('convert.subtitle')" />
 
     <div class="tabs" role="tablist">
       <button
@@ -121,12 +119,6 @@ function labelOf(key: string) {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-.head h2 {
-  display: none;
-}
-.head {
-  gap: 0;
 }
 
 /* 四个分类：手机两列两行，桌面一行 */

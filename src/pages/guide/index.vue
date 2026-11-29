@@ -2,6 +2,7 @@
 /** 使用说明：单独一页，按工具分节，照着做即可。 */
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import PageHead from '../../ui/components/page-head.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
 
 const { t, tm } = useI18n();
@@ -34,10 +35,7 @@ const tips = computed(() => tm('guide.tips') as string[]);
 
 <template>
   <section class="page">
-    <header class="head">
-      <h2>{{ t('guide.title') }}</h2>
-      <p>{{ t('guide.lead') }}</p>
-    </header>
+    <PageHead :title="t('guide.title')" :subtitle="t('guide.lead')" />
 
     <div class="card flow">
       <h3><UiIcon name="book-open" size="1rem" />{{ t('guide.flowTitle') }}</h3>
@@ -67,14 +65,6 @@ const tips = computed(() => tm('guide.tips') as string[]);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-}
-.head h2 {
-  display: none;
-}
-.head p {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--c-ink-faint);
 }
 
 .card {

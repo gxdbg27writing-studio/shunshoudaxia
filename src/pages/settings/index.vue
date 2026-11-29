@@ -6,6 +6,7 @@
  */
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import PageHead from '../../ui/components/page-head.vue';
 import SettingRow from '../../ui/components/setting-row.vue';
 import UiList from '../../ui/components/ui-list.vue';
 
@@ -59,10 +60,7 @@ if (import.meta.env.DEV) {
 
 <template>
   <section class="page">
-    <header class="head">
-      <h2>{{ t('settings.title') }}</h2>
-      <p>{{ t('hub.subtitle') }}</p>
-    </header>
+    <PageHead :title="t('settings.title')" :subtitle="t('hub.subtitle')" />
 
     <section v-for="g in groups" :key="g.title" class="group">
       <h3 class="gh">{{ t(g.title) }}</h3>
@@ -85,14 +83,6 @@ if (import.meta.env.DEV) {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-}
-.head h2 {
-  display: none;
-}
-.head p {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--c-ink-faint);
 }
 
 .group {

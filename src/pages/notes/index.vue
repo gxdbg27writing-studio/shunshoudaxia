@@ -3,6 +3,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import PageHead from '../../ui/components/page-head.vue';
 import { kv } from '../../platform/storage/kv';
 import { pushRecord } from '../../platform/storage/records';
 import iconX from '../../assets/icons/x.svg';
@@ -72,10 +73,7 @@ function stamp(n: Note): string {
 
 <template>
   <section class="page">
-    <header class="head">
-      <h2>{{ t('notes.title') }}</h2>
-      <p>{{ t('notes.subtitle') }}</p>
-    </header>
+    <PageHead :title="t('notes.title')" :subtitle="t('notes.subtitle')" />
 
     <div class="compose">
       <input v-model="draft.title" type="text" :placeholder="t('notes.titlePlaceholder')" />
@@ -119,12 +117,6 @@ function stamp(n: Note): string {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-.head h2 {
-  display: none;
-}
-.head {
-  gap: 0;
 }
 
 .compose {

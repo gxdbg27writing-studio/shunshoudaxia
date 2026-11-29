@@ -2,6 +2,7 @@
 /** 外观设置：字号档位、语言切换、问候语开关。改完即时生效，不用刷新。 */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import PageHead from '../../ui/components/page-head.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
 import { toggleLocale } from '../../i18n';
 import { SCALES, readScale, setScale, type Scale } from '../../ui/theme/scale';
@@ -22,10 +23,7 @@ function pick(key: Scale) {
 
 <template>
   <section class="page">
-    <header class="head">
-      <h2>{{ t('hub.appearance') }}</h2>
-      <p>{{ t('settings.appearanceHint') }}</p>
-    </header>
+    <PageHead :title="t('hub.appearance')" :subtitle="t('settings.appearanceHint')" />
 
     <div class="card">
       <div class="row">
@@ -73,20 +71,6 @@ function pick(key: Scale) {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-}
-.head h2 {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 1.3rem;
-  letter-spacing: 0.08em;
-}
-.head h2 {
-  display: none;
-}
-.head p {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--c-ink-faint);
 }
 
 .card {

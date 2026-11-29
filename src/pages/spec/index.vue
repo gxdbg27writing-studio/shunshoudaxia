@@ -122,16 +122,6 @@ const types = [
   flex-direction: column;
   gap: var(--space-4);
 }
-.head h2 {
-  margin: 0 0 var(--space-1);
-  font-weight: 400;
-  letter-spacing: 0.06em;
-}
-.head p {
-  margin: 0;
-  color: var(--c-ink-faint);
-  font-size: 0.82rem;
-}
 
 .card {
   background: var(--c-surface);
