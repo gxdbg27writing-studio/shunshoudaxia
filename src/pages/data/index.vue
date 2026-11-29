@@ -128,7 +128,9 @@ async function clearAll() {
     </div>
 
     <div class="card danger">
-      <div class="row"><span>{{ t('data.danger') }}</span></div>
+      <div class="row">
+        <span>{{ t('data.danger') }}</span>
+      </div>
       <p class="hint">{{ t('data.clearHint') }}</p>
       <button class="destructive" type="button" @click="clearAll">{{ t('data.clearAll') }}</button>
     </div>
@@ -136,45 +138,122 @@ async function clearAll() {
 </template>
 
 <style scoped>
-.page { display: flex; flex-direction: column; gap: var(--space-4); }
-.head h2 { display: none; }
-.head p { margin: 0; font-size: 0.8rem; color: var(--c-ink-faint); }
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.head h2 {
+  display: none;
+}
+.head p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--c-ink-faint);
+}
 
 .card {
-  display: flex; flex-direction: column; gap: var(--space-2);
-  padding: var(--space-4); border: 1px solid var(--c-line);
-  border-radius: var(--radius-m); background: var(--c-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-m);
+  background: var(--c-surface);
 }
-.row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.row span { font-size: 0.9rem; color: var(--c-ink-soft); }
-.row strong { font-size: 0.9rem; }
-
-.hint { margin: 0; font-size: 0.78rem; line-height: 1.7; color: var(--c-ink-faint); }
-
-.primary, .ghost, .destructive {
-  min-height: 2.75rem; border-radius: var(--radius-s); cursor: pointer; font-size: 0.95rem;
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
-.primary { border: 1px solid var(--c-accent); background: var(--c-accent); color: var(--c-surface); }
-.ghost { border: 1px solid var(--c-line-strong); background: var(--c-bg); color: var(--c-ink); }
-.destructive { border: 1px solid var(--c-danger); background: transparent; color: var(--c-danger); }
+.row span {
+  font-size: 0.9rem;
+  color: var(--c-ink-soft);
+}
+.row strong {
+  font-size: 0.9rem;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--c-ink-faint);
+}
+
+.primary,
+.ghost,
+.destructive {
+  min-height: 2.75rem;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.primary {
+  border: 1px solid var(--c-accent);
+  background: var(--c-accent);
+  color: var(--c-surface);
+}
+.ghost {
+  border: 1px solid var(--c-line-strong);
+  background: var(--c-bg);
+  color: var(--c-ink);
+}
+.destructive {
+  border: 1px solid var(--c-danger);
+  background: transparent;
+  color: var(--c-danger);
+}
 
 .preview {
-  display: flex; flex-direction: column; gap: var(--space-2);
-  padding: var(--space-3); border: 1px dashed var(--c-line-strong); border-radius: var(--radius-s);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px dashed var(--c-line-strong);
+  border-radius: var(--radius-s);
 }
-.preview p { margin: 0; font-size: 0.85rem; color: var(--c-ink-soft); }
+.preview p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--c-ink-soft);
+}
 
 .opt {
-  display: flex; gap: var(--space-2); align-items: flex-start;
-  padding: var(--space-2); border: 1px solid var(--c-line);
-  border-radius: var(--radius-s); cursor: pointer;
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-2);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-s);
+  cursor: pointer;
 }
-.opt.on { border-color: var(--c-accent); background: var(--c-accent-soft); }
-.opt span { display: flex; flex-direction: column; }
-.opt strong { font-size: 0.9rem; }
-.opt em { font-style: normal; font-size: 0.75rem; color: var(--c-ink-faint); }
+.opt.on {
+  border-color: var(--c-accent);
+  background: var(--c-accent-soft);
+}
+.opt span {
+  display: flex;
+  flex-direction: column;
+}
+.opt strong {
+  font-size: 0.9rem;
+}
+.opt em {
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--c-ink-faint);
+}
 
-.notice { margin: 0; font-size: 0.8rem; color: var(--c-ok); word-break: break-all; line-height: 1.5; }
-.danger .row span { color: var(--c-danger); }
+.notice {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--c-ok);
+  word-break: break-all;
+  line-height: 1.5;
+}
+.danger .row span {
+  color: var(--c-danger);
+}
 </style>
-

@@ -37,7 +37,11 @@ export async function checkUpdate(): Promise<UpdateResult> {
     let tag = '';
     let url = REPO_URL + '/releases';
 
-    const releases = (await getJson('/releases')) as { tag_name?: string; html_url?: string; draft?: boolean }[];
+    const releases = (await getJson('/releases')) as {
+      tag_name?: string;
+      html_url?: string;
+      draft?: boolean;
+    }[];
     const rel = Array.isArray(releases) ? releases.find((r) => !r.draft) : undefined;
     if (rel?.tag_name) {
       tag = rel.tag_name;
@@ -55,4 +59,3 @@ export async function checkUpdate(): Promise<UpdateResult> {
     return { ok: false };
   }
 }
-

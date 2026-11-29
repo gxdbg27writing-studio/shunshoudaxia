@@ -10,26 +10,27 @@ const messages = {
       empty: '还没有记录，用一下工具就会出现在这里。',
       clear: '清空',
       clearHint: '清空后记录不再恢复，本地数据不受影响。',
-    },  feedback: {
-    title: '意见反馈',
-    way: '去哪儿提',
-    wayHint: '反馈集中放在 GitHub Issues，需要一个 GitHub 账号：公开、可跟进，也不采集你的账号和设备信息。',
-    firstTitle: '第一次用 GitHub？三步就够了',
-    firstHint: '不用装 App、不用填邮箱以外的任何信息，注册免费。',
-    step1: '1. 打开 github.com/signup，用邮箱注册，设一个用户名和密码。',
-    step2: '2. 回到这里点「提交问题或建议」，浏览器会让你登录 GitHub。',
-    step3: '3. 登录后页面已经填好标题，你补一句描述再点 Create 就提交了。',
-    signup: '去注册 GitHub 账号',
-    newIssue: '提交问题或建议',
-    allIssues: '看看别人提过什么',
-    copyLink: '复制反馈链接',
-    copied: '链接已复制，粘到浏览器或聊天里都能打开。',
-    openFailed: '没能自动打开浏览器。点「复制反馈链接」，粘到浏览器里再打开。',
-    tipsTitle: '提之前顺手看一眼',
-    tip1: '说清在哪一页、点了什么、看到什么，最好附截图。',
-    tip2: '版本号在「关于」里能看到，填上更快定位。',
-    tip3: '别把自己的订单号、手机号等私人信息贴进公开页面。',
-  },
+    },
+    feedback: {
+      title: '意见反馈',
+      way: '去哪儿提',
+      wayHint: '反馈集中放在 GitHub Issues，需要一个 GitHub 账号：公开、可跟进，也不采集你的账号和设备信息。',
+      firstTitle: '第一次用 GitHub？三步就够了',
+      firstHint: '不用装 App、不用填邮箱以外的任何信息，注册免费。',
+      step1: '1. 打开 github.com/signup，用邮箱注册，设一个用户名和密码。',
+      step2: '2. 回到这里点「提交问题或建议」，浏览器会让你登录 GitHub。',
+      step3: '3. 登录后页面已经填好标题，你补一句描述再点 Create 就提交了。',
+      signup: '去注册 GitHub 账号',
+      newIssue: '提交问题或建议',
+      allIssues: '看看别人提过什么',
+      copyLink: '复制反馈链接',
+      copied: '链接已复制，粘到浏览器或聊天里都能打开。',
+      openFailed: '没能自动打开浏览器。点「复制反馈链接」，粘到浏览器里再打开。',
+      tipsTitle: '提之前顺手看一眼',
+      tip1: '说清在哪一页、点了什么、看到什么，最好附截图。',
+      tip2: '版本号在「关于」里能看到，填上更快定位。',
+      tip3: '别把自己的订单号、手机号等私人信息贴进公开页面。',
+    },
     hub: {
       subtitle: '设置、说明、协议，都从这里进去',
       groupBasic: '基础设置',
@@ -122,7 +123,8 @@ const messages = {
       download: '前往下载',
       failed: '检查失败，稍后再试，或直接去仓库看',
       sources: '来源与免责',
-      sourcesText: '两款字体均为 OFL 许可（霞鹜文楷 Lite、钟齐志莽行书），图标取自 Lucide（ISC）；完整署名清单见「第三方服务」。',
+      sourcesText:
+        '两款字体均为 OFL 许可（霞鹜文楷 Lite、钟齐志莽行书），图标取自 Lucide（ISC）；完整署名清单见「第三方服务」。',
       disclaimer: '免责',
       disclaimerText: '本作按「现状」免费提供，不承诺适用性；数据只在本机，重要内容请自行导出备份。',
     },
@@ -132,7 +134,8 @@ const messages = {
       thirdTitle: '第三方服务',
       back: '返回',
       empty: '内容没读到',
-    },    app: {
+    },
+    app: {
       name: '顺手大匣',
       tagline: '日用皆有',
     },
@@ -216,7 +219,8 @@ const messages = {
       ],
     },
     welcome: {
-      hello: '你好，我是顺手大匣，我这里有一本天阶功法，一毛钱不要送你了哈哈哈哈！！使用教程在设置页面，请注意查看！',
+      hello:
+        '你好，我是顺手大匣，我这里有一本天阶功法，一毛钱不要送你了哈哈哈哈！！使用教程在设置页面，请注意查看！',
       tutorial: '看使用教程',
       ok: '知道了',
     },
@@ -364,26 +368,28 @@ const messages = {
       empty: 'Nothing yet. Use a tool and it shows up here.',
       clear: 'Clear',
       clearHint: 'Clearing removes the log only; your data stays.',
-    },  feedback: {
-    title: 'Feedback',
-    way: 'Where to send it',
-    wayHint: 'Feedback lives in GitHub Issues and needs a GitHub account: public, trackable, and no device data collected.',
-    firstTitle: 'New to GitHub? Three steps',
-    firstHint: 'No app to install, nothing beyond an email, and it is free.',
-    step1: '1. Open github.com/signup and sign up with your email plus a username and password.',
-    step2: '2. Come back and tap "Open a new issue"; the browser will ask you to sign in.',
-    step3: '3. The title is prefilled — add a description and press Create.',
-    signup: 'Sign up for GitHub',
-    newIssue: 'Open a new issue',
-    allIssues: 'Browse existing issues',
-    copyLink: 'Copy the link',
-    copied: 'Link copied. Paste it into a browser or a chat.',
-    openFailed: 'Could not open a browser. Tap "Copy the link" and paste it manually.',
-    tipsTitle: 'Before you post',
-    tip1: 'Say which page, what you tapped, what you saw. A screenshot helps.',
-    tip2: 'Your version is shown on the About page; include it.',
-    tip3: 'Do not paste private details such as order or phone numbers in public issues.',
-  },
+    },
+    feedback: {
+      title: 'Feedback',
+      way: 'Where to send it',
+      wayHint:
+        'Feedback lives in GitHub Issues and needs a GitHub account: public, trackable, and no device data collected.',
+      firstTitle: 'New to GitHub? Three steps',
+      firstHint: 'No app to install, nothing beyond an email, and it is free.',
+      step1: '1. Open github.com/signup and sign up with your email plus a username and password.',
+      step2: '2. Come back and tap "Open a new issue"; the browser will ask you to sign in.',
+      step3: '3. The title is prefilled — add a description and press Create.',
+      signup: 'Sign up for GitHub',
+      newIssue: 'Open a new issue',
+      allIssues: 'Browse existing issues',
+      copyLink: 'Copy the link',
+      copied: 'Link copied. Paste it into a browser or a chat.',
+      openFailed: 'Could not open a browser. Tap "Copy the link" and paste it manually.',
+      tipsTitle: 'Before you post',
+      tip1: 'Say which page, what you tapped, what you saw. A screenshot helps.',
+      tip2: 'Your version is shown on the About page; include it.',
+      tip3: 'Do not paste private details such as order or phone numbers in public issues.',
+    },
     hub: {
       subtitle: 'Everything else lives here: settings, guides, legal.',
       groupBasic: 'Basics',
@@ -402,7 +408,8 @@ const messages = {
       privacy: 'Privacy policy',
       privacyHint: 'Where data lives, whether we go online',
       third: 'Third-party services',
-      thirdHint: 'Open-source pieces shipped inside',      feedback: 'Feedback',
+      thirdHint: 'Open-source pieces shipped inside',
+      feedback: 'Feedback',
       feedbackHint: 'Report a bug or suggest something',
       about: 'About',
       aboutHint: 'Version, license, source code',
@@ -475,9 +482,11 @@ const messages = {
       download: 'Open download page',
       failed: 'Check failed. Try later, or open the repo.',
       sources: 'Sources & disclaimer',
-      sourcesText: 'Fonts are OFL-licensed (LXGW WenKai Lite, Zhongqi Zhimang Xingshu); icons from Lucide (ISC). Full credits on the third-party page.',
+      sourcesText:
+        'Fonts are OFL-licensed (LXGW WenKai Lite, Zhongqi Zhimang Xingshu); icons from Lucide (ISC). Full credits on the third-party page.',
       disclaimer: 'Disclaimer',
-      disclaimerText: 'Provided free, as is, with no fitness guarantee. Data lives on this device only; export a backup for anything important.',
+      disclaimerText:
+        'Provided free, as is, with no fitness guarantee. Data lives on this device only; export a backup for anything important.',
     },
     legal: {
       termsTitle: 'Terms of Use',
@@ -485,7 +494,8 @@ const messages = {
       thirdTitle: 'Third-Party Services',
       back: 'Back',
       empty: 'Content unavailable',
-    },    app: {
+    },
+    app: {
       name: 'Shunshou Daxia',
       tagline: 'Everything handy, in one box',
     },
@@ -569,7 +579,8 @@ const messages = {
       ],
     },
     welcome: {
-      hello: 'Hi, I am Shunshou Daxia. I happen to have a top-tier secret manual here — not a single cent, take it, hahaha!! The how-to guide is on the Settings page — do take a look!',
+      hello:
+        'Hi, I am Shunshou Daxia. I happen to have a top-tier secret manual here — not a single cent, take it, hahaha!! The how-to guide is on the Settings page — do take a look!',
       tutorial: 'Open the guide',
       ok: 'Got it',
     },
@@ -595,7 +606,8 @@ const messages = {
       perUnit: 'CNY/{unit}',
       asFollows: 'Converts to',
       stepHint: 'Buttons step by {step}',
-      priceNote: 'Price means how much per unit, not weight. 1 yuan per jin = 0.002 yuan per gram, which only matters when goods are weighed in grams.',
+      priceNote:
+        'Price means how much per unit, not weight. 1 yuan per jin = 0.002 yuan per gram, which only matters when goods are weighed in grams.',
       categories: {
         weight: 'Weight',
         length: 'Length',
@@ -723,25 +735,3 @@ export function toggleLocale(): void {
   i18n.global.locale.value = next;
   kv.set(StorageKeys.locale, next);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

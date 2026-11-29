@@ -24,15 +24,28 @@ onUnmounted(() => off?.());
 
 <style scoped>
 .upd {
-  display: flex; align-items: center; gap: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--c-line);
   background: color-mix(in srgb, var(--c-accent) 10%, var(--c-surface));
 }
-.text { margin: 0; flex: 1; font-size: 0.82rem; color: var(--c-ink-soft); }
+.text {
+  margin: 0;
+  flex: 1;
+  font-size: 0.82rem;
+  color: var(--c-ink-soft);
+}
 .act {
-  min-height: 2rem; padding: 0 var(--space-3); flex: 0 0 auto;
-  border: 1px solid var(--c-accent); border-radius: var(--radius-s);
-  background: var(--c-accent); color: #fff; font-size: 0.82rem; cursor: pointer;
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  flex: 0 0 auto;
+  border: 1px solid var(--c-accent);
+  border-radius: var(--radius-s);
+  background: var(--c-accent);
+  color: #fff;
+  font-size: 0.82rem;
+  cursor: pointer;
 }
 </style>

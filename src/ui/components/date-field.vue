@@ -78,31 +78,59 @@ function onNative(e: Event) {
 
 <style scoped>
 .date-field {
-  position: relative; display: flex; align-items: stretch;
-  border: 1px solid var(--c-line); border-radius: var(--radius-s);
-  background: var(--c-bg); overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-s);
+  background: var(--c-bg);
+  overflow: hidden;
 }
-.date-field:focus-within { border-color: var(--c-accent); }
+.date-field:focus-within {
+  border-color: var(--c-accent);
+}
 
 .text {
-  flex: 1 1 auto; min-width: 0;
-  min-height: 2.75rem; padding: 0 var(--space-3);
-  border: 0; background: transparent; color: var(--c-ink); font-size: 0.95rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--c-ink);
+  font-size: 0.95rem;
 }
-.text:focus { outline: none; }
+.text:focus {
+  outline: none;
+}
 
 .pick {
-  flex: 0 0 2.6rem; border: 0; border-left: 1px solid var(--c-line);
-  background: var(--c-surface-2); color: var(--c-ink-soft); cursor: pointer;
-  display: grid; place-items: center;
+  flex: 0 0 2.6rem;
+  border: 0;
+  border-left: 1px solid var(--c-line);
+  background: var(--c-surface-2);
+  color: var(--c-ink-soft);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
 }
-.pick:hover { background: var(--c-accent-soft); color: var(--c-accent); }
-.pick:active { background: var(--c-accent); color: #fffdf6; }
+.pick:hover {
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+}
+.pick:active {
+  background: var(--c-accent);
+  color: #fffdf6;
+}
 
 /* 原生日历只用来弹选择器，不参与布局 */
 .native {
-  position: absolute; left: 0; bottom: 0; width: 1px; height: 1px;
-  opacity: 0; pointer-events: none;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 </style>
-

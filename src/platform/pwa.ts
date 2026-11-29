@@ -116,4 +116,3 @@ export function onUpdateReadyChange(fn: () => void): () => void {
 export function applyUpdate(): void {
   window.location.reload();
 }
-

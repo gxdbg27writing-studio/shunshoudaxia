@@ -22,12 +22,12 @@ asset-library/
 
 ## 已知对应关系
 
-| 素材 | 用在哪 |
-| --- | --- |
-| `icons/app-icon/app-icon-1024.png` | 桌面/PWA/安卓三端图标的源，等同 `assets/app-icon.png` |
+| 素材                                                | 用在哪                                                      |
+| --------------------------------------------------- | ----------------------------------------------------------- |
+| `icons/app-icon/app-icon-1024.png`                  | 桌面/PWA/安卓三端图标的源，等同 `assets/app-icon.png`       |
 | `icons/nav/mobile-bottom/home*.png`、`setting*.png` | 早期手机端底栏图标稿（现在底栏改成文字 + 印章，未落地使用） |
-| `icons/nav/mobile-top/white-*.png` | 早期深色顶栏的白色图标稿（同上，未落地） |
-| `audio/scan.mp3` | 尚未使用，等扫码录入功能 |
+| `icons/nav/mobile-top/white-*.png`                  | 早期深色顶栏的白色图标稿（同上，未落地）                    |
+| `audio/scan.mp3`                                    | 尚未使用，等扫码录入功能                                    |
 
 ## 注意
 

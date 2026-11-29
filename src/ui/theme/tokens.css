@@ -6,16 +6,16 @@
    - 行楷：霞鹜文楷 Lite，覆盖 GB2312，全站正文与标题都用它
    不联网、不走 CDN，断网也照常显示。 */
 @font-face {
-  font-family: "SSDX Xingshu";
-  src: url("../../assets/fonts/brand-xingshu.woff2") format("woff2");
+  font-family: 'SSDX Xingshu';
+  src: url('../../assets/fonts/brand-xingshu.woff2') format('woff2');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "SSDX Xingkai";
-  src: url("../../assets/fonts/wenkai-lite.woff2") format("woff2");
+  font-family: 'SSDX Xingkai';
+  src: url('../../assets/fonts/wenkai-lite.woff2') format('woff2');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -27,10 +27,11 @@
   --fs-base: calc(16px * var(--fs-scale));
 
   /* 品牌名与印章走行书，其余文字走行楷 */
-  --font-brand: "SSDX Xingshu", "STXingkai", "KaiTi", cursive;  --font-body: "SSDX Xingkai", "Noto Serif SC", "Songti SC", "SimSun", serif;
-  --font-ui: "SSDX Xingkai", -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-brand: 'SSDX Xingshu', 'STXingkai', 'KaiTi', cursive;
+  --font-body: 'SSDX Xingkai', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+  --font-ui: 'SSDX Xingkai', -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
   /* 代码与哈希等需要等宽的少量位置，保持系统等宽，避免书法字断行 */
-  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
 
   /* 纸与墨（暖调）：宣纸底 + 暖墨字，整体偏黄褐，不再用冷灰 */
   --c-bg: #faf3e6;
@@ -61,7 +62,7 @@
   --space-6: calc(var(--fs-base) * 2);
 
   --shadow-1: 0 1px 2px rgba(50, 42, 34, 0.06);
-  --shadow-2: 0 4px 14px rgba(50, 42, 34, 0.10);
+  --shadow-2: 0 4px 14px rgba(50, 42, 34, 0.1);
 }
 
 html {
@@ -119,4 +120,3 @@ select {
     transition: none !important;
   }
 }
-

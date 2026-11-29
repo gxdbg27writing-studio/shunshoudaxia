@@ -22,7 +22,5 @@ export function stepValue(current: string, delta: number, bounds: Bounds = {}): 
 
 /** 只保留数字和一个小数点，顺手挡掉用户粘进来的单位字 */
 export function normalizeNumber(input: string): string {
-  return (input ?? '')
-    .replace(/[^\d.]/g, '')
-    .replace(/^(\d*\.?\d*).*$/, '$1');
+  return (input ?? '').replace(/[^\d.]/g, '').replace(/^(\d*\.?\d*).*$/, '$1');
 }

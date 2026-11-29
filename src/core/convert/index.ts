@@ -116,5 +116,3 @@ export function fmt(n: number): string {
   const rounded = Number(n.toFixed(Math.min(10, digits)));
   return String(rounded);
 }
-
-

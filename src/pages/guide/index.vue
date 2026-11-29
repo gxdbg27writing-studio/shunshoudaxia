@@ -63,22 +63,54 @@ const tips = computed(() => tm('guide.tips') as string[]);
 </template>
 
 <style scoped>
-.page { display: flex; flex-direction: column; gap: var(--space-4); }
-.head h2 { display: none; }
-.head p { margin: 0; font-size: 0.8rem; color: var(--c-ink-faint); }
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.head h2 {
+  display: none;
+}
+.head p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--c-ink-faint);
+}
 
 .card {
-  display: flex; flex-direction: column; gap: var(--space-2);
-  padding: var(--space-4); border: 1px solid var(--c-line);
-  border-radius: var(--radius-m); background: var(--c-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-m);
+  background: var(--c-surface);
 }
 h3 {
-  margin: 0; display: flex; align-items: center; gap: 0.45rem;
-  font-size: 0.95rem; font-weight: 600; color: var(--c-ink);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--c-ink);
 }
-h3 :deep(.ui-icon) { color: var(--c-accent); }
+h3 :deep(.ui-icon) {
+  color: var(--c-accent);
+}
 
-ol, ul { margin: 0; padding-left: 1.15rem; font-size: 0.86rem; line-height: 1.85; color: var(--c-ink-soft); }
-li { margin: 0.15rem 0; }
-li::marker { color: var(--c-accent); }
+ol,
+ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: 0.86rem;
+  line-height: 1.85;
+  color: var(--c-ink-soft);
+}
+li {
+  margin: 0.15rem 0;
+}
+li::marker {
+  color: var(--c-accent);
+}
 </style>

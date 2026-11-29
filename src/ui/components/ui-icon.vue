@@ -97,9 +97,13 @@ function svgOf(name: string): string {
 </template>
 
 <style scoped>
-.ui-icon { display: inline-flex; flex: 0 0 auto; }
-.ui-icon :deep(svg) { width: 100%; height: 100%; display: block; }
+.ui-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+.ui-icon :deep(svg) {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 </style>
-
-
-

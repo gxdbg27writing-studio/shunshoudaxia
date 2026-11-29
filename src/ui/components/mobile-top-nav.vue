@@ -1,9 +1,6 @@
-/**
- * 移动端自定义顶部导航。
- * 深墨底 + 白色图标：一级页面（首页/设置）只有标题，不放主页键；
- * 工具子页左侧给「返回 + 主页」两个图标。
- * 字号与语言已迁到设置页，这里只留标题与导航按钮，桌面端不渲染本组件。
- */
+/** * 移动端自定义顶部导航。 * 深墨底 + 白色图标：一级页面（首页/设置）只有标题，不放主页键； *
+工具子页左侧给「返回 + 主页」两个图标。 * 字号与语言已迁到设置页，这里只留标题与导航按钮，桌面端不渲染本组件。
+*/
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import UiIcon from './ui-icon.vue';
@@ -55,7 +52,9 @@ const { t } = useI18n();
       </button>
     </div>
 
-    <h1 class="mtop-title" :class="{ 'has-icons': showBack, 'is-brand': title === t('app.name') }">{{ title }}</h1>
+    <h1 class="mtop-title" :class="{ 'has-icons': showBack, 'is-brand': title === t('app.name') }">
+      {{ title }}
+    </h1>
   </header>
 </template>
 
@@ -111,7 +110,9 @@ const { t } = useI18n();
   cursor: pointer;
   transition: background 140ms ease;
 }
-.mtop-icon:hover { background: var(--c-accent-soft); }
+.mtop-icon:hover {
+  background: var(--c-accent-soft);
+}
 
 /* 只有单个按钮时才自带边框与圆角 */
 .mtop-icon.solo {
@@ -120,10 +121,17 @@ const { t } = useI18n();
   border-radius: var(--radius-s);
   background: var(--c-surface);
 }
-.mtop-icon.solo:hover { border-color: var(--c-accent); color: var(--c-accent); }
+.mtop-icon.solo:hover {
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
 
-.mtop-icon { color: var(--c-ink-soft); }
-.mtop-icon:hover { color: var(--c-accent); }
+.mtop-icon {
+  color: var(--c-ink-soft);
+}
+.mtop-icon:hover {
+  color: var(--c-accent);
+}
 
 .mtop-title {
   position: absolute;
@@ -162,23 +170,26 @@ const { t } = useI18n();
     gap: 0.35rem;
     padding-right: var(--space-2);
   }
-  .mtop-left { min-height: 2.2rem; }
-  .mtop-capsule { height: 2.2rem; }
+  .mtop-left {
+    min-height: 2.2rem;
+  }
+  .mtop-capsule {
+    height: 2.2rem;
+  }
   .mtop-icon {
     width: 2.7rem;
     height: 2.2rem;
   }
-  .mtop-icon.solo { width: 2.2rem; }
+  .mtop-icon.solo {
+    width: 2.2rem;
+  }
 
-  .mtop-title.has-icons { max-width: calc(100% - 12rem); }
+  .mtop-title.has-icons {
+    max-width: calc(100% - 12rem);
+  }
   .mtop-title {
     font-size: 0.95rem;
     letter-spacing: 0.06em;
   }
 }
 </style>
-
-
-
-
-

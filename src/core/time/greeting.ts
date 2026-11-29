@@ -5,15 +5,7 @@
  * 纯函数，方便测试。
  */
 export type GreetingKey =
-  | 'dawn'
-  | 'breakfast'
-  | 'forenoon'
-  | 'lunch'
-  | 'afternoon'
-  | 'supper'
-  | 'evening'
-  | 'rest'
-  | 'night';
+  'dawn' | 'breakfast' | 'forenoon' | 'lunch' | 'afternoon' | 'supper' | 'evening' | 'rest' | 'night';
 
 const MIN = 60;
 

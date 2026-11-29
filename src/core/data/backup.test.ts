@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  backupFileName,
-  createBackup,
-  importInto,
-  parseBackup,
-  stringifyBackup,
-  summarize,
-} from './backup';
+import { backupFileName, createBackup, importInto, parseBackup, stringifyBackup, summarize } from './backup';
 
 const sample = {
   'shelf.items': [
@@ -40,18 +33,14 @@ describe('备份文件结构', () => {
   });
 
   it('拒绝未来版本，避免旧程序读坏新备份', () => {
-    const r = parseBackup(
-      JSON.stringify({ schema: 'ssdx.backup', version: 9, data: {} }),
-    );
+    const r = parseBackup(JSON.stringify({ schema: 'ssdx.backup', version: 9, data: {} }));
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.reason).toBe('version');
   });
 
   it('空 data 拒绝', () => {
-    const r = parseBackup(
-      JSON.stringify({ schema: 'ssdx.backup', version: 1, data: [] }),
-    );
+    const r = parseBackup(JSON.stringify({ schema: 'ssdx.backup', version: 1, data: [] }));
     expect(r.ok).toBe(false);
   });
 });
@@ -86,8 +75,6 @@ describe('导入模式', () => {
   });
 
   it('文件名带日期', () => {
-    expect(backupFileName(new Date(2026, 10, 28, 1, 30))).toBe(
-      '顺手大匣-备份-20261128-0130.json',
-    );
+    expect(backupFileName(new Date(2026, 10, 28, 1, 30))).toBe('顺手大匣-备份-20261128-0130.json');
   });
 });

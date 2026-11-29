@@ -52,6 +52,10 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
   font: inherit;
   font-size: 0.92rem;
 }
-.search input:focus { outline: none; }
-.search input::-webkit-search-cancel-button { display: none; }
+.search input:focus {
+  outline: none;
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
 </style>

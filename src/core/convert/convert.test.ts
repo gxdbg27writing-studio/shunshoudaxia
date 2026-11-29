@@ -95,4 +95,3 @@ describe('单位换算：与国标/市制口径一致', () => {
     expect(fmt(Number.NaN)).toBe('—');
   });
 });
-
