@@ -4,19 +4,48 @@ import ShelfPage from '../pages/shelf/index.vue';
 import ConvertPage from '../pages/convert/index.vue';
 import NotesPage from '../pages/notes/index.vue';
 import SettingsPage from '../pages/settings/index.vue';
+import AppearancePage from '../pages/appearance/index.vue';
+import DataPage from '../pages/data/index.vue';
+import GuidePage from '../pages/guide/index.vue';
+import AboutPage from '../pages/about/index.vue';
+import LegalPage from '../pages/legal/index.vue';
+import WelcomePage from '../pages/welcome/index.vue';
+import { hasConsented } from './consent';
+
+/** 未同意协议前可以去的页面：同意页本身，以及它引用的两份条款 */
+const CONSENT_FREE = new Set(['welcome', 'terms', 'privacy', 'third']);
 
 export const router = createRouter({
   // 哈希路由：Tauri、GitHub Pages 子路径、直接开本地文件都能跑
   history: createWebHashHistory(),
   routes: [
+    { path: '/welcome', name: 'welcome', component: WelcomePage, meta: { bare: true } },
     { path: '/', name: 'home', component: HomePage },
     { path: '/shelf', name: 'shelf', component: ShelfPage },
     { path: '/convert', name: 'convert', component: ConvertPage },
     { path: '/notes', name: 'notes', component: NotesPage },
     { path: '/settings', name: 'settings', component: SettingsPage },
+    { path: '/settings/appearance', name: 'appearance', component: AppearancePage },
+    { path: '/settings/data', name: 'data', component: DataPage },
+    { path: '/guide', name: 'guide', component: GuidePage },
+    { path: '/about', name: 'about', component: AboutPage },
+    // 三份条款共用一个渲染页，靠路由名选正文
+    { path: '/terms', name: 'terms', component: LegalPage },
+    { path: '/privacy', name: 'privacy', component: LegalPage },
+    { path: '/third', name: 'third', component: LegalPage },
     // 旧链接（数据备份曾单独一页）不留死链
-    { path: '/data', redirect: '/settings' },
+    { path: '/data', redirect: '/settings/data' },
     // 手输错路径：一律回首页，不留在白屏
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
+});
+
+/**
+ * 首启协议闸门：没同意过的一律先落到同意页。
+ * 条款页放行，否则用户点「看协议」会被弹回自己。
+ */
+router.beforeEach((to) => {
+  if (hasConsented()) return true;
+  if (CONSENT_FREE.has(String(to.name))) return true;
+  return { name: 'welcome' };
 });

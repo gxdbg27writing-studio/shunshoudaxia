@@ -8,7 +8,7 @@ import { applyScale, readScale } from './ui/theme/scale';
 import UpdateHint from './ui/components/update-hint.vue';
 import MobileTopNav from './ui/components/mobile-top-nav.vue';
 import MobileTabbar from './ui/components/mobile-tabbar.vue';
-import WelcomeModal from './ui/components/welcome-modal.vue';
+
 import navHomeWhite from './assets/nav/nav-home-white.png';
 import navSettingsWhite from './assets/nav/nav-settings-white.png';
 import iconArrowLeft from './assets/icons/arrow-left.svg';
@@ -34,12 +34,23 @@ const title = computed(() => {
     shelf: 'shelf.title',
     convert: 'convert.title',
     notes: 'notes.title',
+    appearance: 'hub.appearance',
+    data: 'data.title',
+    guide: 'guide.title',
+    about: 'about.title',
+    terms: 'legal.termsTitle',
+    privacy: 'legal.privacyTitle',
+    third: 'legal.thirdTitle',
+    welcome: 'consent.title',
   };
   return t(map[String(route.name)] ?? 'app.name');
 });
 
 /** 顶层页只有首页与设置，其余都算工具子页（手机不挂底栏） */
 const isTopLevel = computed(() => route.name === 'home' || route.name === 'settings');
+
+/** 首启协议页这类「裸页」：不挂侧栏、顶栏、底栏，占满整屏 */
+const bare = computed(() => Boolean(route.meta.bare));
 
 /** 换页时把内容区滚回顶部：滚动容器自己管滚动位置，不依赖浏览器 */
 const mainEl = ref<HTMLElement | null>(null);
@@ -86,9 +97,9 @@ function go(name: string) {
 </script>
 
 <template>
-  <div class="app">
+  <div class="app" :class="{ 'is-bare': bare }">
     <!-- 桌面：左侧菜单栏 -->
-    <aside class="side">
+    <aside v-if="!bare" class="side">
       <button class="side-brand" type="button" @click="go('home')">
         <span class="seal">匣</span>
         <span class="side-name">{{ t('app.name') }}</span>
@@ -112,7 +123,7 @@ function go(name: string) {
     </aside>
 
     <div class="shell" :class="{ 'shell--sub': !isTopLevel }">
-      <header class="bar">
+      <header v-if="!bare" class="bar">
         <button class="bar-brand" type="button" @click="go('home')">
           <span class="seal">匣</span>
           <span class="bar-name">{{ t('app.name') }}</span>
@@ -130,7 +141,7 @@ function go(name: string) {
         <h1 class="bar-title" :class="{ 'is-brand': title === t('app.name') }">{{ title }}</h1>
       </header>
 
-      <div class="only-mobile">
+      <div v-if="!bare" class="only-mobile">
         <MobileTopNav
           :title="title"
           :show-back="canBack"
@@ -148,7 +159,7 @@ function go(name: string) {
         </div>
       </main>
 
-      <footer class="foot">
+      <footer v-if="!bare" class="foot">
         <span>GPL-3.0 · {{ year }} <span class="brand">{{ t('app.name') }}</span></span>
         <span class="local">数据只在本机</span>
       </footer>
@@ -159,8 +170,7 @@ function go(name: string) {
       </div>
     </div>
 
-    <!-- 首次启动说一句话，把用户指到设置里的教程 -->
-    <WelcomeModal />
+
   </div>
 </template>
 
@@ -175,6 +185,10 @@ function go(name: string) {
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
 }
+
+/* 裸页（首启协议）：没有侧栏、顶栏、底栏，内容独占整屏 */
+.app.is-bare { display: block; }
+.app.is-bare .shell { height: 100vh; height: 100dvh; }
 
 /* ---------- 桌面侧栏 ---------- */
 
@@ -336,6 +350,7 @@ function go(name: string) {
   .bar-back { display: inline-flex; }
 }
 </style>
+
 
 
 
