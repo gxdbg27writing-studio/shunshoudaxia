@@ -3,6 +3,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import PageHead from '../../ui/components/page-head.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
 import { APP_VERSION, BUILD_ID, LICENSE, REPO_URL } from '../../ui/app-meta';
 import { checkUpdate } from '../../platform/update';
@@ -31,9 +32,7 @@ function openLink(url?: string) {
 
 <template>
   <section class="page">
-    <header class="head">
-      <h2>{{ t('about.title') }}</h2>
-    </header>
+    <PageHead :title="t('about.title')" />
 
     <div class="mark">
       <span class="seal">匣</span>
@@ -112,9 +111,6 @@ function openLink(url?: string) {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-}
-.head h2 {
-  display: none;
 }
 
 .mark {

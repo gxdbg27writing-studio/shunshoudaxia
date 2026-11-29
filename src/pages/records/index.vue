@@ -31,7 +31,7 @@ function reset() {
 
 <template>
   <section class="page">
-    <header class="head">
+    <header class="list-head">
       <p class="lede">{{ t('records.lede', { n: RECORD_LIMIT }) }}</p>
       <button v-if="list.length" class="clear" type="button" @click="reset">
         {{ t('records.clear') }}
@@ -54,18 +54,24 @@ function reset() {
 </template>
 
 <style scoped>
+/* 记录页头部只有一行说明和「清空」，不是页面标题区 */
+.list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.list-head .lede {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--c-ink-faint);
+}
 .page {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
-.head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
 .lede {
   margin: 0;
   font-size: 0.78rem;

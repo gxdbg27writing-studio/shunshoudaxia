@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import PageHead from '../../ui/components/page-head.vue';
 import { evaluateRow, fmtDate, todayParts } from '../../core/date/shelf';
 import { parseBatch, type BatchResult } from '../../core/date/batch';
 import type { EvalOptions, RawRow, YMD } from '../../core/date/types';
@@ -236,10 +237,7 @@ function remainText(r: Row): string {
 
 <template>
   <section class="page">
-    <header class="head">
-      <h2>{{ t('shelf.title') }}</h2>
-      <p>{{ t('shelf.subtitle') }}</p>
-    </header>
+    <PageHead :title="t('shelf.title')" :subtitle="t('shelf.subtitle')" />
 
     <div class="threshold">
       <label>
@@ -386,18 +384,6 @@ function remainText(r: Row): string {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-
-.head h2 {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 1.3rem;
-  letter-spacing: 0.08em;
-}
-.head p {
-  margin: var(--space-1) 0 0;
-  font-size: 0.8rem;
-  color: var(--c-ink-faint);
 }
 
 .threshold {
@@ -781,10 +767,4 @@ function remainText(r: Row): string {
   }
 }
 /* 顶栏（手机）与侧栏头部（桌面）都已显示页名，页内不再重复大标题 */
-.head h2 {
-  display: none;
-}
-.head {
-  gap: 0;
-}
 </style>

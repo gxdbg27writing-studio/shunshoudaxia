@@ -5,6 +5,7 @@
  */
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import PageHead from '../../ui/components/page-head.vue';
 import { withBrand } from '../../ui/brand';
 import {
   backupFileName,
@@ -82,10 +83,7 @@ async function clearAll() {
 
 <template>
   <section class="page">
-    <header class="head">
-      <h2>{{ t('data.title') }}</h2>
-      <p>{{ t('data.subtitle') }}</p>
-    </header>
+    <PageHead :title="t('data.title')" :subtitle="t('data.subtitle')" />
 
     <div class="card">
       <div class="row">
@@ -142,14 +140,6 @@ async function clearAll() {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-}
-.head h2 {
-  display: none;
-}
-.head p {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--c-ink-faint);
 }
 
 .card {
