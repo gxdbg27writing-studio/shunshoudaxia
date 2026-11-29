@@ -7,7 +7,7 @@
 import { useI18n } from 'vue-i18n';
 import { APP_MENU, FEATURE_MENU } from '../menu';
 import UiIcon from './ui-icon.vue';
-import logo from '../../assets/brand/logo.svg';
+import logo from '../../assets/brand/logo-mark.png';
 
 defineProps<{ active: string }>();
 const emit = defineEmits<{ nav: [name: string] }>();

@@ -9,7 +9,7 @@ import { useI18n } from 'vue-i18n';
 import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import UiIcon from '../../ui/components/ui-icon.vue';
-import logo from '../../assets/brand/logo.svg';
+import logo from '../../assets/brand/logo-mark.png';
 import { acceptConsent } from '../../ui/consent';
 
 const { t } = useI18n();
