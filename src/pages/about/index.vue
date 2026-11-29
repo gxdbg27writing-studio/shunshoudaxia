@@ -4,7 +4,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import PageHead from '../../ui/components/page-head.vue';
-import logo from '../../assets/brand/logo.svg';
+import logo from '../../assets/brand/logo-mark.png';
 import UiIcon from '../../ui/components/ui-icon.vue';
 import { APP_VERSION, BUILD_ID, LICENSE, REPO_URL } from '../../ui/app-meta';
 import { checkUpdate } from '../../platform/update';
