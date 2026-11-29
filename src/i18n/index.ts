@@ -315,8 +315,10 @@ const messages = {
       expired: '已过期',
       daysLeft: '{n} 天',
       daysOver: '已过 {n} 天',
+      statusLabel: '状态',
       status: {
-        safe: '安全',
+        safe: '正常',
+        due: '今日到期',
         near: '临期',
         over: '过期',
       },
@@ -666,8 +668,10 @@ const messages = {
       expired: 'Expired',
       daysLeft: '{n} days',
       daysOver: '{n} days ago',
+      statusLabel: 'Status',
       status: {
-        safe: 'Safe',
+        safe: 'Normal',
+        due: 'Due today',
         near: 'Near',
         over: 'Expired',
       },
@@ -719,6 +723,8 @@ export function toggleLocale(): void {
   i18n.global.locale.value = next;
   kv.set(StorageKeys.locale, next);
 }
+
+
 
 
 

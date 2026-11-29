@@ -26,6 +26,23 @@ describe('日期解析', () => {
   it('非法 2026-02-30', () => expect(parseDate('2026-02-30')).toBeNull());
   it('空串', () => expect(parseDate('')).toBeNull());
   it('13 月', () => expect(parseDate('2026-13-01')).toBeNull());
+
+  it('多格式（-23）：点分、下划线、中文年月、带时间、全角、不带年', () => {
+    expect(parseDate('2026.11.20')).toEqual({ y: 2026, m: 11, d: 20 });
+    expect(parseDate('2026_11_20')).toEqual({ y: 2026, m: 11, d: 20 });
+    expect(parseDate('2026年11月20')).toEqual({ y: 2026, m: 11, d: 20 });
+    expect(parseDate('2026年11月20日 星期五')).toEqual({ y: 2026, m: 11, d: 20 });
+    expect(parseDate('2026-11-20T08:00:00Z')).toEqual({ y: 2026, m: 11, d: 20 });
+    expect(parseDate('２０２６－１１－２０')).toEqual({ y: 2026, m: 11, d: 20 });
+    expect(parseDate('2026/11/5')).toEqual({ y: 2026, m: 11, d: 5 });
+    expect(parseDate('11月20日')).toEqual({ y: new Date().getFullYear(), m: 11, d: 20 });
+    expect(parseDate('11/20')).toEqual({ y: new Date().getFullYear(), m: 11, d: 20 });
+    expect(parseDate('  2026-11-20  ')).toEqual({ y: 2026, m: 11, d: 20 });
+    // 仍然拒绝瞎写
+    expect(parseDate('昨天')).toBeNull();
+    expect(parseDate('2026-11')).toBeNull();
+    expect(parseDate('20-11-26')).toBeNull();
+  });
 });
 
 describe('自然月加法与月末对齐', () => {
@@ -170,7 +187,7 @@ describe('整行计算（今天固定 2026-11-27，默认不设阈值）', () =>
     expect(r.status).toBe('safe');
   });
 
-  it('到期日模式：今天到期算安全、总天数 7', () => {
+  it('到期日模式：今天到期单独成档、总天数 7', () => {
     const r = evaluateRow(
       { name: '直接到期', mode: 'exp', prod: '2026-11-20', exp: '2026-11-27' },
       base,
@@ -179,7 +196,7 @@ describe('整行计算（今天固定 2026-11-27，默认不设阈值）', () =>
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.remain).toBe(0);
-    expect(r.status).toBe('safe');
+    expect(r.status).toBe('due');
     expect(r.totalDays).toBe(7);
   });
 });
@@ -227,13 +244,13 @@ describe('用户填入阈值后启用临期', () => {
     );
     expect(r.ok && r.status).toBe('safe');
   });
-  it('阈值 0：今天到期算临期', () => {
+  it('阈值 0：今天到期归入 due，不再和临期混在一起', () => {
     const r = evaluateRow(
       { name: '直接到期', mode: 'exp', prod: '2026-11-20', exp: '2026-11-27' },
       { ...base, thresholdDays: 0 },
       today,
     );
-    expect(r.ok && r.status).toBe('near');
+    expect(r.ok && r.status).toBe('due');
   });
   it('阈值 0：剩 14 天算安全', () => {
     const r = evaluateRow(
@@ -288,3 +305,6 @@ describe('非法输入不抛异常', () => {
     ).toBe(false);
   });
 });
+
+
+

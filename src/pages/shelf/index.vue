@@ -10,6 +10,7 @@ import iconX from '../../assets/icons/x.svg';
 import iconPaste from '../../assets/icons/clipboard-paste.svg';
 import EmptyState from '../../ui/components/empty-state.vue';
 import StepField from '../../ui/components/step-field.vue';
+import DateField from '../../ui/components/date-field.vue';
 import iconMinus from '../../assets/icons/minus.svg';
 
 interface Item {
@@ -23,8 +24,9 @@ interface Item {
 }
 
 interface Row extends Item {
-  status: 'safe' | 'near' | 'over';
+  status: 'safe' | 'near' | 'due' | 'over';
   remain: number;
+  prodText: string;
   expText: string;
 }
 
@@ -90,6 +92,7 @@ const batchPreview = computed(() => {
       createdAt: 0,
       status: check.status,
       remain: check.remain,
+      prodText: fmtDate(check.prod),
       expText: fmtDate(check.exp),
       line: r.line,
     });
@@ -137,15 +140,16 @@ const rows = computed<Row[]>(() => {
   for (const item of items.value) {
     const r = evaluateRow(item, options.value, today.value);
     if (!r.ok) continue;
-    out.push({ ...item, status: r.status, remain: r.remain, expText: fmtDate(r.exp) });
+    out.push({ ...item, status: r.status, remain: r.remain, prodText: fmtDate(r.prod), expText: fmtDate(r.exp) });
   }
   return out.sort((a, b) => a.remain - b.remain);
 });
 
 const summary = computed(() => {
   const over = rows.value.filter((r) => r.status === 'over').length;
+  const due = rows.value.filter((r) => r.status === 'due').length;
   const near = rows.value.filter((r) => r.status === 'near').length;
-  return { total: rows.value.length, over, near };
+  return { total: rows.value.length, over, due, near, safe: rows.value.length - over - due - near };
 });
 
 function toggleMode() {
@@ -171,6 +175,10 @@ function add() {
     error.value = t('shelf.invalid');
     return;
   }
+
+  // 存进去的日期统一成 YYYY-MM-DD，列表与导出都好看
+  draft.prod = fmtDate(check.prod);
+  if (check.exp) draft.exp = fmtDate(check.exp);
 
   items.value = [...items.value, draft];
   form.value.name = '';
@@ -212,7 +220,7 @@ function remove(id: string) {
 }
 
 function remainText(r: Row): string {
-  if (r.remain === 0) return t('shelf.today');
+  if (r.remain === 0) return t('shelf.daysLeft', { n: 0 });
   if (r.remain < 0) return t('shelf.daysOver', { n: Math.abs(r.remain) });
   return t('shelf.daysLeft', { n: r.remain });
 }
@@ -242,7 +250,11 @@ function remainText(r: Row): string {
 
     <div class="form">
       <input v-model="form.name" type="text" :placeholder="t('shelf.namePlaceholder')" :aria-label="t('shelf.name')" />
-      <input v-model="form.prod" type="text" inputmode="numeric" :placeholder="t('shelf.prod') + ' 2026-11-20'" :aria-label="t('shelf.prod')" />
+      <DateField
+        v-model="form.prod"
+        :placeholder="t('shelf.prod') + ' 2026-11-20'"
+        :aria-label="t('shelf.prod')"
+      />
       <input
         v-if="form.mode === 'prod'"
         v-model="form.shelf"
@@ -250,11 +262,9 @@ function remainText(r: Row): string {
         :placeholder="t('shelf.shelfLifePlaceholder')"
         :aria-label="t('shelf.shelfLife')"
       />
-      <input
+      <DateField
         v-else
         v-model="form.exp"
-        type="text"
-        inputmode="numeric"
         :placeholder="t('shelf.expiry') + ' 2026-12-11'"
         :aria-label="t('shelf.expiry')"
       />
@@ -323,17 +333,19 @@ function remainText(r: Row): string {
     <p v-if="notice" class="notice">{{ notice }}</p>
 
     <p class="summary">
-      {{ summary.total }} · {{ t('shelf.status.safe') }} {{ summary.total - summary.over - summary.near }}
+      {{ summary.total }} · {{ t('shelf.status.safe') }} {{ summary.safe }}
       · {{ t('shelf.status.near') }} {{ threshold === '' ? '—' : summary.near }}
+      · {{ t('shelf.status.due') }} {{ summary.due }}
       · {{ t('shelf.status.over') }} {{ summary.over }}
     </p>
 
     <div v-if="rows.length" class="table">
       <div class="thead" aria-hidden="true">
-        <span>{{ t('shelf.name') }}</span>
+        <span class="col-name">{{ t('shelf.name') }}</span>
+        <span class="col-prod">{{ t('shelf.prod') }}</span>
         <span class="col-exp">{{ t('shelf.expireAt') }}</span>
         <span class="col-remain">{{ t('shelf.remain') }}</span>
-        <span class="col-badge" />
+        <span class="col-badge">{{ t('shelf.statusLabel') }}</span>
       </div>
       <div
         v-for="r in rows"
@@ -344,11 +356,13 @@ function remainText(r: Row): string {
         @touchmove.passive="onTouchMove($event, r.id)"
         @click="closeRow(r.id)"
       >
-        <span class="name">{{ r.name }}</span>
-        <span class="meta">{{ r.expText }} · {{ remainText(r) }}</span>
-        <span class="exp col-exp">{{ r.expText }}</span>
-        <span class="remain col-remain">{{ remainText(r) }}</span>
-        <span class="badge col-badge">{{ t('shelf.status.' + r.status) }}</span>
+        <span class="col-name name">{{ r.name }}</span>
+        <span class="col-prod exp">{{ r.prodText }}</span>
+        <span class="col-exp exp">{{ r.expText }}</span>
+        <span class="col-remain remain">{{ remainText(r) }}</span>
+        <span class="col-badge badge">
+          <i class="dot" aria-hidden="true" />{{ t('shelf.status.' + r.status) }}
+        </span>
         <button class="del" type="button" :aria-label="t('common.remove')" @click.stop="remove(r.id)">
           <img :src="iconX" alt="" />
         </button>
@@ -439,6 +453,7 @@ function remainText(r: Row): string {
 }
 .batch-list li + li { border-top: 1px solid var(--c-line); }
 .batch-list li.near { border-left-color: var(--c-warn); }
+.batch-list li.due { border-left-color: #d2691e; }
 .batch-list li.over { border-left-color: var(--c-danger); }
 .bname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bmeta { color: var(--c-ink-soft); font-size: 0.8rem; flex: 0 0 auto; }
@@ -453,13 +468,13 @@ function remainText(r: Row): string {
 
 .summary { margin: 0; font-size: 0.78rem; color: var(--c-ink-soft); }
 
-/* 紧凑清单：一行一条，容器本身是一块，行间用细线分隔 */
+/* 商品记录表：一行一条，五列（-25）。窄屏隐藏「生产日期」，其余列都保留 */
 .table { border: 1px solid var(--c-line); border-radius: var(--radius-m); overflow: hidden; background: var(--c-surface); }
 
 .thead, .tr {
   display: grid;
   align-items: center;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) 5.2rem 3rem 4.5rem;
   gap: var(--space-2);
   padding: 0.45rem var(--space-3);
 }
@@ -467,28 +482,35 @@ function remainText(r: Row): string {
 .thead {
   font-size: 0.72rem; color: var(--c-ink-faint);
   background: var(--c-surface-2); border-bottom: 1px solid var(--c-line);
+  white-space: nowrap;
 }
-.thead .col-exp, .thead .col-remain, .thead .col-badge { display: none; }
+.thead .col-prod, .tr .col-prod { display: none; }
 
 .tr {
   position: relative; overflow: hidden;
-  border-bottom: 1px solid var(--c-line); border-left: 3px solid var(--c-ok); min-height: 2.5rem;
+  border-bottom: 1px solid var(--c-line); min-height: 2.6rem;
 }
 .tr:last-child { border-bottom: 0; }
-.tr.near { border-left-color: var(--c-warn); }
-.tr.over { border-left-color: var(--c-danger); }
+.tr.near { background: color-mix(in srgb, var(--c-warn) 5%, transparent); }
+.tr.due { background: color-mix(in srgb, #d2691e 7%, transparent); }
+.tr.over { background: color-mix(in srgb, var(--c-danger) 6%, transparent); }
 
-.name { font-size: 0.92rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.meta { font-size: 0.78rem; color: var(--c-ink-soft); white-space: nowrap; }
-
-.exp, .remain, .badge { display: none; }
-
-.badge {
-  padding: 0.05rem 0.4rem; border-radius: 999px; font-size: 0.7rem;
-  background: var(--c-accent-soft); color: var(--c-ok); text-align: center;
+.col-name { font-size: 0.92rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.col-prod, .col-exp, .col-remain {
+  font-size: 0.76rem; color: var(--c-ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums;
 }
-.tr.near .badge { background: #fbf1dc; color: var(--c-warn); }
-.tr.over .badge { background: #fbe7e5; color: var(--c-danger); }
+.col-remain { text-align: right; }
+.col-badge { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.28rem; white-space: nowrap; }
+
+/* 状态用「颜色圆点 + 文字」，不复用色块背景（-25） */
+.dot {
+  flex: 0 0 auto; width: 0.42rem; height: 0.42rem; border-radius: 50%;
+  background: var(--c-ok);
+}
+.tr.near .dot { background: var(--c-warn); }
+.tr.due .dot { background: #d2691e; }
+.tr.over .dot { background: var(--c-danger); }
+.badge { font-size: 0.72rem; color: var(--c-ink-soft); }
 
 /* 删除按钮平时藏起来，手机右滑或桌面悬停才滑进来，不占列表宽度（-26） */
 .del {
@@ -517,23 +539,26 @@ function remainText(r: Row): string {
   }
 }
 
-
 @media (min-width: 44rem) {
   .form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .form .actions { grid-column: span 2; }
 
   .thead, .tr {
-    grid-template-columns: minmax(0, 1fr) 6rem 5rem 3.6rem;
+    grid-template-columns: minmax(0, 1fr) 6rem 6rem 4.6rem 4.2rem;
   }
-  .thead .col-exp, .thead .col-remain, .thead .col-badge,
-  .tr .col-exp, .tr .col-remain, .tr .col-badge { display: inline-block; }
-  .meta { display: none; }
-  .exp, .remain { font-size: 0.82rem; color: var(--c-ink-soft); white-space: nowrap; }
+  .thead .col-prod, .tr .col-prod { display: inline; }
+  .col-prod, .col-exp, .col-remain, .badge { font-size: 0.8rem; }
 }
 /* 顶栏（手机）与侧栏头部（桌面）都已显示页名，页内不再重复大标题 */
 .head h2 { display: none; }
 .head { gap: 0; }
 </style>
+
+
+
+
+
+
 
 
 

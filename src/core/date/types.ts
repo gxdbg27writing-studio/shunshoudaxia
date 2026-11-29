@@ -33,7 +33,7 @@ export interface EvalOptions {
   acceptRule: boolean;
 }
 
-export type RowStatus = 'over' | 'near' | 'safe';
+export type RowStatus = 'over' | 'due' | 'near' | 'safe';
 
 export interface EvalSuccess {
   ok: true;
@@ -54,3 +54,4 @@ export interface EvalFailure {
 }
 
 export type EvalResult = EvalSuccess | EvalFailure;
+
