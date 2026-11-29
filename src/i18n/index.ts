@@ -32,8 +32,8 @@ const messages = {
       agree: '我已阅读并同意《用户协议》与《隐私政策》',
       needAgree: '请先勾选同意，再点开始',
       start: '开始使用',
-      readTerms: '看用户协议',
-      readPrivacy: '看隐私政策',
+      readTerms: '用户协议',
+      readPrivacy: '隐私政策',
       decline: '不同意，退出',
       declinedWeb: '网页版直接关掉这一页即可，不会保存任何数据',
     },
@@ -335,8 +335,8 @@ const messages = {
       agree: 'I have read and agree to the Terms of Use and Privacy Policy',
       needAgree: 'Tick the box to continue',
       start: 'Start',
-      readTerms: 'Read terms',
-      readPrivacy: 'Read privacy',
+      readTerms: 'Terms of use',
+      readPrivacy: 'Privacy policy',
       decline: 'Decline and quit',
       declinedWeb: 'On the web, just close this page. Nothing is stored.',
     },
@@ -622,6 +622,7 @@ export function toggleLocale(): void {
   i18n.global.locale.value = next;
   kv.set(StorageKeys.locale, next);
 }
+
 
 
 
