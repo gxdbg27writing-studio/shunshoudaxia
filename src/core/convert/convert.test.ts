@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convert, convertAll, fmt, parseNumber, UNITS } from './index';
+import { convert, convertAll, fmt, parseNumber, stepOf, UNITS } from './index';
 
 describe('单位换算：与国标/市制口径一致', () => {
   it('重量：斤两钱克制', () => {
@@ -73,6 +73,20 @@ describe('单位换算：与国标/市制口径一致', () => {
     expect(rows.find((r) => r.key === 'liang')!.value).toBe(10);
   });
 
+  it('加减步长跟着单位量级走', () => {
+    expect(stepOf('weight', 'jin')).toBe(0.5);
+    expect(stepOf('weight', 'kg')).toBe(0.5);
+    expect(stepOf('weight', 'liang')).toBe(1);
+    expect(stepOf('weight', 'g')).toBe(50);
+    expect(stepOf('length', 'cm')).toBe(1);
+    expect(stepOf('length', 'chi')).toBe(0.1);
+    expect(stepOf('area', 'mu')).toBe(0.1);
+    expect(stepOf('price', 'g')).toBe(0.1);
+    expect(stepOf('price', 'jin')).toBe(0.5);
+    // 单位不认识时退回 1，不抛错
+    expect(stepOf('weight', 'xx')).toBe(1);
+  });
+
   it('数字格式化不出现浮点长尾', () => {
     expect(fmt(2.0000000001)).toBe('2');
     expect(fmt(0)).toBe('0');
@@ -81,3 +95,4 @@ describe('单位换算：与国标/市制口径一致', () => {
     expect(fmt(Number.NaN)).toBe('—');
   });
 });
+

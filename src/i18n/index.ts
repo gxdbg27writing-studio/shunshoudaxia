@@ -239,6 +239,10 @@ const messages = {
       from: '从哪个单位算',
       invalid: '请填一个正常的数字',
       hint: '市制按 1 斤 = 500 克、1 尺 = 1/3 米、1 亩 = 666.67 平方米；单价也能按两、100 克、半斤报价换算',
+      perUnit: '元/{unit}',
+      asFollows: '换算如下',
+      stepHint: '加减按钮每次 {step}',
+      priceNote: '单价类回答的是每单位多少钱，不是重量。1 元/斤 = 0.002 元/克，按克称重时才会用到这个数。',
       categories: {
         weight: '重量',
         length: '长度',
@@ -586,6 +590,10 @@ const messages = {
       from: 'Convert from',
       invalid: 'Please enter a valid number',
       hint: 'Market units: 1 jin = 500 g, 1 chi = 1/3 m, 1 mu = 666.67 m²; prices can also be quoted per liang, 100 g or half jin',
+      perUnit: 'CNY/{unit}',
+      asFollows: 'Converts to',
+      stepHint: 'Buttons step by {step}',
+      priceNote: 'Price means how much per unit, not weight. 1 yuan per jin = 0.002 yuan per gram, which only matters when goods are weighed in grams.',
       categories: {
         weight: 'Weight',
         length: 'Length',
@@ -711,6 +719,8 @@ export function toggleLocale(): void {
   i18n.global.locale.value = next;
   kv.set(StorageKeys.locale, next);
 }
+
+
 
 
 
