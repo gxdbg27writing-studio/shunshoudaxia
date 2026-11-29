@@ -91,8 +91,8 @@ function decline() {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: calc(var(--space-6) + env(safe-area-inset-top)) var(--space-4)
-    calc(var(--space-6) + env(safe-area-inset-bottom));
+  padding: calc(var(--space-5) + env(safe-area-inset-top)) var(--space-4)
+    calc(var(--space-4) + env(safe-area-inset-bottom));
   background: var(--c-bg);
   overflow-y: auto;
 }
@@ -102,7 +102,7 @@ function decline() {
   max-width: 32rem;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .mark { display: flex; align-items: center; gap: 0.6rem; }
@@ -118,14 +118,14 @@ function decline() {
 }
 
 h1 {
-  margin: var(--space-2) 0 0; font-family: var(--font-body);
+  margin: var(--space-1) 0 0; font-family: var(--font-body);
   font-size: 1.5rem; font-weight: 600; letter-spacing: 0.1em; color: var(--c-ink);
 }
 .lead { margin: 0; font-size: 0.9rem; line-height: 1.8; color: var(--c-ink-soft); }
 
 .points {
-  margin: 0; padding: var(--space-4);
-  list-style: none; display: flex; flex-direction: column; gap: var(--space-3);
+  margin: 0; padding: var(--space-3) var(--space-4);
+  list-style: none; display: flex; flex-direction: column; gap: var(--space-2);
   border: 1px solid var(--c-line); border-radius: var(--radius-m);
   background: var(--c-surface);
 }
@@ -137,7 +137,7 @@ h1 {
 
 .agree {
   display: flex; align-items: flex-start; gap: 0.6rem;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--c-line-strong); border-radius: var(--radius-m);
   background: var(--c-surface); cursor: pointer;
   transition: border-color 120ms ease, background 120ms ease;
@@ -174,3 +174,4 @@ h1 {
   font-size: 0.8rem; color: var(--c-ink-faint);
 }
 </style>
+
