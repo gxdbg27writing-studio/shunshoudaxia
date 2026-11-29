@@ -9,6 +9,7 @@ import { pushRecord } from '../../platform/storage/records';
 import iconX from '../../assets/icons/x.svg';
 import iconPaste from '../../assets/icons/clipboard-paste.svg';
 import EmptyState from '../../ui/components/empty-state.vue';
+import StepField from '../../ui/components/step-field.vue';
 import iconMinus from '../../assets/icons/minus.svg';
 
 interface Item {
@@ -179,6 +180,33 @@ function add() {
   pushRecord(`${name} · ${fmtDate(check.exp)}`, 'shelf');
 }
 
+/* 删除入口：手机右滑露出，桌面悬停露出（需求 -26） */
+const openId = ref<string | null>(null);
+let touchX = 0;
+let touchY = 0;
+
+function onTouchStart(e: TouchEvent) {
+  const t = e.touches[0];
+  if (!t) return;
+  touchX = t.clientX;
+  touchY = t.clientY;
+}
+
+function onTouchMove(e: TouchEvent, id: string) {
+  const t = e.touches[0];
+  if (!t) return;
+  const dx = t.clientX - touchX;
+  const dy = t.clientY - touchY;
+  // 横向意图明确才响应，避免和上下滚动抢手势
+  if (Math.abs(dx) < 28 || Math.abs(dx) < Math.abs(dy) + 6) return;
+  openId.value = dx < 0 ? id : null;
+}
+
+/** 点行身只负责收起，误触不会直接删 */
+function closeRow(id: string) {
+  if (openId.value === id) openId.value = null;
+}
+
 function remove(id: string) {
   items.value = items.value.filter((i) => i.id !== id);
 }
@@ -200,7 +228,13 @@ function remainText(r: Row): string {
     <div class="threshold">
       <label>
         <span>{{ t('shelf.threshold') }}</span>
-        <input v-model="threshold" type="number" min="0" inputmode="numeric" placeholder="—" />
+        <StepField
+          v-model="threshold"
+          :min="0"
+          :max="365"
+          :step="1"
+          :aria-label="t('shelf.threshold')"
+        />
         <span>{{ t('shelf.thresholdUnit') }}</span>
       </label>
       <small>{{ t('shelf.thresholdHint') }}</small>
@@ -300,15 +334,22 @@ function remainText(r: Row): string {
         <span class="col-exp">{{ t('shelf.expireAt') }}</span>
         <span class="col-remain">{{ t('shelf.remain') }}</span>
         <span class="col-badge" />
-        <span />
       </div>
-      <div v-for="r in rows" :key="r.id" class="tr" :class="r.status">
+      <div
+        v-for="r in rows"
+        :key="r.id"
+        class="tr"
+        :class="[r.status, { 'is-open': openId === r.id }]"
+        @touchstart.passive="onTouchStart"
+        @touchmove.passive="onTouchMove($event, r.id)"
+        @click="closeRow(r.id)"
+      >
         <span class="name">{{ r.name }}</span>
         <span class="meta">{{ r.expText }} · {{ remainText(r) }}</span>
         <span class="exp col-exp">{{ r.expText }}</span>
         <span class="remain col-remain">{{ remainText(r) }}</span>
         <span class="badge col-badge">{{ t('shelf.status.' + r.status) }}</span>
-        <button class="del" type="button" :aria-label="t('common.remove')" @click="remove(r.id)">
+        <button class="del" type="button" :aria-label="t('common.remove')" @click.stop="remove(r.id)">
           <img :src="iconX" alt="" />
         </button>
       </div>
@@ -330,11 +371,7 @@ function remainText(r: Row): string {
   border-radius: var(--radius-m); background: var(--c-surface-2);
 }
 .threshold label { display: flex; align-items: center; gap: var(--space-2); font-size: 0.9rem; }
-.threshold input {
-  width: 5rem; min-height: 2.25rem; padding: 0 var(--space-2);
-  border: 1px solid var(--c-line-strong); border-radius: var(--radius-s);
-  background: var(--c-surface); text-align: center;
-}
+
 .threshold small { font-size: 0.72rem; color: var(--c-ink-faint); }
 
 .form {
@@ -422,7 +459,7 @@ function remainText(r: Row): string {
 .thead, .tr {
   display: grid;
   align-items: center;
-  grid-template-columns: minmax(0, 1fr) auto auto 1.9rem;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   gap: var(--space-2);
   padding: 0.45rem var(--space-3);
 }
@@ -433,7 +470,10 @@ function remainText(r: Row): string {
 }
 .thead .col-exp, .thead .col-remain, .thead .col-badge { display: none; }
 
-.tr { border-bottom: 1px solid var(--c-line); border-left: 3px solid var(--c-ok); min-height: 2.5rem; }
+.tr {
+  position: relative; overflow: hidden;
+  border-bottom: 1px solid var(--c-line); border-left: 3px solid var(--c-ok); min-height: 2.5rem;
+}
 .tr:last-child { border-bottom: 0; }
 .tr.near { border-left-color: var(--c-warn); }
 .tr.over { border-left-color: var(--c-danger); }
@@ -450,12 +490,32 @@ function remainText(r: Row): string {
 .tr.near .badge { background: #fbf1dc; color: var(--c-warn); }
 .tr.over .badge { background: #fbe7e5; color: var(--c-danger); }
 
+/* 删除按钮平时藏起来，手机右滑或桌面悬停才滑进来，不占列表宽度（-26） */
 .del {
-  width: 1.6rem; height: 1.6rem; border: 0; background: none;
+  position: absolute; top: 0; right: 0; bottom: 0; width: 3.1rem;
+  border: 0; border-left: 1px solid var(--c-line); background: var(--c-surface);
   display: grid; place-items: center; color: var(--c-ink-faint); cursor: pointer; padding: 0;
+  transform: translateX(100%); pointer-events: none;
+  visibility: hidden;
+  transition: transform 180ms ease, visibility 0s linear 180ms;
+  box-shadow: -10px 0 14px -12px rgba(50, 42, 34, 0.45);
 }
-.del img { width: 0.9rem; height: 0.9rem; display: block; opacity: 0.55; }
+.del img { width: 0.9rem; height: 0.9rem; display: block; opacity: 0.6; }
 .del:hover img { opacity: 1; }
+.del:focus-visible img { opacity: 1; }
+
+.tr.is-open .del {
+  transform: none; pointer-events: auto; visibility: visible;
+  transition: transform 180ms ease, visibility 0s;
+}
+
+/* 桌面（有精确指针）用悬停；触屏不会命中这条 */
+@media (hover: hover) and (pointer: fine) {
+  .tr:hover .del {
+    transform: none; pointer-events: auto; visibility: visible;
+    transition: transform 180ms ease, visibility 0s;
+  }
+}
 
 
 @media (min-width: 44rem) {
@@ -463,7 +523,7 @@ function remainText(r: Row): string {
   .form .actions { grid-column: span 2; }
 
   .thead, .tr {
-    grid-template-columns: minmax(0, 1fr) 6rem 5rem 3.6rem 1.9rem;
+    grid-template-columns: minmax(0, 1fr) 6rem 5rem 3.6rem;
   }
   .thead .col-exp, .thead .col-remain, .thead .col-badge,
   .tr .col-exp, .tr .col-remain, .tr .col-badge { display: inline-block; }
@@ -474,6 +534,11 @@ function remainText(r: Row): string {
 .head h2 { display: none; }
 .head { gap: 0; }
 </style>
+
+
+
+
+
 
 
 
