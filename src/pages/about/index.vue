@@ -4,6 +4,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import PageHead from '../../ui/components/page-head.vue';
+import logo from '../../assets/brand/logo.svg';
 import UiIcon from '../../ui/components/ui-icon.vue';
 import { APP_VERSION, BUILD_ID, LICENSE, REPO_URL } from '../../ui/app-meta';
 import { checkUpdate } from '../../platform/update';
@@ -35,7 +36,7 @@ function openLink(url?: string) {
     <PageHead :title="t('about.title')" />
 
     <div class="mark">
-      <span class="seal">匣</span>
+      <img class="logo" :src="logo" alt="" width="32" height="32" />
       <div>
         <strong>{{ t('app.name') }}</strong>
         <em>{{ t('app.tagline') }}</em>
@@ -118,18 +119,10 @@ function openLink(url?: string) {
   align-items: center;
   gap: 0.65rem;
 }
-.seal {
+.logo {
   width: 2.6rem;
   height: 2.6rem;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--c-line-strong);
-  border-radius: var(--radius-s);
-  background: var(--c-surface);
-  color: var(--c-accent);
-  font-family: var(--font-brand);
-  font-size: 1.45rem;
-  line-height: 1;
+  display: block;
 }
 .mark strong {
   display: block;

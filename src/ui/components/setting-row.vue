@@ -19,7 +19,7 @@ withDefaults(
 
 <template>
   <button class="setting-row" type="button">
-    <span class="ico"><UiIcon :name="icon" size="1.15rem" /></span>
+    <span class="ico"><UiIcon :name="icon" size="2.05rem" /></span>
     <span class="txt">
       <strong>{{ label }}</strong>
       <em v-if="hint">{{ hint }}</em>
@@ -34,8 +34,8 @@ withDefaults(
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  min-height: 3.5rem;
-  padding: var(--space-3) var(--space-4);
+  min-height: 3.9rem;
+  padding: var(--space-2) var(--space-4);
   border: 0;
   background: none;
   color: var(--c-ink);
@@ -57,8 +57,11 @@ withDefaults(
   background: var(--c-surface-2);
 }
 
+/* 图标与右侧「标题 + 说明」两行文字等高（v2-2）：字号 2.05rem，盒子 2.45rem 居中 */
 .ico {
   flex: 0 0 auto;
+  width: 2.45rem;
+  height: 2.45rem;
   display: grid;
   place-items: center;
   color: var(--c-accent);
@@ -75,11 +78,13 @@ withDefaults(
 .txt strong {
   font-size: 0.95rem;
   font-weight: 600;
+  line-height: 1.3;
 }
 
 .txt em {
   font-style: normal;
   font-size: 0.76rem;
+  line-height: 1.3;
   color: var(--c-ink-faint);
   overflow: hidden;
   text-overflow: ellipsis;

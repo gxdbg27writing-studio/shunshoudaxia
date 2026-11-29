@@ -9,6 +9,7 @@ import { useI18n } from 'vue-i18n';
 import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import UiIcon from '../../ui/components/ui-icon.vue';
+import logo from '../../assets/brand/logo.svg';
 import { acceptConsent } from '../../ui/consent';
 
 const { t } = useI18n();
@@ -45,7 +46,7 @@ function decline() {
   <div class="welcome">
     <div class="inner">
       <div class="mark">
-        <span class="seal">匣</span>
+        <img class="logo" :src="logo" alt="" width="28" height="28" />
         <span class="brand">{{ t('app.name') }}</span>
       </div>
 
@@ -110,18 +111,10 @@ function decline() {
   align-items: center;
   gap: 0.6rem;
 }
-.seal {
+.logo {
   width: 2.5rem;
   height: 2.5rem;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--c-line-strong);
-  border-radius: var(--radius-s);
-  background: var(--c-surface);
-  color: var(--c-accent);
-  font-family: var(--font-brand);
-  font-size: 1.4rem;
-  line-height: 1;
+  display: block;
 }
 .brand {
   font-family: var(--font-brand);
