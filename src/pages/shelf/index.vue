@@ -731,8 +731,19 @@ function remainText(r: Row): string {
     visibility 0s;
 }
 
+/* 删除层滑进来时把内容整体让出它的宽度，别把「状态」那列压在下面 */
+.tr.is-open {
+  padding-right: calc(var(--space-3) + 3.1rem);
+}
+
 /* 桌面（有精确指针）用悬停；触屏不会命中这条 */
 @media (hover: hover) and (pointer: fine) {
+  .tr {
+    transition: padding-right 180ms ease;
+  }
+  .tr:hover {
+    padding-right: calc(var(--space-3) + 3.1rem);
+  }
   .tr:hover .del {
     transform: none;
     pointer-events: auto;
