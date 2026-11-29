@@ -11,6 +11,8 @@ import iconPaste from '../../assets/icons/clipboard-paste.svg';
 import EmptyState from '../../ui/components/empty-state.vue';
 import StepField from '../../ui/components/step-field.vue';
 import DateField from '../../ui/components/date-field.vue';
+import UiButton from '../../ui/components/ui-button.vue';
+import StatusDot from '../../ui/components/status-dot.vue';
 import iconMinus from '../../assets/icons/minus.svg';
 
 interface Item {
@@ -274,10 +276,10 @@ function remainText(r: Row): string {
         :aria-label="t('shelf.expiry')"
       />
       <div class="actions">
-        <button class="mode" type="button" @click="toggleMode">
+        <UiButton @click="toggleMode">
           {{ form.mode === 'prod' ? t('shelf.modeExpiry') : t('shelf.modeProd') }}
-        </button>
-        <button class="add" type="button" @click="add">{{ t('shelf.add') }}</button>
+        </UiButton>
+        <UiButton variant="primary" @click="add">{{ t('shelf.add') }}</UiButton>
       </div>
       <p v-if="error" class="error">{{ error }}</p>
     </div>
@@ -325,14 +327,14 @@ function remainText(r: Row): string {
             </li>
           </ul>
 
-          <button
-            class="rx primary wide"
-            type="button"
+          <UiButton
+            class="wide"
+            variant="primary"
             :disabled="batchPreview.rows.length === 0"
             @click="addBatch"
           >
             {{ t('batch.add', { n: batchPreview.rows.length }) }}
-          </button>
+          </UiButton>
         </template>
       </div>
     </div>
@@ -367,7 +369,7 @@ function remainText(r: Row): string {
         <span class="col-exp exp">{{ r.expText }}</span>
         <span class="col-remain remain">{{ remainText(r) }}</span>
         <span class="col-badge badge">
-          <i class="dot" aria-hidden="true" />{{ t('shelf.status.' + r.status) }}
+          <StatusDot :status="r.status" :label="t('shelf.status.' + r.status)" />
         </span>
         <button class="del" type="button" :aria-label="t('common.remove')" @click.stop="remove(r.id)">
           <img :src="iconX" alt="" />
@@ -444,26 +446,11 @@ function remainText(r: Row): string {
   gap: var(--space-2);
   min-width: 0;
 }
-.mode {
+/* 两个按钮等分一行，交给组件只管外观 */
+.actions :deep(.ui-button) {
   flex: 1;
   min-width: 0;
-  min-height: 2.75rem;
-  border: 1px solid var(--c-line);
-  border-radius: var(--radius-s);
-  background: var(--c-surface-2);
-  cursor: pointer;
-  font-size: 0.85rem;
-}
-.add {
-  flex: 1;
-  min-width: 0;
-  min-height: 2.75rem;
-  border: 1px solid var(--c-accent);
-  border-radius: var(--radius-s);
-  background: var(--c-accent);
-  color: #fff;
-  cursor: pointer;
-  font-size: 0.95rem;
+  height: 2.75rem;
 }
 .error {
   margin: 0;
@@ -537,17 +524,9 @@ function remainText(r: Row): string {
   font-size: 0.85rem;
   cursor: pointer;
 }
-.rx.primary {
-  border-color: var(--c-accent);
-  background: var(--c-accent);
-  color: #fff;
-}
-.rx.primary:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.rx.wide {
+.wide {
   width: 100%;
+  height: 2.5rem;
 }
 
 .batch-count {
@@ -715,23 +694,7 @@ function remainText(r: Row): string {
   white-space: nowrap;
 }
 
-/* 状态用「颜色圆点 + 文字」，不复用色块背景（-25） */
-.dot {
-  flex: 0 0 auto;
-  width: 0.42rem;
-  height: 0.42rem;
-  border-radius: 50%;
-  background: var(--c-ok);
-}
-.tr.near .dot {
-  background: var(--c-warn);
-}
-.tr.due .dot {
-  background: #d2691e;
-}
-.tr.over .dot {
-  background: var(--c-danger);
-}
+/* 状态圆点已收进 StatusDot 组件，这里只留列宽容器（-25 / 组件第一批） */
 .badge {
   font-size: 0.72rem;
   color: var(--c-ink-soft);
