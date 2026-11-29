@@ -10,43 +10,45 @@ export interface Unit {
   key: string;
   /** 1 个该单位等于多少基准单位（单价类在这里表示多少克） */
   factor: number;
+  /** 加减按钮的默认步长，按单位量级给：公斤 0.5、斤 0.5、两 1、克 50… */
+  step: number;
 }
 
 /** 市制按国务院 1959 年统一口径：1 斤 = 500 克，1 两 = 50 克，1 钱 = 5 克 */
 export const WEIGHT_UNITS: Unit[] = [
-  { key: 'kg', factor: 1000 },
-  { key: 'jin', factor: 500 },
-  { key: 'liang', factor: 50 },
-  { key: 'qian', factor: 5 },
-  { key: 'g', factor: 1 },
+  { key: 'kg', factor: 1000, step: 0.5 },
+  { key: 'jin', factor: 500, step: 0.5 },
+  { key: 'liang', factor: 50, step: 1 },
+  { key: 'qian', factor: 5, step: 1 },
+  { key: 'g', factor: 1, step: 50 },
 ];
 
 /** 市制长度：1 尺 = 1/3 米，1 寸 = 1/30 米；1 里 = 500 米 */
 export const LENGTH_UNITS: Unit[] = [
-  { key: 'm', factor: 1 },
-  { key: 'cm', factor: 0.01 },
-  { key: 'chi', factor: 1 / 3 },
-  { key: 'cun', factor: 1 / 30 },
-  { key: 'li', factor: 500 },
+  { key: 'm', factor: 1, step: 0.1 },
+  { key: 'cm', factor: 0.01, step: 1 },
+  { key: 'chi', factor: 1 / 3, step: 0.1 },
+  { key: 'cun', factor: 1 / 30, step: 1 },
+  { key: 'li', factor: 500, step: 1 },
 ];
 
 /** 1 亩 = 10000/15 平方米 ≈ 666.67；1 分 = 1/10 亩；1 公顷 = 15 亩 */
 export const AREA_UNITS: Unit[] = [
-  { key: 'sqm', factor: 1 },
-  { key: 'mu', factor: 10000 / 15 },
-  { key: 'fen', factor: 1000 / 15 },
-  { key: 'ha', factor: 10000 },
+  { key: 'sqm', factor: 1, step: 1 },
+  { key: 'mu', factor: 10000 / 15, step: 0.1 },
+  { key: 'fen', factor: 1000 / 15, step: 1 },
+  { key: 'ha', factor: 10000, step: 0.1 },
 ];
 
 /** 单价类：元/斤、元/两、元/100克…factor 记的是「一份对应多少克」。
     菜市场、卤味、散装零食常按「一两」「100 克」「半斤」报价，所以单价单位比重量单位多两档。 */
 export const PRICE_UNITS: Unit[] = [
-  { key: 'kg', factor: 1000 },
-  { key: 'jin', factor: 500 },
-  { key: 'banjin', factor: 250 },
-  { key: 'g100', factor: 100 },
-  { key: 'liang', factor: 50 },
-  { key: 'g', factor: 1 },
+  { key: 'kg', factor: 1000, step: 1 },
+  { key: 'jin', factor: 500, step: 0.5 },
+  { key: 'banjin', factor: 250, step: 0.5 },
+  { key: 'g100', factor: 100, step: 0.5 },
+  { key: 'liang', factor: 50, step: 1 },
+  { key: 'g', factor: 1, step: 0.1 },
 ];
 
 export const UNITS: Record<Category, Unit[]> = {
@@ -98,6 +100,12 @@ export function convertAll(
   }));
 }
 
+/** 某个单位的加减步长；单位不认识时退回 1 */
+export function stepOf(category: Category, key: string): number {
+  const unit = UNITS[category].find((u) => u.key === key);
+  return unit ? unit.step : 1;
+}
+
 /** 保留有效数字，去掉浮点尾巴：1.9999999 → 2，0.000333333 → 0.000333333 */
 export function fmt(n: number): string {
   if (!Number.isFinite(n)) return '—';
@@ -108,3 +116,5 @@ export function fmt(n: number): string {
   const rounded = Number(n.toFixed(Math.min(10, digits)));
   return String(rounded);
 }
+
+
