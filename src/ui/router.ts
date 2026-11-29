@@ -12,7 +12,11 @@ import FeedbackPage from '../pages/feedback/index.vue';
 import AboutPage from '../pages/about/index.vue';
 import LegalPage from '../pages/legal/index.vue';
 import WelcomePage from '../pages/welcome/index.vue';
+import SpecPage from '../pages/spec/index.vue';
 import { hasConsented } from './consent';
+
+/** 规范对照页只在开发态挂进来，正式包不留这个路由（需求 -28） */
+const SPEC_ON = Boolean(import.meta.env.DEV);
 
 /** 未同意协议前可以去的页面：同意页本身，以及它引用的两份条款 */
 const CONSENT_FREE = new Set(['welcome', 'terms', 'privacy', 'third']);
@@ -37,6 +41,8 @@ export const router = createRouter({
     { path: '/terms', name: 'terms', component: LegalPage },
     { path: '/privacy', name: 'privacy', component: LegalPage },
     { path: '/third', name: 'third', component: LegalPage },
+    // 开发态才有：组件与视觉规范对照
+    ...(SPEC_ON ? [{ path: '/spec', name: 'spec', component: SpecPage }] : []),
     // 旧链接（数据备份曾单独一页）不留死链
     { path: '/data', redirect: '/settings/data' },
     // 手输错路径：一律回首页，不留在白屏
@@ -53,5 +59,3 @@ router.beforeEach((to) => {
   if (CONSENT_FREE.has(String(to.name))) return true;
   return { name: 'welcome' };
 });
-
-

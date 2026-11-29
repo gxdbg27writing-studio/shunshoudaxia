@@ -44,6 +44,7 @@ const title = computed(() => {
     privacy: 'legal.privacyTitle',
     third: 'legal.thirdTitle',
     welcome: 'consent.title',
+    spec: '组件规范对照',
   };
   return t(map[String(route.name)] ?? 'app.name');
 });
@@ -58,7 +59,10 @@ const bare = computed(() => Boolean(route.meta.bare));
 const mainEl = ref<HTMLElement | null>(null);
 watch(
   () => route.fullPath,
-  () => nextTick(() => { if (mainEl.value) mainEl.value.scrollTop = 0; }),
+  () =>
+    nextTick(() => {
+      if (mainEl.value) mainEl.value.scrollTop = 0;
+    }),
 );
 
 /** 手机顶栏：工具子页给返回图标，同时保留主页图标 */
@@ -94,8 +98,6 @@ async function bindNativeBack() {
 function go(name: string) {
   router.push({ name });
 }
-
-
 </script>
 
 <template>
@@ -131,13 +133,7 @@ function go(name: string) {
           <span class="bar-name">{{ t('app.name') }}</span>
         </button>
         <!-- 桌面没有系统返回键，子页在页名左侧给一个返回按钮 -->
-        <button
-          v-if="!isTopLevel"
-          class="bar-back"
-          type="button"
-          :aria-label="t('nav.back')"
-          @click="goBack"
-        >
+        <button v-if="!isTopLevel" class="bar-back" type="button" :aria-label="t('nav.back')" @click="goBack">
           <img class="back-icon" :src="iconArrowLeft" alt="" />{{ t('nav.back') }}
         </button>
         <h1 class="bar-title" :class="{ 'is-brand': title === t('app.name') }">{{ title }}</h1>
@@ -162,7 +158,9 @@ function go(name: string) {
       </main>
 
       <footer v-if="!bare" class="foot">
-        <span>GPL-3.0 · {{ year }} <span class="brand">{{ t('app.name') }}</span></span>
+        <span
+          >GPL-3.0 · {{ year }} <span class="brand">{{ t('app.name') }}</span></span
+        >
         <span class="local">数据只在本机</span>
       </footer>
 
@@ -171,8 +169,6 @@ function go(name: string) {
         <MobileTabbar :active="active" @nav="go" />
       </div>
     </div>
-
-
   </div>
 </template>
 
@@ -189,8 +185,13 @@ function go(name: string) {
 }
 
 /* 裸页（首启协议）：没有侧栏、顶栏、底栏，内容独占整屏 */
-.app.is-bare { display: block; }
-.app.is-bare .shell { height: 100vh; height: 100dvh; }
+.app.is-bare {
+  display: block;
+}
+.app.is-bare .shell {
+  height: 100vh;
+  height: 100dvh;
+}
 
 /* ---------- 桌面侧栏 ---------- */
 
@@ -203,20 +204,35 @@ function go(name: string) {
   padding: var(--space-3) 0 var(--space-4);
   background: var(--c-ink);
   color: #f7f4ec;
-  position: sticky; top: 0;
-  height: 100vh; height: 100dvh;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
 }
 
 .side-brand {
-  display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
-  background: none; border: 0; padding: 0; cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
 
 .seal {
-  width: 2.4rem; height: 2.4rem; display: grid; place-items: center;
-  border: 1px solid var(--c-line-strong); border-radius: var(--radius-s);
-  background: var(--c-surface); color: var(--c-accent);
-  font-family: var(--font-brand); font-size: 1.35rem; line-height: 1;
+  width: 2.4rem;
+  height: 2.4rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius-s);
+  background: var(--c-surface);
+  color: var(--c-accent);
+  font-family: var(--font-brand);
+  font-size: 1.35rem;
+  line-height: 1;
 }
 
 /* 侧栏在深色底上，印章换成浅色描边 */
@@ -227,53 +243,109 @@ function go(name: string) {
 }
 
 .side-name {
-  font-family: var(--font-brand); font-size: 0.78rem; letter-spacing: 0.04em;
+  font-family: var(--font-brand);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
   color: rgba(247, 244, 236, 0.72);
 }
 
-.side-nav { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; padding: 0 0.4rem; }
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 0 0.4rem;
+}
 
 .side-item {
   position: relative;
-  width: 100%; padding: 0.55rem 0 0.5rem;
-  display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
-  border: 1px solid transparent; border-radius: var(--radius-s);
-  background: transparent; color: rgba(247, 244, 236, 0.78);
-  cursor: pointer; transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+  width: 100%;
+  padding: 0.55rem 0 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: rgba(247, 244, 236, 0.78);
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
 }
-.side-item:hover { color: #fff; }
+.side-item:hover {
+  color: #fff;
+}
 .side-item.on {
   border-color: transparent;
   background: transparent;
   color: #fff;
 }
 .side-item.on::before {
-  content: ''; position: absolute; left: 0.1rem; top: 50%; transform: translateY(-50%);
-  width: 3px; height: 1.45rem; border-radius: 2px; background: #f7f4ec;
+  content: '';
+  position: absolute;
+  left: 0.1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 1.45rem;
+  border-radius: 2px;
+  background: #f7f4ec;
 }
-.side-item.on .side-label { font-weight: 600; }
+.side-item.on .side-label {
+  font-weight: 600;
+}
 
 .side-glyph {
-  width: 1.9rem; height: 1.9rem; display: grid; place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  display: grid;
+  place-items: center;
 }
-.side-glyph img { height: 1.15rem; width: auto; display: block; opacity: 0.82; }
-.side-item.on .side-glyph img { opacity: 1; }
+.side-glyph img {
+  height: 1.15rem;
+  width: auto;
+  display: block;
+  opacity: 0.82;
+}
+.side-item.on .side-glyph img {
+  opacity: 1;
+}
 
-.side-label { font-size: 0.72rem; letter-spacing: 0.04em; }
+.side-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
 
 .side-foot {
-  margin: auto 0 0; font-size: 0.6rem; line-height: 1.5; text-align: center;
-  color: rgba(247, 244, 236, 0.38); letter-spacing: 0.04em;
+  margin: auto 0 0;
+  font-size: 0.6rem;
+  line-height: 1.5;
+  text-align: center;
+  color: rgba(247, 244, 236, 0.38);
+  letter-spacing: 0.04em;
 }
 
 /* ---------- 内容区 ---------- */
 
-.shell { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.shell {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
 
 .bar {
-  position: relative; z-index: 10;
+  position: relative;
+  z-index: 10;
   flex: 0 0 auto;
-  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   padding: calc(var(--space-3) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-3);
   background: color-mix(in srgb, var(--c-bg) 88%, transparent);
   backdrop-filter: blur(8px);
@@ -281,17 +353,35 @@ function go(name: string) {
 }
 
 .bar-brand {
-  display: flex; align-items: center; gap: var(--space-2);
-  background: none; border: 0; padding: 0; cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
-.bar-name { font-family: var(--font-brand); font-size: 1.16rem; letter-spacing: 0.1em; color: var(--c-ink); }
+.bar-name {
+  font-family: var(--font-brand);
+  font-size: 1.16rem;
+  letter-spacing: 0.1em;
+  color: var(--c-ink);
+}
 
 .bar-title {
   display: none;
-  margin: 0; font-family: var(--font-body); font-size: 1.1rem; font-weight: 400;
-  letter-spacing: 0.08em; color: var(--c-ink);
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--c-ink);
 }
-.bar-title.is-brand { font-family: var(--font-brand); font-size: 1.55rem; letter-spacing: 0.1em; }
+.bar-title.is-brand {
+  font-family: var(--font-brand);
+  font-size: 1.55rem;
+  letter-spacing: 0.1em;
+}
 
 /* 桌面返回：胶囊小按钮，绝对定位在左侧，页名保持真居中 */
 .bar-back {
@@ -310,61 +400,87 @@ function go(name: string) {
   color: var(--c-ink-soft);
   font-size: 0.85rem;
   cursor: pointer;
-  transition: border-color 140ms ease, color 140ms ease;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease;
 }
-.bar-back:hover { border-color: var(--c-accent); color: var(--c-accent); }
-.bar-back .back-icon { width: 1rem; height: 1rem; display: block; }
+.bar-back:hover {
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
+.bar-back .back-icon {
+  width: 1rem;
+  height: 1rem;
+  display: block;
+}
 
 .main {
-  flex: 1 1 auto; min-height: 0; width: 100%;
-  overflow-y: auto; overflow-x: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
 }
-.main-inner { max-width: 62rem; margin: 0 auto; padding: var(--space-4); min-width: 0; }
+.main-inner {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: var(--space-4);
+  min-width: 0;
+}
 
 .foot {
   flex: 0 0 auto;
-  display: flex; justify-content: center; gap: var(--space-3);
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
   padding: var(--space-3) var(--space-4) var(--space-4);
-  font-size: 0.75rem; color: var(--c-ink-faint);
+  font-size: 0.75rem;
+  color: var(--c-ink-faint);
 }
 
 /* ---------- 手机导航：顶部自定义栏 + 底部图标 tab ---------- */
 
 /* 桌面只留侧栏 + 吸顶标题，手机只留深墨顶栏 + 底部 tab */
-.only-mobile { display: none; }
+.only-mobile {
+  display: none;
+}
 
 @media (max-width: 43.99rem) {
   /* 底栏是 .shell 的固定一员，不再需要给内容留占位 */
-  .main-inner { padding-bottom: var(--space-4); }
-  .bar { display: none; }
-  .only-mobile { display: block; }
-  .main-inner { padding: var(--space-3); }
-  .foot { display: none; }
+  .main-inner {
+    padding-bottom: var(--space-4);
+  }
+  .bar {
+    display: none;
+  }
+  .only-mobile {
+    display: block;
+  }
+  .main-inner {
+    padding: var(--space-3);
+  }
+  .foot {
+    display: none;
+  }
 }
 
 @media (min-width: 44rem) {
-  .side { display: flex; }
-  .bar { justify-content: center; }
-  .bar-brand { display: none; }
-  .bar-title { display: block; }
-  .bar-back { display: inline-flex; }
+  .side {
+    display: flex;
+  }
+  .bar {
+    justify-content: center;
+  }
+  .bar-brand {
+    display: none;
+  }
+  .bar-title {
+    display: block;
+  }
+  .bar-back {
+    display: inline-flex;
+  }
 }
 </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
