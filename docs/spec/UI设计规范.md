@@ -80,22 +80,30 @@
 
 ## 八、组件清单（现有）
 
-| 组件 | 用途 | 状态 |
+| 组件 | 用途 | 批次 |
 | --- | --- | --- |
-| `ui-icon.vue` | 统一图标出口 | 稳定 |
-| `step-field.vue` | 数量 / 天数步进 | 稳定 |
-| `date-field.vue` | 日期文字 + 日历双模式 | 稳定 |
-| `search-field.vue` | 搜索框 | 待收口 |
-| `empty-state.vue` | 空状态 | 待收口 |
-| `mobile-top-nav.vue` | 手机顶栏 | 待收口 |
-| `mobile-tabbar.vue` | 手机底栏 | 待收口 |
-| `update-hint.vue` / `install-hint.vue` | 更新、安装提示条 | 待收口 |
-| `welcome-modal.vue` | 旧首启弹窗，已无引用 | 待删除 |
+| `ui-icon.vue` | 统一图标出口 | 已有 |
+| `step-field.vue` | 数量 / 天数步进 | 已有 |
+| `date-field.vue` | 日期文字 + 日历双模式 | 已有 |
+| `ui-button.vue` | primary / plain / ghost，md / sm | 第一批 |
+| `status-dot.vue` | 四档状态圆点 + 文字 | 第一批 |
+| `ui-tag.vue` | 一行小标签 | 第一批 |
+| `ui-card.vue` | 面底卡片，md 16 / sm 12 | 第二批 |
+| `ui-list.vue` | 描边圆角的列表外壳 | 第二批 |
+| `setting-row.vue` | 图标 + 主副文案 + 箭头入口行 | 第二批 |
+| `search-field.vue` | 搜索框 | 待收口（第三批） |
+| `empty-state.vue` | 空状态（一张小插画 + 一句说明） | 已有 |
+| `mobile-top-nav.vue` | 手机顶栏 | 待收口（第三批） |
+| `mobile-tabbar.vue` | 手机底栏 | 待收口（第三批） |
+| `update-hint.vue` / `install-hint.vue` | 更新、安装提示条 | 待收口（第三批） |
 
-按钮、输入框、标签、状态点目前是各页 scoped 样式各写一遍，属于第二批「业务块」要抽成组件的对象。
+已删除：`welcome-modal.vue`（旧首启弹窗，无引用）。
+
+当前收口进度：商品页（按钮 + 状态列）、设置页（列表行）、换算页（卡片）已改用组件；其余页面在第三批逐页替换。
 
 ## 九、验收方式
 
 - 视觉：`docs/spec/index.html`（浏览器打开即可，样式直接读 tokens.css）。
 - App 内：开发态设置页多一项「组件规范对照」，进 `/spec` 页；`import.meta.env.DEV` 为假时该路由与入口都不注册，正式包看不到。
 - 每批改动都要在手机真机截一张、桌面上核一遍布局（桌面截图留到桌面安装包阶段统一补）。
+

@@ -6,6 +6,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import StepField from '../../ui/components/step-field.vue';
+import UiCard from '../../ui/components/ui-card.vue';
 import { convertAll, fmt, parseNumber, stepOf, UNITS, type Category } from '../../core/convert';
 
 const { t } = useI18n();
@@ -68,7 +69,7 @@ function labelOf(key: string) {
       </button>
     </div>
 
-    <div class="panel">
+    <UiCard class="panel" size="sm">
       <div class="amount">
         <span class="lbl">{{ t('convert.amount') }}</span>
         <StepField
@@ -94,7 +95,7 @@ function labelOf(key: string) {
         </button>
       </div>
       <p class="step-hint">{{ t('convert.stepHint', { step: fmt(step) }) }}</p>
-    </div>
+    </UiCard>
 
     <div v-if="rows" class="result-box">
       <p class="result-head">
@@ -149,14 +150,9 @@ function labelOf(key: string) {
   color: #fff;
 }
 
+/* 外框交给 UiCard，这里只管内部排版 */
 .panel {
-  display: flex;
-  flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--c-line);
-  border-radius: var(--radius-m);
-  background: var(--c-surface);
 }
 
 .amount {

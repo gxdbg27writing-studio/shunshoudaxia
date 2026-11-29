@@ -6,7 +6,8 @@
  */
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import UiIcon from '../../ui/components/ui-icon.vue';
+import SettingRow from '../../ui/components/setting-row.vue';
+import UiList from '../../ui/components/ui-list.vue';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -65,22 +66,16 @@ if (import.meta.env.DEV) {
 
     <section v-for="g in groups" :key="g.title" class="group">
       <h3 class="gh">{{ t(g.title) }}</h3>
-      <div class="list">
-        <button
+      <UiList>
+        <SettingRow
           v-for="item in g.items"
           :key="item.name"
-          class="entry"
-          type="button"
+          :icon="item.icon"
+          :label="t(item.label)"
+          :hint="t(item.hint)"
           @click="router.push({ name: item.name })"
-        >
-          <span class="ico"><UiIcon :name="item.icon" size="1.15rem" /></span>
-          <span class="txt">
-            <strong>{{ t(item.label) }}</strong>
-            <em>{{ t(item.hint) }}</em>
-          </span>
-          <UiIcon name="chevron-right" size="1rem" />
-        </button>
-      </div>
+        />
+      </UiList>
     </section>
   </section>
 </template>
@@ -110,58 +105,6 @@ if (import.meta.env.DEV) {
   font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: var(--c-ink-faint);
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--c-line);
-  border-radius: var(--radius-m);
-  background: var(--c-surface);
-  overflow: hidden;
-}
-
-.entry {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 3.5rem;
-  padding: var(--space-3) var(--space-4);
-  border: 0;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-  color: var(--c-ink);
-  transition: background 120ms ease;
-}
-.entry + .entry {
-  border-top: 1px solid var(--c-line);
-}
-.entry:hover {
-  background: var(--c-accent-soft);
-}
-
-.ico {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  color: var(--c-accent);
-}
-.txt {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-.txt strong {
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-.txt em {
-  font-style: normal;
-  font-size: 0.76rem;
   color: var(--c-ink-faint);
 }
 
