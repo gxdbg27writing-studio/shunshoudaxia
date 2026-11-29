@@ -1,18 +1,20 @@
 import { createRouter, createWebHashHistory } from 'vue-router';
 import HomePage from '../pages/home/index.vue';
-import ShelfPage from '../pages/shelf/index.vue';
-import ConvertPage from '../pages/convert/index.vue';
-import NotesPage from '../pages/notes/index.vue';
-import SettingsPage from '../pages/settings/index.vue';
-import AppearancePage from '../pages/appearance/index.vue';
-import DataPage from '../pages/data/index.vue';
-import GuidePage from '../pages/guide/index.vue';
-import RecordsPage from '../pages/records/index.vue';
-import FeedbackPage from '../pages/feedback/index.vue';
-import AboutPage from '../pages/about/index.vue';
-import LegalPage from '../pages/legal/index.vue';
 import WelcomePage from '../pages/welcome/index.vue';
-import SpecPage from '../pages/spec/index.vue';
+
+// 除首页与同意页外一律按需加载：首屏只带必要代码，工具页点开才拉（需求 -18）
+const ShelfPage = () => import('../pages/shelf/index.vue');
+const ConvertPage = () => import('../pages/convert/index.vue');
+const NotesPage = () => import('../pages/notes/index.vue');
+const SettingsPage = () => import('../pages/settings/index.vue');
+const AppearancePage = () => import('../pages/appearance/index.vue');
+const DataPage = () => import('../pages/data/index.vue');
+const GuidePage = () => import('../pages/guide/index.vue');
+const RecordsPage = () => import('../pages/records/index.vue');
+const FeedbackPage = () => import('../pages/feedback/index.vue');
+const AboutPage = () => import('../pages/about/index.vue');
+const LegalPage = () => import('../pages/legal/index.vue');
+const SpecPage = () => import('../pages/spec/index.vue');
 import { hasConsented } from './consent';
 
 /** 规范对照页只在开发态挂进来，正式包不留这个路由（需求 -28） */
