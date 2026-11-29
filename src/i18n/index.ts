@@ -138,6 +138,8 @@ const messages = {
     app: {
       name: '顺手大匣',
       tagline: '日用皆有',
+      /* 版权条只放版权与许可，不加其他宣传语（v2-4-5） */
+      copyright: '© {year} 顺手大匣 · GPL-3.0-or-later',
     },
     common: {
       more: '更多',
@@ -181,6 +183,8 @@ const messages = {
       settings: '设置',
       menu: '主菜单',
       back: '返回',
+      groupMain: '导航',
+      groupTools: '功能',
     },
     settings: {
       title: '设置',
@@ -225,14 +229,14 @@ const messages = {
       ok: '知道了',
     },
     greeting: {
-      dawn: '天刚亮，起得真早，先喝口温水',
-      breakfast: '早上好，这个点正适合吃早饭',
-      forenoon: '上午好，记得起身走两步',
-      lunch: '午饭时间，吃好了再忙',
-      afternoon: '下午好，顺手的事交给我',
-      supper: '晚饭时间，别拖到八点以后',
-      evening: '晚上好，收个尾就歇着',
-      rest: '快十点了，洗漱一下准备睡吧',
+      dawn: '天刚亮，早得让人佩服',
+      breakfast: '早饭别将就，慢慢吃',
+      forenoon: '上午的正事，顺顺当当',
+      lunch: '饭点到了，先吃饭吧',
+      afternoon: '下午犯困，起身歇一小会儿',
+      supper: '该吃晚饭了，别饿着',
+      evening: '天黑了，忙完就歇一歇',
+      rest: '夜已深，早点歇息',
       night: '夜深了，先睡，明天再说',
     },
     convert: {
@@ -498,6 +502,7 @@ const messages = {
     app: {
       name: 'Shunshou Daxia',
       tagline: 'Everything handy, in one box',
+      copyright: '© {year} Shunshou Daxia · GPL-3.0-or-later',
     },
     common: {
       more: 'More',
@@ -541,6 +546,8 @@ const messages = {
       settings: 'Settings',
       menu: 'Main menu',
       back: 'Back',
+      groupMain: 'Navigate',
+      groupTools: 'Tools',
     },
     settings: {
       title: 'Settings',
@@ -585,15 +592,15 @@ const messages = {
       ok: 'Got it',
     },
     greeting: {
-      dawn: 'Up before the sun — start with a glass of water',
-      breakfast: 'Good morning — perfect time for breakfast',
-      forenoon: 'Good morning — remember to stand up and stretch',
-      lunch: 'Lunch time — eat first, then work',
-      afternoon: 'Good afternoon — leave the handy stuff to me',
-      supper: 'Dinner time — try not to eat past eight',
-      evening: 'Good evening — wrap up and rest soon',
-      rest: 'Nearly ten — get ready for bed',
-      night: 'Late again — sleep first, tomorrow can wait',
+      dawn: 'Up with the sun — early bird',
+      breakfast: 'Breakfast first, no rush',
+      forenoon: 'Morning work, smooth going',
+      lunch: 'Meal time — eat first',
+      afternoon: 'Afternoon slump — stretch a bit',
+      supper: "Dinner time — don't skip it",
+      evening: 'Dark out — wrap up and rest',
+      rest: 'Late already — wind down',
+      night: 'Deep night — sleep first, tomorrow can wait',
     },
     convert: {
       title: 'Unit converter',

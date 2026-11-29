@@ -8,8 +8,7 @@ import InstallHint from '../../ui/components/install-hint.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
 import SearchField from '../../ui/components/search-field.vue';
 import EmptyState from '../../ui/components/empty-state.vue';
-import { greetingKey } from '../../core/time/greeting';
-import { prefs } from '../../ui/theme/prefs';
+import GreetingLine from '../../ui/components/greeting-line.vue';
 
 interface MenuItem {
   id: string;
@@ -122,9 +121,6 @@ const lastAction = computed(() => {
   return kv.get<{ text: string; at: string } | null>(StorageKeys.lastAction, null);
 });
 
-/** 问候语：设置里可关，关掉后首页不留空位 */
-const greeting = computed(() => (prefs.greeting ? t('greeting.' + greetingKey(new Date())) : ''));
-
 function open(item: MenuItem) {
   if (item.route) router.push(item.route);
 }
@@ -133,7 +129,8 @@ function open(item: MenuItem) {
 <template>
   <section class="home">
     <InstallHint />
-    <h2 v-if="greeting" class="greeting">{{ greeting }}</h2>
+    <!-- 问候语：手机首页显示一句，桌面已挪到顶部栏（v2-4-4） -->
+    <GreetingLine class="home-greeting" />
     <button v-if="lastAction" class="last" type="button" @click="router.push({ name: 'records' })">
       <span class="dot" />
       <span class="last-text">{{ lastAction.text }}</span>
@@ -186,14 +183,14 @@ function open(item: MenuItem) {
   gap: var(--space-4);
 }
 
-.greeting {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 1.35rem;
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  color: var(--c-ink);
-  line-height: 1.5;
+/* 桌面顶栏已经有问候语，首页这边收起来，避免同一句话出现两次 */
+.home-greeting {
+  display: none;
+}
+@media (max-width: 43.99rem) {
+  .home-greeting {
+    display: block;
+  }
 }
 
 .last {
