@@ -38,7 +38,10 @@ const groups: { title: string; items: Entry[] }[] = [
   },
   {
     title: 'hub.groupAbout',
-    items: [{ name: 'about', icon: 'info', label: 'hub.about', hint: 'hub.aboutHint' }],
+    items: [
+      { name: 'about', icon: 'info', label: 'hub.about', hint: 'hub.aboutHint' },
+      { name: 'feedback', icon: 'bell', label: 'hub.feedback', hint: 'hub.feedbackHint' },
+    ],
   },
 ];
 </script>
@@ -102,4 +105,5 @@ const groups: { title: string; items: Entry[] }[] = [
 
 .entry :deep(.ui-icon:last-child) { color: var(--c-ink-faint); }
 </style>
+
 

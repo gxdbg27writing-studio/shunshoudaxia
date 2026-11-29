@@ -6,9 +6,9 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import termsMd from '../../../docs/legal/TERMS.md?raw';
-import privacyMd from '../../../docs/legal/PRIVACY.md?raw';
-import thirdMd from '../../../docs/legal/THIRD_PARTY_SERVICES.md?raw';
+import termsMd from '../../../docs/user/TERMS.md?raw';
+import privacyMd from '../../../docs/user/PRIVACY.md?raw';
+import thirdMd from '../../../docs/user/THIRD_PARTY_SERVICES.md?raw';
 
 const route = useRoute();
 
@@ -177,4 +177,5 @@ const html = computed(() => {
 }
 .doc :deep(th) { background: var(--c-surface-2); color: var(--c-ink); font-weight: 600; }
 </style>
+
 

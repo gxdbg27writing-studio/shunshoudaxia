@@ -87,6 +87,9 @@ function openLink(url?: string) {
       <button class="entry" type="button" @click="router.push({ name: 'third' })">
         <span>{{ t('about.third') }}</span><UiIcon name="chevron-right" size="1rem" />
       </button>
+      <button class="entry" type="button" @click="router.push({ name: 'feedback' })">
+        <span>{{ t('feedback.title') }}</span><UiIcon name="chevron-right" size="1rem" />
+      </button>
     </div>
 
     <p class="thanks">{{ t('about.thanks') }}</p>
