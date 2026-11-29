@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>顺手大匣 · 组件与视觉规范</title>
+<link rel="stylesheet" href="../../src/ui/theme/tokens.css" />
+<style>
+  body { overflow: auto; }
+  .wrap { max-width: 64rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  .hero { border-bottom: 1px solid var(--c-line); padding-bottom: 1.25rem; margin-bottom: 1.75rem; }
+  .hero h1 { font-family: var(--font-brand); font-size: 2rem; letter-spacing: 0.12em; margin: 0 0 0.5rem; }
+  .hero p { margin: 0; color: var(--c-ink-soft); font-size: 0.9rem; }
+  .toc { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+  .toc a { font-size: 0.8rem; color: var(--c-accent); text-decoration: none; border: 1px solid var(--c-line); border-radius: 999px; padding: 0.2rem 0.7rem; }
+  .toc a:hover { border-color: var(--c-accent); }
+  section { margin-bottom: 2.5rem; }
+  h2 { font-size: 1.15rem; font-weight: 400; letter-spacing: 0.08em; margin: 0 0 0.35rem; }
+  .sub { margin: 0 0 1rem; font-size: 0.82rem; color: var(--c-ink-faint); }
+  .panel { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius-l); padding: 1.25rem; }
+  .grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+  .sw { border: 1px solid var(--c-line); border-radius: var(--radius-m); overflow: hidden; background: var(--c-surface); }
+  .sw i { display: block; height: 3.2rem; }
+  .sw b { display: block; padding: 0.45rem 0.6rem 0; font-size: 0.78rem; font-weight: 500; }
+  .sw code { display: block; padding: 0 0.6rem 0.5rem; font-family: var(--font-mono); font-size: 0.68rem; color: var(--c-ink-faint); }
+  .type-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px dashed var(--c-line); }
+  .type-row:last-child { border-bottom: 0; }
+  .type-row span { font-size: 0.72rem; color: var(--c-ink-faint); font-family: var(--font-mono); white-space: nowrap; }
+  .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  .demo + .demo { margin-top: 1rem; }
+
+  /* 按钮三种：主 / 次 / 文字 */
+  .btn { height: 2.5rem; padding: 0 1.15rem; border-radius: var(--radius-m); border: 1px solid var(--c-line-strong);
+         background: var(--c-surface); color: var(--c-ink); font-size: 0.95rem; cursor: pointer;
+         transition: border-color 140ms ease, color 140ms ease, background 140ms ease; }
+  .btn:hover { border-color: var(--c-accent); color: var(--c-accent); }
+  .btn--primary { background: var(--c-accent); border-color: var(--c-accent); color: #fffdf6; }
+  .btn--primary:hover { filter: brightness(1.06); color: #fffdf6; }
+  .btn--ghost { border-color: transparent; background: transparent; color: var(--c-accent); }
+  .btn--sm { height: 2rem; font-size: 0.82rem; padding: 0 0.8rem; }
+  .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+  .field { height: 2.75rem; border: 1px solid var(--c-line); border-radius: var(--radius-m); background: var(--c-surface);
+           display: flex; align-items: center; padding: 0 0.85rem; font-size: 0.95rem; color: var(--c-ink); min-width: 12rem; }
+  .field--ph { color: var(--c-ink-faint); }
+  .field--focus { border-color: var(--c-accent); box-shadow: 0 0 0 3px var(--c-accent-soft); }
+
+  .step { display: inline-flex; border: 1px solid var(--c-line); border-radius: var(--radius-m); overflow: hidden; background: var(--c-surface); }
+  .step button { width: 2.4rem; height: 2.4rem; border: 0; background: transparent; color: var(--c-accent); font-size: 1.15rem; cursor: pointer; }
+  .step button:hover { background: var(--c-accent-soft); }
+  .step span { min-width: 3rem; display: grid; place-items: center; border-left: 1px solid var(--c-line); border-right: 1px solid var(--c-line); font-size: 0.95rem; }
+
+  .datef { display: inline-flex; height: 2.75rem; border: 1px solid var(--c-line); border-radius: var(--radius-m); background: var(--c-surface); overflow: hidden; min-width: 13rem; }
+  .datef span { flex: 1; display: flex; align-items: center; padding: 0 0.85rem; font-size: 0.95rem; }
+  .datef em { display: grid; place-items: center; width: 2.75rem; border-left: 1px solid var(--c-line); color: var(--c-ink-soft); font-style: normal; }
+
+  .badge { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.82rem; }
+  .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; display: inline-block; }
+  .dot--ok { background: var(--c-ok); }
+  .dot--near { background: var(--c-warn); }
+  .dot--due { background: #d2691e; }
+  .dot--over { background: var(--c-danger); }
+
+  .tag { display: inline-flex; align-items: center; height: 1.6rem; padding: 0 0.55rem; border-radius: var(--radius-s);
+         background: var(--c-accent-soft); color: var(--c-accent); font-size: 0.76rem; }
+
+  .tbl { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius-l); overflow: hidden; font-size: 0.86rem; }
+  .thead, .tr { display: grid; grid-template-columns: minmax(0, 1fr) 6rem 6rem 4.6rem 4.2rem; gap: 0.5rem; padding: 0.6rem 0.85rem; }
+  .thead { background: var(--c-surface-2); color: var(--c-ink-soft); font-size: 0.76rem; }
+  .tr { border-top: 1px solid var(--c-line); }
+  .tr.due { background: rgba(210, 105, 30, 0.06); }
+  .tr.over { background: rgba(160, 58, 42, 0.06); }
+
+  .empty { text-align: center; padding: 2rem 1rem; color: var(--c-ink-faint); font-size: 0.85rem; }
+  .empty b { display: block; color: var(--c-ink-soft); font-weight: 400; font-size: 0.95rem; margin-bottom: 0.35rem; }
+
+  .rowlist { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius-l); overflow: hidden; }
+  .rowitem { display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1rem; border-top: 1px solid var(--c-line); }
+  .rowitem:first-child { border-top: 0; }
+  .rowitem b { font-weight: 400; font-size: 0.95rem; }
+  .rowitem small { margin-left: auto; color: var(--c-ink-faint); font-size: 0.76rem; }
+
+  .note { font-size: 0.78rem; color: var(--c-ink-faint); margin-top: 0.75rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <h1>顺手大匣 · 组件与视觉规范</h1>
+    <p>0.1.0 · 暖赭主题 · 自研组件。样本页与 App 内「规范对照」页同源，颜色和字号直接读 <code>src/ui/theme/tokens.css</code>，不另存一份。</p>
+    <div class="toc">
+      <a href="#color">颜色</a><a href="#type">字体字号</a><a href="#space">间距与圆角</a>
+      <a href="#btn">按钮</a><a href="#field">输入</a><a href="#step">步进</a>
+      <a href="#date">日期</a><a href="#status">状态</a><a href="#table">表格</a>
+      <a href="#empty">空状态</a><a href="#row">列表行</a>
+    </div>
+  </div>
+
+  <section id="color">
+    <h2>一、颜色</h2>
+    <p class="sub">宣纸底 + 暖墨字，强调色用赭石。语义色只用于状态，不做装饰。</p>
+    <div class="grid">
+      <div class="sw"><i style="background:var(--c-bg)"></i><b>纸底</b><code>--c-bg #faf3e6</code></div>
+      <div class="sw"><i style="background:var(--c-surface)"></i><b>面</b><code>--c-surface #fffdf6</code></div>
+      <div class="sw"><i style="background:var(--c-surface-2)"></i><b>面·下沉</b><code>--c-surface-2 #f2e7d5</code></div>
+      <div class="sw"><i style="background:var(--c-ink)"></i><b>墨</b><code>--c-ink #322a22</code></div>
+      <div class="sw"><i style="background:var(--c-ink-soft)"></i><b>墨·次</b><code>--c-ink-soft #6b5d4e</code></div>
+      <div class="sw"><i style="background:var(--c-ink-faint)"></i><b>墨·弱</b><code>--c-ink-faint #9b8b79</code></div>
+      <div class="sw"><i style="background:var(--c-line)"></i><b>线</b><code>--c-line #e4d6bf</code></div>
+      <div class="sw"><i style="background:var(--c-line-strong)"></i><b>线·重</b><code>--c-line-strong #cdb89c</code></div>
+      <div class="sw"><i style="background:var(--c-accent)"></i><b>赭石</b><code>--c-accent #a9551f</code></div>
+      <div class="sw"><i style="background:var(--c-accent-soft)"></i><b>赭石·淡</b><code>--c-accent-soft #f7e6d4</code></div>
+      <div class="sw"><i style="background:var(--c-ok)"></i><b>正常</b><code>--c-ok #4c6b42</code></div>
+      <div class="sw"><i style="background:var(--c-warn)"></i><b>临期</b><code>--c-warn #b0761a</code></div>
+      <div class="sw"><i style="background:#d2691e"></i><b>今日到期</b><code>#d2691e</code></div>
+      <div class="sw"><i style="background:var(--c-danger)"></i><b>已过期</b><code>--c-danger #a03a2a</code></div>
+    </div>
+    <p class="note">规则：颜色只能通过变量引用；页面里不写新的十六进制色值（今日到期的橙是唯一例外，待补进 tokens）。</p>
+  </section>
+
+  <section id="type">
+    <h2>二、字体与字号</h2>
+    <p class="sub">品牌名走行书，正文标题走行楷，等宽只给哈希与代码。字号以 <code>--fs-base</code> 为基准，随「外观 - 字号」整档缩放。</p>
+    <div class="panel">
+      <div class="type-row"><span>品牌 2rem / 行书</span><strong class="brand" style="font-size:2rem">顺手大匣</strong></div>
+      <div class="type-row"><span>品牌 1.5rem / 手机</span><strong class="brand" style="font-size:1.5rem">顺手大匣</strong></div>
+      <div class="type-row"><span>页面标题 1.15rem</span><strong style="font-size:1.15rem;font-weight:400;letter-spacing:.06em">商品日期</strong></div>
+      <div class="type-row"><span>正文 0.95rem</span><span style="font-size:.95rem;color:var(--c-ink);font-family:var(--font-ui)">今天到期，先吃掉这一罐。</span></div>
+      <div class="type-row"><span>说明 0.82rem</span><span style="font-size:.82rem;color:var(--c-ink-soft);font-family:var(--font-ui)">不填就不判临期</span></div>
+      <div class="type-row"><span>弱提示 0.75rem</span><span style="font-size:.75rem;color:var(--c-ink-faint);font-family:var(--font-ui)">数据只在本机</span></div>
+      <div class="type-row"><span>等宽 0.72rem</span><span style="font-family:var(--font-mono);font-size:.72rem;color:var(--c-ink-faint)">a9551f · 0.1.0</span></div>
+    </div>
+    <p class="note">阶梯只有五档：2 / 1.5 / 1.15 / 0.95 / 0.82 / 0.75（rem）。新页面只能取这几档，不出现 0.9、1.05 这类中间值。</p>
+  </section>
+
+  <section id="space">
+    <h2>三、间距与圆角</h2>
+    <p class="sub">间距 4 的倍数：space-1 4 / 2 8 / 3 12 / 4 16 / 5 24 / 6 32（随字号档等比放大）。圆角 6 / 10 / 16，圆角只用于容器和小控件，胶囊只给返回按钮。</p>
+    <div class="panel">
+      <div style="display:flex;align-items:flex-end;gap:.75rem;flex-wrap:wrap">
+        <div style="text-align:center"><div style="width:4px;height:var(--space-1);background:var(--c-accent)"></div><code style="font-size:.7rem;color:var(--c-ink-faint)">4</code></div>
+        <div style="text-align:center"><div style="width:4px;height:var(--space-2);background:var(--c-accent)"></div><code style="font-size:.7rem;color:var(--c-ink-faint)">8</code></div>
+        <div style="text-align:center"><div style="width:4px;height:var(--space-3);background:var(--c-accent)"></div><code style="font-size:.7rem;color:var(--c-ink-faint)">12</code></div>
+        <div style="text-align:center"><div style="width:4px;height:var(--space-4);background:var(--c-accent)"></div><code style="font-size:.7rem;color:var(--c-ink-faint)">16</code></div>
+        <div style="text-align:center"><div style="width:4px;height:var(--space-5);background:var(--c-accent)"></div><code style="font-size:.7rem;color:var(--c-ink-faint)">24</code></div>
+        <div style="text-align:center"><div style="width:4px;height:var(--space-6);background:var(--c-accent)"></div><code style="font-size:.7rem;color:var(--c-ink-faint)">32</code></div>
+        <div style="display:flex;gap:.75rem;margin-left:1.5rem">
+          <div style="width:3rem;height:3rem;background:var(--c-surface-2);border:1px solid var(--c-line);border-radius:var(--radius-s);display:grid;place-items:center;font-size:.7rem;color:var(--c-ink-faint)">6</div>
+          <div style="width:3rem;height:3rem;background:var(--c-surface-2);border:1px solid var(--c-line);border-radius:var(--radius-m);display:grid;place-items:center;font-size:.7rem;color:var(--c-ink-faint)">10</div>
+          <div style="width:3rem;height:3rem;background:var(--c-surface-2);border:1px solid var(--c-line);border-radius:var(--radius-l);display:grid;place-items:center;font-size:.7rem;color:var(--c-ink-faint)">16</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="btn">
+    <h2>四、按钮</h2>
+    <p class="sub">主按钮每屏最多一个；次要操作用描边；纯跳转用文字按钮。高度 2.5rem（40px），小号 2rem。</p>
+    <div class="panel">
+      <div class="demo">
+        <button class="btn btn--primary">加入</button>
+        <button class="btn">有到期日？</button>
+        <button class="btn btn--ghost">批量粘贴</button>
+        <button class="btn btn--sm">小号</button>
+        <button class="btn" disabled>禁用</button>
+      </div>
+      <p class="note">悬停：描边按钮线色转赭石、文字转赭石；主按钮整体提亮 6%，不做位移、不做阴影跳动。</p>
+    </div>
+  </section>
+
+  <section id="field">
+    <h2>五、输入框</h2>
+    <p class="sub">高度 2.75rem（44px），圆角 10，默认线色 <code>--c-line</code>，聚焦时线转赭石并加 3px 淡赭光圈。</p>
+    <div class="panel">
+      <div class="demo">
+        <div class="field field--ph">例如 牛奶</div>
+        <div class="field">2026-11-20</div>
+        <div class="field field--focus">0.5</div>
+      </div>
+      <p class="note">占位文字用 <code>--c-ink-faint</code>，真实内容用 <code>--c-ink</code>；输入框内不留图标以外的装饰。</p>
+    </div>
+  </section>
+
+  <section id="step">
+    <h2>六、步进控件</h2>
+    <p class="sub">用于数量和临期天数。减 / 输入 / 加 三段一体，中间可手输，加减按业务步长走。</p>
+    <div class="panel">
+      <div class="demo">
+        <div class="step"><button>−</button><span>1</span><button>＋</button></div>
+        <div class="step"><button>−</button><span>15</span><button>＋</button></div>
+        <span style="font-size:.82rem;color:var(--c-ink-soft)">天</span>
+      </div>
+      <p class="note">减号到 0 或最小值即停；输入非数字时回填上一次合法值，不弹错。图标用 <code>minus</code> / <code>plus</code> SVG，不用字符。</p>
+    </div>
+  </section>
+
+  <section id="date">
+    <h2>七、日期控件</h2>
+    <p class="sub">左边可以直接敲，右边日历按钮拉起系统日历。两种方式随时互换，输出统一成 <code>YYYY-MM-DD</code>。</p>
+    <div class="panel">
+      <div class="demo">
+        <div class="datef"><span>生产日期 2026-11-20</span><em>▤</em></div>
+        <div class="datef"><span style="color:var(--c-ink-faint)">到期日期</span><em>▤</em></div>
+      </div>
+      <p class="note">显示格式固定为 <code>YYYY-MM-DD</code>；解析端兼容点分、下划线、中文年月、无年份等写法（见 -23）。月/日不足两位自动补零。</p>
+    </div>
+  </section>
+
+  <section id="status">
+    <h2>八、状态圆点</h2>
+    <p class="sub">颜色圆点 + 文字，两样一起出现。行底色只做极浅晕染（≤ 7%），不做整行深色块。</p>
+    <div class="panel">
+      <div class="demo" style="gap:1.5rem">
+        <span class="badge"><i class="dot dot--ok"></i>正常</span>
+        <span class="badge"><i class="dot dot--near"></i>临期</span>
+        <span class="badge"><i class="dot dot--due"></i>今日到期</span>
+        <span class="badge"><i class="dot dot--over"></i>已过期</span>
+      </div>
+      <p class="note">判定口径见 <a href="商品状态判定规范.md" style="color:var(--c-accent)">商品状态判定规范.md</a>：已过期 → 今日到期 → 临期 → 正常，顺序固定。</p>
+    </div>
+  </section>
+
+  <section id="table">
+    <h2>九、表格</h2>
+    <p class="sub">五列：商品名 / 生产日期 / 到期 / 剩余 / 状态。窄屏（&lt; 44rem）自动隐藏「生产日期」列，其余列宽固定，商品名列吃掉剩余宽度。</p>
+    <div class="tbl">
+      <div class="thead"><span>商品名</span><span>生产日期</span><span>到期</span><span>剩余</span><span>状态</span></div>
+      <div class="tr"><span>未命名</span><span>2026-11-20</span><span>2026-11-29</span><span>0 天</span><span class="badge"><i class="dot dot--due"></i>今日到期</span></div>
+      <div class="tr"><span>未命名</span><span>2026-11-20</span><span>2026-12-12</span><span>13 天</span><span class="badge"><i class="dot dot--near"></i>临期</span></div>
+      <div class="tr"><span>未命名</span><span>2026-10-01</span><span>2026-11-25</span><span>已过 4 天</span><span class="badge"><i class="dot dot--over"></i>已过期</span></div>
+      <div class="tr"><span>未命名</span><span>2026-11-10</span><span>2027-05-10</span><span>162 天</span><span class="badge"><i class="dot dot--ok"></i>正常</span></div>
+    </div>
+    <p class="note">表头用 <code>--c-surface-2</code> 打底，行间只用 1px 线；删除不做常驻列，移动端右滑露出、桌面悬停露出（见 -26）。</p>
+  </section>
+
+  <section id="empty">
+    <h2>十、空状态</h2>
+    <p class="sub">一句主文案 + 一句引导，不放插画、不放按钮堆。</p>
+    <div class="panel">
+      <div class="empty"><b>还没有商品</b>填一行，算一下到期日</div>
+    </div>
+  </section>
+
+  <section id="row">
+    <h2>十一、设置列表行</h2>
+    <p class="sub">左侧图标 + 名称 + 一行说明，右侧箭头。整行可点，行高不小于 3.25rem。</p>
+    <div class="rowlist">
+      <div class="rowitem"><b>外观</b><small>字号与显示</small></div>
+      <div class="rowitem"><b>数据备份</b><small>导出 / 导入</small></div>
+      <div class="rowitem"><b>操作记录</b><small>最近 100 条</small></div>
+    </div>
+    <p class="note">图标一律用 SVG 资源（<code>src/assets/icons</code>），禁止用 ← × ＋ − 或 emoji 顶替。</p>
+  </section>
+
+</div>
+</body>
+</html>
