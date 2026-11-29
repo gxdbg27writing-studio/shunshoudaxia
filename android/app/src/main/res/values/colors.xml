@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#2E4E7E</color>
-    <color name="colorPrimaryDark">#2E4E7E</color>
-    <color name="colorAccent">#2E4E7E</color>
-    <color name="ssdxPaper">#F7F4EC</color>
-    <color name="ssdxInk">#2A2E33</color>
+    <color name="colorPrimary">#A9551F</color>
+    <color name="colorPrimaryDark">#A9551F</color>
+    <color name="colorAccent">#A9551F</color>
+    <color name="ssdxPaper">#FAF3E6</color>
+    <color name="ssdxInk">#322A22</color>
 </resources>
+
+

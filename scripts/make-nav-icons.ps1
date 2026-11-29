@@ -12,9 +12,9 @@ $out = Join-Path $root 'src\assets\nav'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 
 # 主题色（与 src/ui/theme/tokens.css 保持一致）
-$inkFaint = @(139, 144, 150)   # --c-ink-faint
-$accent = @(46, 78, 126)       # --c-accent
-$paper = @(247, 244, 236)      # 纸白，用于深色顶栏
+$inkFaint = @(155, 139, 121)  # --c-ink-faint（暖灰褐）
+$accent = @(169, 85, 31)       # --c-accent（赭石）
+$paper = @(250, 243, 230)      # 纸白，用于深色顶栏
 
 function Recolor([string]$inPath, [string]$outPath, [int[]]$rgb) {
   $src = [System.Drawing.Bitmap]::FromFile($inPath)
@@ -46,3 +46,4 @@ Recolor (Join-Path $srcBottom 'home.png') (Join-Path $out 'nav-home-white.png') 
 Recolor (Join-Path $srcBottom 'setting.png') (Join-Path $out 'nav-settings-white.png') $paper
 
 Write-Host "完成，输出到 $out"
+
