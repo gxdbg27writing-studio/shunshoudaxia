@@ -7,7 +7,7 @@
 import { useI18n } from 'vue-i18n';
 import { APP_MENU, FEATURE_MENU } from '../menu';
 import UiIcon from './ui-icon.vue';
-import logo from '../../assets/brand/logo-mark.png';
+import BrandMark from './brand-mark.vue';
 
 defineProps<{ active: string }>();
 const emit = defineEmits<{ nav: [name: string] }>();
@@ -23,7 +23,7 @@ const groups = [
 <template>
   <aside class="side">
     <button class="brand" type="button" @click="emit('nav', 'home')">
-      <img class="logo" :src="logo" alt="" width="24" height="24" />
+      <BrandMark class="logo" size="2.15rem" />
       <span class="name">{{ t('app.name') }}</span>
     </button>
 
