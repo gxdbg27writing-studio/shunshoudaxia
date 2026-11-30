@@ -39,8 +39,8 @@ const MENU: MenuItem[] = [
     icon: 'scale',
     zh: '单位换算',
     en: 'Unit converter',
-    zhDesc: '斤两钱克、尺寸亩',
-    enDesc: 'Weight, length, area',
+    zhDesc: '斤两尺寸、时间体积、货币',
+    enDesc: 'Weight, length, time, currency',
     ready: true,
   },
   {
@@ -412,7 +412,8 @@ function openSoon(item: MenuItem) {
   /* 可用工具常常只有一两件，横排卡片比空一整行好看 */
   .grid.ready {
     grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  }  .grid.ready li {
+  }
+  .grid.ready li {
     max-width: 24rem;
   }
   .grid.ready .card {
