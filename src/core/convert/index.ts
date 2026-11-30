@@ -63,7 +63,7 @@ export const AREA_UNITS: Unit[] = [
   { key: 'sqmm', factor: 0.000001, step: 100 },
 ];
 
-/** 体积：基准毫升；美制加仑 3.785411784 L，1 杯按 240 mL */
+/** 体积：基准毫升；美制加仑 3.785411784 L，杯/汤匙/茶匙统一按美制，保证 1 杯 = 8 盎司 = 16 汤匙 */
 export const VOLUME_UNITS: Unit[] = [
   { key: 'm3', factor: 1_000_000, step: 0.1 },
   { key: 'bbl', factor: 158_987.294928, step: 0.1 },
@@ -72,10 +72,10 @@ export const VOLUME_UNITS: Unit[] = [
   { key: 'l', factor: 1000, step: 0.1 },
   { key: 'qt', factor: 946.352946, step: 0.5 },
   { key: 'pt', factor: 473.176473, step: 1 },
-  { key: 'cup', factor: 240, step: 1 },
+  { key: 'cup', factor: 236.5882365, step: 1 },
   { key: 'floz', factor: 29.5735295625, step: 5 },
-  { key: 'tbsp', factor: 14.7867648, step: 1 },
-  { key: 'tsp', factor: 4.92892159, step: 1 },
+  { key: 'tbsp', factor: 14.78676478125, step: 1 },
+  { key: 'tsp', factor: 4.92892159375, step: 1 },
   { key: 'ml', factor: 1, step: 50 },
 ];
 
@@ -229,12 +229,13 @@ export function convertAll(
   if (!Number.isFinite(value)) return null;
   const a = factorOf(category, from, rates);
   if (a === null) return null;
-  return [...unitsOf(category, rates)]
-    .sort((x, y) => y.factor - x.factor)
-    .map((u) => ({
-      key: u.key,
-      value: category === 'price' ? (value * u.factor) / a : (value * a) / u.factor,
-    }));
+  const list = unitsOf(category, rates);
+  // 普通单位按量级从大到小；货币保留常用顺序（人民币在最前），否则会从英镑开始排。
+  const ordered = category === 'currency' ? list : [...list].sort((x, y) => y.factor - x.factor);
+  return ordered.map((u) => ({
+    key: u.key,
+    value: category === 'price' ? (value * u.factor) / a : (value * a) / u.factor,
+  }));
 }
 
 /** 某个单位的加减步长；单位不认识时退回 1 */

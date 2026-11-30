@@ -246,7 +246,12 @@ if ($Publish) {
     if (Test-Path "$outDir\web\shunshoudaxia-web-$Version.zip") {
       Copy-Item "$outDir\web\shunshoudaxia-web-$Version.zip" "$pubDir\顺手大匣-手机端-通用版-$Version.zip" -Force
     }
-    Copy-Item "$outDir\SHA256SUMS.txt" $pubDir -Force
+    # 交付目录是扁平的，校验和也必须按实际文件名重写，不能带 release 子目录
+    $pubLines = Get-ChildItem -LiteralPath $pubDir -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } |
+      ForEach-Object {
+        "{0}  {1}" -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name
+      }
+    Set-Content -LiteralPath "$pubDir\SHA256SUMS.txt" -Value $pubLines -Encoding utf8
   }
   Write-Host "本次交付目录：$pubDir" -ForegroundColor Yellow
 }

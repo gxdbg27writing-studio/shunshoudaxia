@@ -151,11 +151,13 @@ const rateTimeText = computed(() =>
       <p class="step-hint">{{ t('convert.stepHint', { step: fmt(step) }) }}</p>
 
       <div v-if="cat === 'currency'" class="rate-bar">
-        <span class="rate-time">
+        <div class="rate-time">
           <UiIcon name="globe" size="0.9rem" />
-          {{ rateTimeText }}
-          <em v-if="rates.at && rateSourceText">· {{ rateSourceText }}</em>
-        </span>
+          <div class="rate-copy">
+            <span class="rate-date">{{ rateTimeText }}</span>
+            <em v-if="rateSourceText">{{ rateSourceText }}</em>
+          </div>
+        </div>
         <button class="rate-refresh" type="button" @click="router.push({ name: 'network' })">
           {{ t('convert.rateManage') }}
         </button>
@@ -302,15 +304,26 @@ const rateTimeText = computed(() =>
   border-top: 1px dashed var(--c-line);
 }
 .rate-time {
-  display: inline-flex;
-  align-items: center;
+  display: flex;
+  align-items: flex-start;
   gap: 0.35rem;
+  flex: 1 1 auto;
   min-width: 0;
   font-size: 0.72rem;
   color: var(--c-ink-faint);
 }
+.rate-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+}
+.rate-date {
+  white-space: nowrap;
+}
 .rate-time em {
   font-style: normal;
+  line-height: 1.35;
   color: var(--c-ink-soft);
 }
 .rate-refresh {
