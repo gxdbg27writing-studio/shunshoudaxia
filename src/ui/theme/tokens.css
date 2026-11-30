@@ -39,16 +39,20 @@
   --c-surface-2: #f2e7d5;
   --c-ink: #322a22;
   --c-ink-soft: #6b5d4e;
-  --c-ink-faint: #9b8b79;
+  --c-ink-faint: #7a6a58;
   --c-line: #e4d6bf;
   --c-line-strong: #cdb89c;
 
   /* 强调色：赭石（暖橙褐），替代原来的靛蓝冷色 */
-  --c-accent: #a9551f;
+  --c-accent: #9f4c19;
   --c-accent-soft: #f7e6d4;
   --c-ok: #4c6b42;
-  --c-warn: #b0761a;
+  --c-ok-soft: #eef3ea;
+  --c-warn: #8a5c0f;
+  --c-warn-soft: #fbf0dc;
+  --c-warn-deep: #7a520f;
   --c-danger: #a03a2a;
+  --c-due: #a84a12;
 
   --radius-s: 6px;
   --radius-m: 10px;

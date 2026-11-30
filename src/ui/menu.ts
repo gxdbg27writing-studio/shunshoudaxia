@@ -21,6 +21,7 @@ export const APP_MENU: MenuItem[] = [{ name: 'home', icon: 'house', key: 'nav.ho
 export const FEATURE_MENU: MenuItem[] = [
   { name: 'shelf', icon: 'calendar-days', key: 'shelf.title' },
   { name: 'convert', icon: 'scale', key: 'convert.title' },
+  { name: 'date', icon: 'calendar-clock', key: 'date.title' },
   { name: 'notes', icon: 'notebook-pen', key: 'notes.title' },
 ];
 
@@ -30,9 +31,11 @@ const TITLE_KEYS: Record<string, string> = {
   settings: 'settings.title',
   shelf: 'shelf.title',
   convert: 'convert.title',
+  date: 'date.title',
   notes: 'notes.title',
   appearance: 'hub.appearance',
   data: 'data.title',
+  network: 'network.title',
   guide: 'guide.title',
   records: 'records.title',
   feedback: 'feedback.title',

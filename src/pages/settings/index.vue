@@ -26,6 +26,7 @@ const groups: { title: string; items: Entry[] }[] = [
     items: [
       { name: 'appearance', icon: 'sliders-horizontal', label: 'hub.appearance', hint: 'hub.appearanceHint' },
       { name: 'data', icon: 'database', label: 'hub.data', hint: 'hub.dataHint' },
+      { name: 'network', icon: 'globe', label: 'hub.network', hint: 'hub.networkHint' },
       { name: 'records', icon: 'calendar-clock', label: 'hub.records', hint: 'hub.recordsHint' },
     ],
   },

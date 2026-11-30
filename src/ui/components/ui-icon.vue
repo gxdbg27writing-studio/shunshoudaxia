@@ -40,6 +40,8 @@ import tag from '../../assets/icons/tag.svg?raw';
 import upload from '../../assets/icons/upload.svg?raw';
 import weight from '../../assets/icons/weight.svg?raw';
 import circleHelp from '../../assets/icons/circle-help.svg?raw';
+import refreshCw from '../../assets/icons/refresh-cw.svg?raw';
+import triangleAlert from '../../assets/icons/triangle-alert.svg?raw';
 
 const REGISTRY: Record<string, string> = {
   'arrow-left': arrowLeft,
@@ -70,6 +72,8 @@ const REGISTRY: Record<string, string> = {
   globe,
   info: infoIcon,
   'circle-help': circleHelp,
+  refresh: refreshCw,
+  alert: triangleAlert,
   pencil,
   ruler,
   'search-x': searchX,

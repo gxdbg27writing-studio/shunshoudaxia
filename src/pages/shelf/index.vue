@@ -43,6 +43,16 @@ const form = ref({
   exp: '',
   mode: 'prod' as 'prod' | 'exp',
 });
+/** 保质期拆成「数字 + 单位」，内部仍拼成 “21天” 存，兼容旧数据与批量导入 */
+const shelfNum = ref('');
+const shelfUnit = ref<'day' | 'week' | 'month' | 'year'>('day');
+const SHELF_UNIT_TEXT: Record<'day' | 'week' | 'month' | 'year', string> = {
+  day: '天',
+  week: '周',
+  month: '个月',
+  year: '年',
+};
+const SHELF_UNITS = Object.keys(SHELF_UNIT_TEXT) as ('day' | 'week' | 'month' | 'year')[];
 const error = ref('');
 const notice = ref('');
 
@@ -169,6 +179,9 @@ function toggleMode() {
 function add() {
   error.value = '';
   const name = form.value.name.trim() || (locale.value === 'zh-CN' ? '未命名' : 'Untitled');
+  form.value.shelf = String(shelfNum.value).trim()
+    ? String(shelfNum.value).trim() + SHELF_UNIT_TEXT[shelfUnit.value]
+    : '';
   const draft: Item = {
     id: String(Date.now()) + Math.random().toString(16).slice(2, 6),
     name,
@@ -192,6 +205,7 @@ function add() {
   items.value = [...items.value, draft];
   form.value.name = '';
   form.value.shelf = '';
+  shelfNum.value = '';
   form.value.exp = '';
 
   pushRecord(`${name} · ${fmtDate(check.exp)}`, 'shelf');
@@ -260,13 +274,20 @@ function remainText(r: Row): string {
         :placeholder="t('shelf.prod') + ' 2026-11-20'"
         :aria-label="t('shelf.prod')"
       />
-      <input
-        v-if="form.mode === 'prod'"
-        v-model="form.shelf"
-        type="text"
-        :placeholder="t('shelf.shelfLifePlaceholder')"
-        :aria-label="t('shelf.shelfLife')"
-      />
+      <div v-if="form.mode === 'prod'" class="shelf-life">
+        <input
+          v-model="shelfNum"
+          type="number"
+          inputmode="decimal"
+          min="0"
+          step="any"
+          :placeholder="t('shelf.shelfLifePlaceholder')"
+          :aria-label="t('shelf.shelfLife')"
+        />
+        <select v-model="shelfUnit" :aria-label="t('shelf.shelfUnit')">
+          <option v-for="u in SHELF_UNITS" :key="u" :value="u">{{ t(`shelf.shelfUnits.${u}`) }}</option>
+        </select>
+      </div>
       <DateField
         v-else
         v-model="form.exp"
@@ -427,6 +448,24 @@ function remainText(r: Row): string {
   background: var(--c-bg);
   font-size: 0.95rem;
 }
+/* 保质期：数字输入 + 单位下拉，两个控件拼成一行 */
+.shelf-life {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.shelf-life select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-s);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-size: 0.95rem;
+}
 .actions {
   display: flex;
   gap: var(--space-2);
@@ -549,7 +588,7 @@ function remainText(r: Row): string {
   border-left-color: var(--c-warn);
 }
 .batch-list li.due {
-  border-left-color: #d2691e;
+  border-left-color: var(--c-due);
 }
 .batch-list li.over {
   border-left-color: var(--c-danger);
@@ -649,7 +688,7 @@ function remainText(r: Row): string {
   background: color-mix(in srgb, var(--c-warn) 5%, transparent);
 }
 .tr.due {
-  background: color-mix(in srgb, #d2691e 7%, transparent);
+  background: color-mix(in srgb, var(--c-due) 7%, transparent);
 }
 .tr.over {
   background: color-mix(in srgb, var(--c-danger) 6%, transparent);

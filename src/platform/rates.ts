@@ -11,7 +11,7 @@ export interface RateSet {
   source: 'online' | 'cache' | 'fallback';
 }
 
-/** 12 小时内不重复请求；进货币分类时先读缓存，过期再后台刷新 */
+/** 12 小时后视为过期；只用于提示，不自动联网 */
 const TTL = 12 * 60 * 60 * 1000;
 const ENDPOINT = 'https://open.er-api.com/v6/latest/CNY';
 
@@ -53,18 +53,24 @@ async function fetchOnline(): Promise<RateSet | null> {
   }
 }
 
-/** 优先缓存；过期时尝试联网；联网失败回退旧缓存或内置值 */
-export async function loadRates(force = false): Promise<RateSet> {
+/** 只读：有缓存用缓存，没有缓存用内置参考值；不联网 */
+export function readRates(): RateSet {
   const cached = readCachedRates();
-  if (!force && ratesFresh(cached)) return cached as RateSet;
+  if (cached) return cached;
+  return { rates: { ...FALLBACK_RATES }, at: 0, source: 'fallback' };
+}
 
+/** 只在设置页「更新全部联网数据」里调用：明确联网，失败回退缓存或内置值 */
+export async function refreshRates(): Promise<RateSet> {
+  const cached = readCachedRates();
   const online = await fetchOnline();
   if (online) return online;
   if (cached) return cached;
-  return { rates: { ...FALLBACK_RATES }, at: Date.now(), source: 'fallback' };
+  return { rates: { ...FALLBACK_RATES }, at: 0, source: 'fallback' };
 }
 
 export function fmtRateTime(at: number): string {
+  if (!at) return '';
   const d = new Date(at);
   const pad = (n: number) => (n < 10 ? `0${n}` : String(n));
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;

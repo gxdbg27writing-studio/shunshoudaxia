@@ -7,7 +7,7 @@
  *
  * 发版只需改 VERSION，旧缓存会在 activate 时清掉。
  */
-const VERSION = '1.0.1.1';
+const VERSION = '1.0.2.1';
 
 const BASE = new URL('./', self.location.href).href;
 const SHELL = `ssdx-shell-${VERSION}`;
@@ -83,10 +83,3 @@ self.addEventListener('fetch', (event) => {
     ),
   );
 });
-
-
-
-
-
-
-

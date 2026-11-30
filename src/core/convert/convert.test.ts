@@ -32,12 +32,16 @@ describe('单位换算：与国标/市制口径一致', () => {
     expect(convert(100, 'length', 'cm', 'm')).toBe(1);
   });
 
-  it('面积：亩分公顷', () => {
+  it('面积：亩分公顷与英亩、平方英尺', () => {
     expect(convert(1, 'area', 'mu', 'sqm')).toBeCloseTo(666.6666667, 6);
     expect(convert(1, 'area', 'ha', 'mu')).toBeCloseTo(15, 10);
     expect(convert(1, 'area', 'mu', 'fen')).toBeCloseTo(10, 10);
     expect(convert(1, 'area', 'ha', 'sqm')).toBe(10000);
     expect(convert(100, 'area', 'sqm', 'mu')).toBeCloseTo(0.15, 10);
+    expect(convert(1, 'area', 'acre', 'sqft')).toBeCloseTo(43560, 8);
+    expect(convert(1, 'area', 'sqmi', 'acre')).toBeCloseTo(640, 10);
+    expect(convert(1, 'area', 'ha', 'are')).toBe(100);
+    expect(convert(1, 'area', 'sqm', 'sqcm')).toBeCloseTo(10000, 10);
   });
 
   it('单价：元每斤与元每公斤', () => {
@@ -87,6 +91,17 @@ describe('单位换算：与国标/市制口径一致', () => {
     expect(convert(1, 'weight', 'lb', 'g')).toBeCloseTo(453.59237, 9);
     expect(convert(1, 'weight', 'lb', 'oz')).toBeCloseTo(16, 10);
     expect(convert(1, 'weight', 't', 'kg')).toBe(1000);
+    expect(convert(1, 'weight', 'st', 'lb')).toBeCloseTo(14, 10);
+    expect(convert(1, 'weight', 'ton_us', 'kg')).toBeCloseTo(907.18474, 8);
+    expect(convert(1, 'length', 'km', 'm')).toBe(1000);
+    expect(convert(1, 'length', 'nmi', 'm')).toBe(1852);
+    expect(convert(1, 'length', 'cm', 'mm')).toBe(10);
+    expect(convert(1, 'volume', 'gal', 'qt')).toBeCloseTo(4, 10);
+    expect(convert(1, 'volume', 'tsp', 'ml')).toBeCloseTo(4.92892159, 9);
+    expect(convert(1, 'volume', 'bbl', 'l')).toBeCloseTo(158.987294928, 8);
+    expect(convert(1, 'time', 'year', 'day')).toBe(365);
+    expect(convert(1, 'time', 'sec', 'ms')).toBe(1000);
+    expect(convert(1, 'price', 'lb', 'g')).toBeCloseTo(1 / 453.59237, 12);
     // 货币：1 美元 ≈ 1/0.1402 人民币，反向再算回 1
     expect(convert(1, 'currency', 'USD', 'CNY')).toBeCloseTo(1 / FALLBACK_RATES.USD, 9);
     expect(convert(convert(1, 'currency', 'USD', 'CNY')!, 'currency', 'CNY', 'USD')).toBeCloseTo(1, 9);
@@ -98,12 +113,12 @@ describe('单位换算：与国标/市制口径一致', () => {
   });
 
   it('一表全出：单位数量与结果自洽', () => {
-    expect(UNITS.weight).toHaveLength(8);
-    expect(UNITS.length).toHaveLength(9);
-    expect(UNITS.area).toHaveLength(4);
-    expect(UNITS.volume).toHaveLength(5);
-    expect(UNITS.time).toHaveLength(5);
-    expect(UNITS.price).toHaveLength(6);
+    expect(UNITS.weight).toHaveLength(12);
+    expect(UNITS.length).toHaveLength(12);
+    expect(UNITS.area).toHaveLength(13);
+    expect(UNITS.volume).toHaveLength(12);
+    expect(UNITS.time).toHaveLength(7);
+    expect(UNITS.price).toHaveLength(9);
 
     const rows = convertAll(1, 'weight', 'jin')!;
     expect(rows.find((r) => r.key === 'g')!.value).toBe(500);
