@@ -3,6 +3,7 @@ import {
   CURRENCY_CODES,
   convert,
   convertAll,
+  currencyUnits,
   FALLBACK_RATES,
   fmt,
   parseNumber,
@@ -97,7 +98,16 @@ describe('单位换算：与国标/市制口径一致', () => {
     expect(convert(1, 'length', 'nmi', 'm')).toBe(1852);
     expect(convert(1, 'length', 'cm', 'mm')).toBe(10);
     expect(convert(1, 'volume', 'gal', 'qt')).toBeCloseTo(4, 10);
-    expect(convert(1, 'volume', 'tsp', 'ml')).toBeCloseTo(4.92892159, 9);
+    expect(convert(1, 'volume', 'tbsp', 'tsp')).toBeCloseTo(3, 10);
+    expect(convert(1, 'volume', 'tsp', 'ml')).toBeCloseTo(4.92892159375, 10);
+    expect(convert(1, 'volume', 'cup', 'tbsp')).toBeCloseTo(16, 10);
+    expect(convert(1, 'volume', 'cup', 'floz')).toBeCloseTo(8, 10);
+    expect(convert(1, 'volume', 'cup', 'tsp')).toBeCloseTo(48, 10);
+    expect(convert(1, 'volume', 'pt', 'cup')).toBeCloseTo(2, 10);
+    expect(convert(1, 'volume', 'qt', 'cup')).toBeCloseTo(4, 10);
+    expect(convert(1, 'volume', 'gal', 'cup')).toBeCloseTo(16, 10);
+    expect(convert(1, 'volume', 'gal', 'tbsp')).toBeCloseTo(256, 10);
+    expect(convert(1, 'volume', 'gal', 'tsp')).toBeCloseTo(768, 10);
     expect(convert(1, 'volume', 'bbl', 'l')).toBeCloseTo(158.987294928, 8);
     expect(convert(1, 'time', 'year', 'day')).toBe(365);
     expect(convert(1, 'time', 'sec', 'ms')).toBe(1000);
@@ -110,6 +120,7 @@ describe('单位换算：与国标/市制口径一致', () => {
     const rates = { ...FALLBACK_RATES, USD: 0.2 };
     expect(convert(10, 'currency', 'USD', 'CNY', rates)).toBeCloseTo(50, 9);
     expect(convertAll(1, 'currency', 'CNY')!).toHaveLength(CURRENCY_CODES.length);
+    expect(convertAll(1, 'currency', 'CNY')![0].key).toBe('CNY');
   });
 
   it('一表全出：单位数量与结果自洽', () => {
@@ -123,6 +134,22 @@ describe('单位换算：与国标/市制口径一致', () => {
     const rows = convertAll(1, 'weight', 'jin')!;
     expect(rows.find((r) => r.key === 'g')!.value).toBe(500);
     expect(rows.find((r) => r.key === 'liang')!.value).toBe(10);
+  });
+
+  it('所有单位两两往返换算都能回到原值', () => {
+    const categories = ['weight', 'length', 'area', 'volume', 'time', 'price', 'currency'] as const;
+    for (const category of categories) {
+      const list = category === 'currency' ? currencyUnits(FALLBACK_RATES) : UNITS[category];
+      for (const a of list) {
+        for (const b of list) {
+          const once = convert(1, category, a.key, b.key, FALLBACK_RATES);
+          expect(once).not.toBeNull();
+          const back = convert(once as number, category, b.key, a.key, FALLBACK_RATES);
+          expect(back).not.toBeNull();
+          expect(back as number).toBeCloseTo(1, 8);
+        }
+      }
+    }
   });
 
   it('加减步长跟着单位量级走', () => {

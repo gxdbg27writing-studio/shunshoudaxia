@@ -6,7 +6,7 @@ import { useI18n } from 'vue-i18n';
 import PageHead from '../../ui/components/page-head.vue';
 import { kv } from '../../platform/storage/kv';
 import { pushRecord } from '../../platform/storage/records';
-import iconX from '../../assets/icons/x.svg';
+import iconTrash from '../../assets/icons/trash-2.svg';
 import SearchField from '../../ui/components/search-field.vue';
 import EmptyState from '../../ui/components/empty-state.vue';
 
@@ -94,7 +94,7 @@ function stamp(n: Note): string {
             <span class="nmeta">{{ stamp(n) }} · {{ t('notes.chars', { n: n.body.length }) }}</span>
           </div>
           <button class="del" type="button" :aria-label="t('common.remove')" @click.stop="remove(n.id)">
-            <img :src="iconX" alt="" />
+            <img :src="iconTrash" alt="" />
           </button>
         </div>
 

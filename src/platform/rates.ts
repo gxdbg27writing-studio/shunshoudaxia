@@ -9,6 +9,8 @@ export interface RateSet {
   rates: Record<CurrencyCode, number>;
   at: number;
   source: 'online' | 'cache' | 'fallback';
+  /** 缓存里的值是否来自一次成功的联网请求；只在 12 小时有效期内沿用 */
+  fetchedOnline?: boolean;
 }
 
 /** 12 小时后视为过期；只用于提示，不自动联网 */
@@ -26,9 +28,18 @@ function normalize(input: Record<string, unknown>): Record<CurrencyCode, number>
 }
 
 export function readCachedRates(): RateSet | null {
-  const raw = kv.get<{ rates: Record<string, number>; at: number } | null>(StorageKeys.rates, null);
+  const raw = kv.get<{
+    rates: Record<string, number>;
+    at: number;
+    fetchedOnline?: boolean;
+  } | null>(StorageKeys.rates, null);
   if (!raw || !raw.rates || typeof raw.at !== 'number') return null;
-  return { rates: normalize(raw.rates), at: raw.at, source: 'cache' };
+  return {
+    rates: normalize(raw.rates),
+    at: raw.at,
+    source: 'cache',
+    fetchedOnline: raw.fetchedOnline === true,
+  };
 }
 
 export function ratesFresh(set: RateSet | null): boolean {
@@ -36,27 +47,39 @@ export function ratesFresh(set: RateSet | null): boolean {
 }
 
 async function fetchOnline(): Promise<RateSet | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 8000);
+    timer = setTimeout(() => ctrl.abort(), 8000);
     const res = await fetch(ENDPOINT, { signal: ctrl.signal, cache: 'no-store' });
-    clearTimeout(timer);
     if (!res.ok) return null;
-    const data = (await res.json()) as { result?: string; rates?: Record<string, number> };
+    const data = (await res.json()) as {
+      result?: string;
+      base_code?: string;
+      rates?: Record<string, number>;
+    };
     if (data.result !== 'success' || !data.rates) return null;
+    // 防止代理或接口异常时把别的基准币种当成人民币
+    if (data.base_code && data.base_code !== 'CNY') return null;
     const rates = normalize(data.rates);
     const at = Date.now();
-    kv.set(StorageKeys.rates, { rates, at });
-    return { rates, at, source: 'online' };
+    kv.set(StorageKeys.rates, { rates, at, fetchedOnline: true });
+    return { rates, at, source: 'online', fetchedOnline: true };
   } catch {
     return null;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
   }
 }
 
 /** 只读：有缓存用缓存，没有缓存用内置参考值；不联网 */
 export function readRates(): RateSet {
   const cached = readCachedRates();
-  if (cached) return cached;
+  if (cached) {
+    // 12 小时内保留「联网获取」的来源，别让用户刚更新完就看到「本地缓存」而误以为没成功
+    if (cached.fetchedOnline && ratesFresh(cached)) return { ...cached, source: 'online' };
+    return cached;
+  }
   return { rates: { ...FALLBACK_RATES }, at: 0, source: 'fallback' };
 }
 

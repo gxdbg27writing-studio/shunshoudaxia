@@ -7,7 +7,7 @@ import { parseBatch, type BatchResult } from '../../core/date/batch';
 import type { EvalOptions, RawRow, YMD } from '../../core/date/types';
 import { kv, StorageKeys } from '../../platform/storage/kv';
 import { pushRecord } from '../../platform/storage/records';
-import iconX from '../../assets/icons/x.svg';
+import iconTrash from '../../assets/icons/trash-2.svg';
 import iconPaste from '../../assets/icons/clipboard-paste.svg';
 import EmptyState from '../../ui/components/empty-state.vue';
 import StepField from '../../ui/components/step-field.vue';
@@ -391,7 +391,7 @@ function remainText(r: Row): string {
           <StatusDot :status="r.status" :label="t('shelf.status.' + r.status)" />
         </span>
         <button class="del" type="button" :aria-label="t('common.remove')" @click.stop="remove(r.id)">
-          <img :src="iconX" alt="" />
+          <img :src="iconTrash" alt="" />
         </button>
       </div>
     </div>
