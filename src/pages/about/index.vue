@@ -4,7 +4,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import PageHead from '../../ui/components/page-head.vue';
-import logo from '../../assets/brand/logo-mark.png';
+import BrandMark from '../../ui/components/brand-mark.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
 import { APP_VERSION, BUILD_ID, LICENSE, REPO_URL } from '../../ui/app-meta';
 import { checkUpdate } from '../../platform/update';
@@ -36,7 +36,7 @@ function openLink(url?: string) {
     <PageHead :title="t('about.title')" />
 
     <div class="mark">
-      <img class="logo" :src="logo" alt="" width="32" height="32" />
+      <BrandMark class="logo" size="2.6rem" />
       <div>
         <strong>{{ t('app.name') }}</strong>
         <em>{{ t('app.tagline') }}</em>

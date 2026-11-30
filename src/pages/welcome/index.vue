@@ -9,7 +9,7 @@ import { useI18n } from 'vue-i18n';
 import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import UiIcon from '../../ui/components/ui-icon.vue';
-import logo from '../../assets/brand/logo-mark.png';
+import BrandMark from '../../ui/components/brand-mark.vue';
 import { acceptConsent } from '../../ui/consent';
 
 const { t } = useI18n();
@@ -46,7 +46,7 @@ function decline() {
   <div class="welcome">
     <div class="inner">
       <div class="mark">
-        <img class="logo" :src="logo" alt="" width="28" height="28" />
+        <BrandMark class="logo" size="2.5rem" />
         <span class="brand">{{ t('app.name') }}</span>
       </div>
 

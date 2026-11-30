@@ -100,7 +100,7 @@
 | `app-sidebar.vue` | 桌面侧栏：品牌行 + 导航/功能两组横排菜单 | 第四批 |
 | `app-topbar.vue` | 桌面顶栏：页名 + 问候语 + 设置入口 | 第四批 |
 | `page-tabs.vue` | 页面历史标签栏（最多 8 枚，可关） | 第四批 |
-| `greeting-line.vue` | 问候语一行，字号按视口夹取 | 第四批 |
+| `greeting-line.vue` | 问候语一行，字号按视口夹取 | 第四批 |`n| `brand-mark.vue` | 品牌矢量标（currentColor，任意尺寸清晰） | 第四批 |
 
 已删除：`welcome-modal.vue`（旧首启弹窗，无引用）。
 
@@ -108,7 +108,7 @@
 
 ### 桌面版式（v2 定稿）
 
-- **侧栏**：13rem，`--c-surface` 底 + 右描边；顶部 logo（`src/assets/brand/logo-mark.png`，由 `public/favicon-64.png` 去底导出，赭石单色）+ 行书「顺手大匣」横排，logo 2.15rem；菜单分「导航」（首页、设置）与「功能」（由 `FEATURE_MENU` 遍历，只列已开放功能），每项 `图标 1.1rem + 名称 0.92rem`，行高 2.6rem，活动项浅赭底 + 左侧 3px 赭石竖条。
+- **侧栏**：13rem，`--c-surface` 底 + 右描边；顶部 logo（`src/assets/brand/logo-mark.svg`，由 `public/favicon-64.png` 矢量化重绘，宋体字形 + 与缺口框）+ 行书「顺手大匣」横排，logo 2.15rem；菜单分「导航」（首页、设置）与「功能」（由 `FEATURE_MENU` 遍历，只列已开放功能），每项 `图标 1.1rem + 名称 0.92rem`，行高 2.6rem，活动项浅赭底 + 左侧 3px 赭石竖条。
 - **顶栏**：3.5rem，左侧当前页名；右侧问候语（`greeting-line`，`max-width: min(22rem, 62vw)`，单行省略）+ 2.1rem 方形设置图标按钮。
 - **标签栏**：2.5rem，最多 8 枚，活动标签白底赭字 + 下沿与内容区合并；`×` 用真实图标；关掉当前标签退回上一枚。
 - **版权条**：2.25rem，`--c-surface` 底 + 上描边，只放 `© {年} 顺手大匣 · GPL-3.0-or-later`，不加版本号、宣传语等其他文案。
@@ -119,6 +119,7 @@
 - 视觉：`docs/spec/index.html`（浏览器打开即可，样式直接读 tokens.css）。
 - App 内：开发态设置页多一项「组件规范对照」，进 `/spec` 页；`import.meta.env.DEV` 为假时该路由与入口都不注册，正式包看不到。
 - 每批改动都要在手机真机截一张、桌面上核一遍布局（桌面截图留到桌面安装包阶段统一补）。
+
 
 
 
