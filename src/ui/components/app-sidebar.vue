@@ -78,12 +78,10 @@ const groups = [
   background: var(--c-accent-soft);
 }
 
+/* 尺寸与颜色都由 BrandMark 自己给（内联 size + 强调色），这里只管占位 */
 .logo {
   flex: 0 0 auto;
-  width: 1.9rem;
-  height: 1.9rem;
   display: block;
-  color: var(--c-ink);
 }
 
 .name {
