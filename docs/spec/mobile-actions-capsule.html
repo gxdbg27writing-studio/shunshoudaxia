@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>手机顶栏按钮组 · 胶囊结构稿</title>
+<style>
+  :root {
+    --paper: #fbf4e8;
+    --surface: #fffdf8;
+    --surface-2: #f6ead9;
+    --ink: #3c2f24;
+    --ink-soft: #7d6b59;
+    --ink-faint: #a3927f;
+    --accent: #a9551f;
+    --accent-soft: #f3e2cf;
+    --line: #e7d3b8;
+    --line-strong: #d8bf9f;
+    --radius-s: 0.55rem;
+    --radius-capsule: 999px;
+    --cell: 2.5rem;       /* 高度 */
+    --cell-w: 3rem;       /* 宽度：整体 6rem，和旧胶囊同宽 */
+    --icon: 1.15rem;
+    --font: "LXGW WenKai", "霞鹜文楷", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #efe4d4;
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.7;
+    padding: 32px 24px 80px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: 1px; }
+  .lede { color: var(--ink-soft); margin: 0 0 26px; font-size: 13.5px; }
+  h2 { font-size: 17px; margin: 40px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 14px; margin: 26px 0 10px; color: var(--accent); }
+  p { margin: 0 0 12px; }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 22px;
+    margin: 14px 0;
+  }
+  .note {
+    background: var(--surface-2);
+    border-left: 3px solid var(--accent);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #6b4a2f;
+    border-radius: 4px;
+    margin: 12px 0;
+  }
+  .muted { color: var(--ink-faint); font-size: 12.5px; }
+  code {
+    background: #f2e6d7;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 12px;
+  }
+
+  /* ---------- 被评审的组件：手机顶栏 ---------- */
+  .mtop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: calc(0.45rem + env(safe-area-inset-top, 0px)) 0.5rem 0.45rem 0.5rem;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* 左侧容器：只负责放按钮组 */
+  .mtop-left {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    min-height: var(--cell);
+  }
+
+  /* 胶囊按钮组：外圈整体一个边框，左右两端做半圆，内部两颗等宽方块 */
+  .mtop-actions {
+    display: inline-flex;
+    align-items: stretch;
+    height: var(--cell);
+    border: 1px solid var(--line-strong);
+    /* 胶囊：左右两端半圆；中间接缝仍是直角 */
+    border-radius: var(--radius-capsule);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  /* 每一格：宽度与高度相同；图标按「圆角外的可视区」相对居中 */
+  .mtop-cell {
+    --optical: 0px;
+    position: relative;
+    flex: 0 0 var(--cell-w);
+    width: var(--cell-w);
+    height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: background 140ms ease, color 140ms ease;
+  }
+  /* 两颗时，只有最外侧带圆角：返回格向右让 3px，首页格向左让 3px */
+  .mtop-actions[data-count="2"] .mtop-cell:first-child {
+    padding-left: 12px;
+    padding-right: 6px;
+    --optical: 3px;
+  }
+  .mtop-actions[data-count="2"] .mtop-cell:last-child {
+    padding-left: 6px;
+    padding-right: 12px;
+    --optical: -3px;
+  }
+  .mtop-cell + .mtop-cell {
+    border-left: 1px solid var(--line);
+  }
+  .mtop-cell svg {
+    width: var(--icon);
+    height: var(--icon);
+    display: block;
+  }
+  .mtop-cell:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .mtop-cell:active {
+    background: #eed8bf;
+  }
+
+  /* 只有一颗时，同样是完整胶囊 */
+  .mtop-actions[data-count="1"] {
+    border-radius: var(--radius-capsule);
+  }
+  .mtop-actions[data-count="1"] .mtop-cell {
+    border-left: 0;
+  }
+
+  /* ---------- 相对居中 / padding 参考 ---------- */
+  .pad-row { display: flex; gap: 34px; flex-wrap: wrap; align-items: flex-start; margin: 12px 0 4px; }
+  .pad-case { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .pad-label { font-size: 12px; color: var(--ink-soft); text-align: center; line-height: 1.55; }
+
+  /* 标题：相对顶栏绝对居中，不受左侧宽度影响 */
+  .mtop-title {
+    position: absolute;
+    left: 50%;
+    top: 0.45rem;
+    bottom: 0.45rem;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    margin: 0;
+    max-width: calc(100% - 12rem);
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+
+  /* ---------- 结构虚线（重点） ---------- */
+  .debug .mtop-actions {
+    outline: 2px dashed #d33f2f;
+    outline-offset: 3px;
+  }
+  .debug .mtop-cell {
+    outline: 1.5px dashed #2f6fb3;
+    outline-offset: -4px;
+  }
+  /* 每格中心十字 + 圆点，验证图标确实以方块为单位居中 */
+  .debug .mtop-cell::before,
+  .debug .mtop-cell::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    background: rgba(47, 111, 179, 0.55);
+  }
+  .debug .mtop-cell::before {
+    left: calc(50% + var(--optical));
+    top: 4px;
+    bottom: 4px;
+    width: 1px;
+    transform: translateX(-0.5px);
+  }
+  .debug .mtop-cell::after {
+    top: 50%;
+    left: 4px;
+    right: 4px;
+    height: 1px;
+    transform: translateY(-0.5px);
+  }
+  .debug .mtop-cell .dot {
+    position: absolute;
+    left: calc(50% + var(--optical));
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #d33f2f;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* ---------- 结构示意 ---------- */
+  .anatomy { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
+  .anatomy-box {
+    position: relative;
+    display: flex;
+    height: 80px;
+    border: 2px dashed #d33f2f;
+    border-radius: 40px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .anatomy-cell {
+    width: 96px;
+    display: grid;
+    place-items: center;
+    border-right: 1px solid var(--line);
+    position: relative;
+  }
+  .anatomy-cell:last-child { border-right: 0; }
+  .anatomy-cell::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    border-left: 1px dashed rgba(47, 111, 179, 0.5);
+  }
+  .anatomy-cell span {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid #2f6fb3;
+    background: rgba(47, 111, 179, 0.12);
+    z-index: 1;
+  }
+  .dim {
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.9;
+  }
+  .dim b { color: var(--accent); font-weight: 600; }
+
+  /* 对比 */
+  .compare { display: flex; gap: 28px; flex-wrap: wrap; }
+  .compare figure { margin: 0; }
+  .compare figcaption { font-size: 12.5px; margin-top: 10px; }
+  .bad { color: #b4472c; }
+  .good { color: #4c7a52; }
+
+  .solo-demo { display: flex; gap: 16px; align-items: center; }
+
+  /* 宽度演示 */
+  .phone {
+    width: 390px;
+    max-width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(80, 55, 30, 0.08);
+  }
+  .phone.narrow { width: 360px; }
+  .phone .mtop-title { font-size: 15.5px; letter-spacing: 1.2px; }
+  @media (max-width: 23rem) {
+    .phone.narrow { --cell: 2.3rem; --icon: 1.05rem; }
+  }
+  .phone-body {
+    height: 190px;
+    background:
+      linear-gradient(180deg, #fffdf8 0%, #fbf4e8 100%);
+    padding: 18px;
+    color: var(--ink-faint);
+    font-size: 12px;
+  }
+
+  /* 代码块：深底浅字，只在这里覆盖全局 code 的浅色底 */
+  .css-code {
+    background: #2c241d;
+    color: #f6ead9;
+    padding: 16px;
+    border-radius: 8px;
+    overflow: auto;
+    font-size: 12.5px;
+    line-height: 1.8;
+    margin: 10px 0 14px;
+  }
+  .css-code code {
+    display: block;
+    background: transparent;
+    color: #f6ead9;
+    padding: 0;
+    font-family: "Cascadia Mono", Consolas, monospace;
+    white-space: pre;
+  }
+
+  /* 规格表 */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; table-layout: fixed; }
+  th, td { border: 1px solid var(--line); padding: 9px 11px; text-align: left; vertical-align: top; }
+  th { background: var(--surface-2); font-weight: 400; color: #7a4a2a; }
+  td code { white-space: normal; word-break: break-word; }
+
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>手机顶栏 · 胶囊按钮组结构稿</h1>
+  <p class="lede">返回与首页合并成一颗胶囊：外圈共用一条边框，左右两端做圆角，内部两格各加宽到 3rem，整体 6rem；图标不按格子几何正中，而是按「圆角外的可视区」相对居中：返回格右让 3px，首页格左让 3px。下面是结构、尺寸和可直接粘进组件的 CSS。</p>
+
+  <label class="toggle">
+    <input type="checkbox" id="debugToggle" checked />
+    显示 flex 结构线（红色=外层胶囊，蓝色=独立方块）
+  </label>
+
+  <h2>1. 结构预览（390px）</h2>
+  <div class="panel">
+    <div class="phone">
+      <header class="mtop">
+        <div class="mtop-left">
+          <div class="mtop-actions" data-count="2">
+            <button class="mtop-cell" type="button" aria-label="返回">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <span class="dot"></span>
+            </button>
+            <button class="mtop-cell" type="button" aria-label="首页">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+              <span class="dot"></span>
+            </button>
+          </div>
+        </div>
+        <h1 class="mtop-title">商品日期</h1>
+      </header>
+      <div class="phone-body">页面内容区。标题始终以顶栏为基准居中，不把左侧按钮宽度算进去。</div>
+    </div>
+  </div>
+
+  <h2>2. 360px 窄屏（2.7 × 2.3rem）</h2>
+  <div class="panel">
+    <div class="phone narrow" style="--cell:2.3rem;--cell-w:2.7rem;--icon:1.05rem">
+      <header class="mtop">
+        <div class="mtop-left">
+          <div class="mtop-actions" data-count="2">
+            <button class="mtop-cell" type="button" aria-label="返回">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <span class="dot"></span>
+            </button>
+            <button class="mtop-cell" type="button" aria-label="首页">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+              <span class="dot"></span>
+            </button>
+          </div>
+        </div>
+        <h1 class="mtop-title" style="font-size:14.5px;letter-spacing:1px">单位换算</h1>
+      </header>
+      <div class="phone-body">窄屏下整体宽度为「两格 × 2.7rem」，高度 2.3rem，内部分割线不变。</div>
+    </div>
+  </div>
+
+  <h2>3. 尺寸与 flex 结构</h2>
+  <div class="panel">
+    <div class="anatomy">
+      <div>
+        <div class="anatomy-box">
+          <div class="anatomy-cell"><span></span></div>
+          <div class="anatomy-cell"><span></span></div>
+        </div>
+        <div class="dim">
+          外层 <b>inline-flex</b>，高 <b>2.5rem</b>；<br />
+          外圈 <b>1px</b> 边框，<b>左右两端半圆</b>（<b>999px</b>，即胶囊）。
+        </div>
+      </div>
+      <div>
+        <div class="anatomy-box" style="width:auto">
+          <div class="anatomy-cell" style="border-right:1px solid var(--line)"><span></span></div>
+          <div class="anatomy-cell" style="width:96px"><span></span></div>
+        </div>
+        <div class="dim">
+          每格 <b>3rem × 2.5rem</b>，<b>flex: 0 0 3rem</b>；<br />
+          两格之间 <b>1px</b> 竖分隔线，不是两个独立边框；<br />
+          整体宽 <b>6rem</b>，图标按可视区相对居中：<b>返回 +3px、首页 −3px</b>。
+        </div>
+      </div>
+    </div>
+
+    <h3>关键 CSS（可直接替换现有按钮样式）</h3>
+<pre class="css-code"><code>/* 外层：一整颗胶囊 */
+.mtop-actions {
+  display: inline-flex;
+  align-items: stretch;
+  height: 2.5rem;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 999px;            /* 胶囊：左右两端半圆 */
+  background: var(--c-surface);
+  overflow: hidden;               /* 内格不溢出圆角 */
+}
+
+/* 内格：宽 3rem、高 2.5rem，图标按可视区相对居中 */
+.mtop-cell {
+  flex: 0 0 3rem;
+  width: 3rem;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-ink-soft);
+  cursor: pointer;
+}
+/* 两颗时只让最外侧那颗避开圆角：返回向右 3px，首页向左 3px */
+.mtop-actions[data-count="2"] .mtop-cell:first-child {
+  padding-left: 12px;
+  padding-right: 6px;
+}
+.mtop-actions[data-count="2"] .mtop-cell:last-child {
+  padding-left: 6px;
+  padding-right: 12px;
+}
+.mtop-cell + .mtop-cell {
+  border-left: 1px solid var(--c-line); /* 中间一条分隔线 */
+}
+.mtop-cell:hover {
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+}</code></pre>
+
+    <div class="note">
+      要点：圆角放在<b>外层容器</b>上，取 <b>999px</b>，左右两端各是半个圆；中间接缝仍是直角。每格宽 <b>3rem</b>、高 <b>2.5rem</b>，两颗整体 <b>6rem</b>，比 2.5rem 方形宽 1rem。图标不是格子几何正中：半圆在图标高度上约侵入 2–3px，所以返回格用 <b>padding-left 12 / right 6</b> 往右让，首页格反过来往左让；两颗都套 12/6 会一起右偏。
+    </div>
+  </div>
+
+  <h2>4. 只有一颗按钮时</h2>
+  <div class="panel">
+    <div class="solo-demo">
+      <div class="mtop-actions" data-count="1">
+        <button class="mtop-cell" type="button" aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+      </div>
+      <div class="dim">一级页或只有返回时，容器只剩一格，四个角自然都是圆角；不需要另写一套样式。</div>
+    </div>
+  </div>
+
+  <h2>5. 错误做法对照</h2>
+  <div class="panel compare">
+    <figure>
+      <div style="display:flex;gap:8px">
+        <div style="width:40px;height:40px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);display:grid;place-items:center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+        </div>
+        <div style="width:40px;height:40px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);display:grid;place-items:center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        </div>
+      </div>
+      <figcaption class="bad">✕ 当前 1.0.0：拆成两颗独立按钮，中间留缝</figcaption>
+    </figure>
+    <figure>
+      <div class="mtop-actions" data-count="2">
+        <div class="mtop-cell">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </div>
+        <div class="mtop-cell">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        </div>
+      </div>
+      <figcaption class="good">✓ 本稿：保留胶囊外轮廓，内部仍是两颗等宽方块</figcaption>
+    </figure>
+  </div>
+
+  <h2>6. 规格表</h2>
+  <div class="panel">
+    <table>
+      <tr><th>部位</th><th>值</th><th>说明</th></tr>
+      <tr><td>胶囊高度</td><td><code>2.5rem</code>（窄屏 <code>2.3rem</code>）</td><td>顶栏高度不变</td></tr>
+      <tr><td>单格尺寸</td><td><code>3rem × 2.5rem</code>（窄屏 <code>2.7 × 2.3rem</code>）</td><td>比方形加宽 0.5rem，整体宽 6rem</td></tr>
+      <tr><td>外圆角</td><td><code>999px</code>（左右半圆）</td><td>只作用于容器左右两端，形成胶囊头</td></tr>
+      <tr><td>分隔线</td><td><code>1px var(--c-line)</code></td><td><code>.mtop-cell + .mtop-cell</code> 的左边框</td></tr>
+      <tr><td>图标尺寸</td><td><code>1.15rem</code>（窄屏 <code>1.05rem</code>）</td><td>每格内 <code>grid + place-items:center</code>，再按位置微调</td></tr>
+      <tr><td>图标相对居中</td><td>返回 +3px / 首页 −3px</td><td>按圆角外的可视区居中；返回 <code>12/6</code>，首页 <code>6/12</code></td></tr>
+      <tr><td>标题定位</td><td><code>absolute; left: 50%; translateX(-50%)</code></td><td>以顶栏父级居中，不参与 flex 宽度计算</td></tr>
+      <tr><td>单按钮</td><td><code>data-count="1"</code></td><td>只剩一格时仍是完整胶囊，不出现半截圆角</td></tr>
+    </table>
+  </div>
+
+  <h2>7. 交互状态</h2>
+  <div class="panel">
+    <p class="muted">悬停或按下时按「格」高亮，不按整颗胶囊高亮，这样用户能明确知道点的是返回还是首页。</p>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px">
+      <div>
+        <div class="mtop-actions" data-count="2">
+          <div class="mtop-cell" style="background:var(--accent-soft);color:var(--accent)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </div>
+          <div class="mtop-cell">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+          </div>
+        </div>
+        <div class="dim">hover 返回格</div>
+      </div>
+      <div>
+        <div class="mtop-actions" data-count="2">
+          <div class="mtop-cell">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </div>
+          <div class="mtop-cell" style="background:var(--accent-soft);color:var(--accent)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+          </div>
+        </div>
+        <div class="dim">hover 首页格</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>8. 相对居中：padding 按位置镜像</h2>
+  <div class="panel">
+    <p>你给的 <code>padding-left: 12px; padding-right: 6px</code> 方向是对的：48px 宽的格子，内容盒中心会从格心 24px 移到 27px，往右让 3px，避开左边半圆。问题只在于不能两颗共用同一套——首页格需要反过来 <code>6 / 12</code>，往左让 3px。两颗都套 12/6，就会一起右偏，也就是截图里的现象。</p>
+
+    <div class="pad-row">
+      <div class="pad-case">
+        <div class="mtop-actions" data-count="2">
+          <div class="mtop-cell" style="padding-left:12px;padding-right:6px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </div>
+          <div class="mtop-cell" style="padding-left:12px;padding-right:6px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+          </div>
+        </div>
+        <div class="pad-label">✕ 两颗都套 12 / 6<br />两个图标一起右偏</div>
+      </div>
+      <div class="pad-case">
+        <div class="mtop-actions" data-count="2">
+          <div class="mtop-cell">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </div>
+          <div class="mtop-cell">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+          </div>
+        </div>
+        <div class="pad-label">✓ 返回 12 / 6、首页 6 / 12<br />各自向里让 3px</div>
+      </div>
+    </div>
+
+    <p>几何上：48px 格子，<code>12 + 30/2 = 27px</code>（右让 3px）；反过来 <code>6 + 30/2 = 21px</code>（左让 3px）。偏移只由左右 padding 差决定：<code>(12 - 6) / 2 = 3px</code>，跟格子加宽无关。999px 胶囊的半径是 20px，但在图标 1.15rem 的实际高度上，半圆只侵进约 2–3px，所以 3px 的视觉补偿刚好，不需要把图标推到分隔线边上。</p>
+
+<pre class="css-code"><code>/* ✕ 反例：两颗共用 12/6，内容中心都变成 27px */
+.mtop-actions[data-count="2"] .mtop-cell {
+  padding-left: 12px;
+  padding-right: 6px;
+}
+
+/* ✓ 正稿：按位置镜像，保持各自 3px 的相对居中 */
+.mtop-actions[data-count="2"] .mtop-cell:first-child {
+  padding-left: 12px;   /* 返回：向右让 3px */
+  padding-right: 6px;
+}
+.mtop-actions[data-count="2"] .mtop-cell:last-child {
+  padding-left: 6px;    /* 首页：向左让 3px */
+  padding-right: 12px;
+}</code></pre>
+
+    <p>只有一颗按钮时，左右两端都是半圆，左右侵入量相同，保持 <code>padding:0</code> 的几何中心即可，不要再镜像。</p>
+  </div>
+
+  <p class="muted">说明：本文件仅用于确认结构与尺寸；确认后把第 3 节的 CSS 与两格 DOM 替换进 <code>mobile-top-nav.vue</code>，再出 1.0.1 安装包。</p>
+</div>
+
+<script>
+  const toggle = document.getElementById('debugToggle');
+  const apply = () => document.body.classList.toggle('debug', toggle.checked);
+  toggle.addEventListener('change', apply);
+  apply();
+</script>
+</body>
+</html>
