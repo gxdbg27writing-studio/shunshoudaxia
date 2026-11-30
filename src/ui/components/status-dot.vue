@@ -17,7 +17,7 @@ const color = computed(
     ({
       safe: 'var(--c-ok)',
       near: 'var(--c-warn)',
-      due: '#d2691e',
+      due: 'var(--c-due)',
       over: 'var(--c-danger)',
     })[props.status],
 );
@@ -52,5 +52,15 @@ const color = computed(
 
 .is-over .text {
   color: var(--c-danger);
+}
+
+/* 临期与今日到期除圆点外，文字也加深，色觉差异用户仍能读出来 */
+.is-near .text {
+  color: var(--c-warn-deep);
+}
+
+.is-due .text {
+  color: var(--c-due);
+  font-weight: 600;
 }
 </style>

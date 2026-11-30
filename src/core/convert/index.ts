@@ -16,62 +16,90 @@ export interface Unit {
 
 /** 市制按国务院 1959 年统一口径：1 斤 = 500 克，1 两 = 50 克，1 钱 = 5 克 */
 export const WEIGHT_UNITS: Unit[] = [
+  { key: 't', factor: 1_000_000, step: 0.1 },
+  { key: 'ton_us', factor: 907_184.74, step: 0.1 },
+  { key: 'st', factor: 6350.29318, step: 0.5 },
   { key: 'kg', factor: 1000, step: 0.5 },
   { key: 'jin', factor: 500, step: 0.5 },
+  { key: 'lb', factor: 453.59237, step: 0.5 },
   { key: 'liang', factor: 50, step: 1 },
+  { key: 'oz', factor: 28.349523125, step: 1 },
   { key: 'qian', factor: 5, step: 1 },
   { key: 'g', factor: 1, step: 50 },
-  { key: 'lb', factor: 453.59237, step: 0.5 },
-  { key: 'oz', factor: 28.349523125, step: 1 },
-  { key: 't', factor: 1_000_000, step: 0.1 },
+  { key: 'ct', factor: 0.2, step: 1 },
+  { key: 'mg', factor: 0.001, step: 500 },
 ];
 
 /** 市制长度：1 尺 = 1/3 米，1 寸 = 1/30 米；1 里 = 500 米；英制 1 英寸 = 0.0254 米 */
 export const LENGTH_UNITS: Unit[] = [
-  { key: 'm', factor: 1, step: 0.1 },
-  { key: 'cm', factor: 0.01, step: 1 },
-  { key: 'chi', factor: 1 / 3, step: 0.1 },
-  { key: 'cun', factor: 1 / 30, step: 1 },
-  { key: 'li', factor: 500, step: 1 },
-  { key: 'inch', factor: 0.0254, step: 1 },
-  { key: 'foot', factor: 0.3048, step: 0.5 },
-  { key: 'yard', factor: 0.9144, step: 1 },
   { key: 'mile', factor: 1609.344, step: 0.1 },
+  { key: 'nmi', factor: 1852, step: 0.1 },
+  { key: 'km', factor: 1000, step: 0.1 },
+  { key: 'li', factor: 500, step: 1 },
+  { key: 'yard', factor: 0.9144, step: 1 },
+  { key: 'm', factor: 1, step: 0.1 },
+  { key: 'foot', factor: 0.3048, step: 0.5 },
+  { key: 'chi', factor: 1 / 3, step: 0.1 },
+  { key: 'inch', factor: 0.0254, step: 1 },
+  { key: 'cun', factor: 1 / 30, step: 1 },
+  { key: 'cm', factor: 0.01, step: 1 },
+  { key: 'mm', factor: 0.001, step: 10 },
 ];
 
 /** 1 亩 = 10000/15 平方米 ≈ 666.67；1 分 = 1/10 亩；1 公顷 = 15 亩 */
 export const AREA_UNITS: Unit[] = [
-  { key: 'sqm', factor: 1, step: 1 },
-  { key: 'mu', factor: 10000 / 15, step: 0.1 },
+  { key: 'sqmi', factor: 2_589_988.110336, step: 0.1 },
+  { key: 'sqkm', factor: 1_000_000, step: 0.1 },
+  { key: 'ha', factor: 10_000, step: 0.1 },
+  { key: 'acre', factor: 4046.8564224, step: 0.5 },
+  { key: 'mu', factor: 10_000 / 15, step: 0.1 },
+  { key: 'are', factor: 100, step: 1 },
   { key: 'fen', factor: 1000 / 15, step: 1 },
-  { key: 'ha', factor: 10000, step: 0.1 },
+  { key: 'sqm', factor: 1, step: 1 },
+  { key: 'sqyd', factor: 0.83612736, step: 1 },
+  { key: 'sqft', factor: 0.09290304, step: 10 },
+  { key: 'sqin', factor: 0.00064516, step: 10 },
+  { key: 'sqcm', factor: 0.0001, step: 100 },
+  { key: 'sqmm', factor: 0.000001, step: 100 },
 ];
 
 /** 体积：基准毫升；美制加仑 3.785411784 L，1 杯按 240 mL */
 export const VOLUME_UNITS: Unit[] = [
-  { key: 'l', factor: 1000, step: 0.1 },
-  { key: 'ml', factor: 1, step: 50 },
   { key: 'm3', factor: 1_000_000, step: 0.1 },
+  { key: 'bbl', factor: 158_987.294928, step: 0.1 },
+  { key: 'gal_uk', factor: 4546.09, step: 0.1 },
   { key: 'gal', factor: 3785.411784, step: 0.1 },
+  { key: 'l', factor: 1000, step: 0.1 },
+  { key: 'qt', factor: 946.352946, step: 0.5 },
+  { key: 'pt', factor: 473.176473, step: 1 },
   { key: 'cup', factor: 240, step: 1 },
+  { key: 'floz', factor: 29.5735295625, step: 5 },
+  { key: 'tbsp', factor: 14.7867648, step: 1 },
+  { key: 'tsp', factor: 4.92892159, step: 1 },
+  { key: 'ml', factor: 1, step: 50 },
 ];
 
-/** 时间：基准秒 */
+/** 时间：基准秒；年按 365 天，不含闰年修正，只用于量级换算 */
 export const TIME_UNITS: Unit[] = [
-  { key: 'sec', factor: 1, step: 10 },
-  { key: 'min', factor: 60, step: 1 },
+  { key: 'year', factor: 31_536_000, step: 0.5 },
+  { key: 'week', factor: 604_800, step: 0.5 },
+  { key: 'day', factor: 86_400, step: 1 },
   { key: 'hour', factor: 3600, step: 0.5 },
-  { key: 'day', factor: 86400, step: 1 },
-  { key: 'week', factor: 604800, step: 0.5 },
+  { key: 'min', factor: 60, step: 1 },
+  { key: 'sec', factor: 1, step: 10 },
+  { key: 'ms', factor: 0.001, step: 500 },
 ];
 
 /** 单价类：元/斤、元/两、元/100克…factor 记的是「一份对应多少克」。 */
 export const PRICE_UNITS: Unit[] = [
+  { key: 't', factor: 1_000_000, step: 0.1 },
   { key: 'kg', factor: 1000, step: 1 },
   { key: 'jin', factor: 500, step: 0.5 },
   { key: 'banjin', factor: 250, step: 0.5 },
   { key: 'g100', factor: 100, step: 0.5 },
+  { key: 'lb', factor: 453.59237, step: 0.5 },
   { key: 'liang', factor: 50, step: 1 },
+  { key: 'oz', factor: 28.349523125, step: 1 },
   { key: 'g', factor: 1, step: 0.1 },
 ];
 
@@ -87,11 +115,24 @@ export const CURRENCY_CODES = [
   'AUD',
   'CAD',
   'SGD',
+  'CHF',
+  'THB',
+  'MYR',
+  'IDR',
+  'PHP',
+  'VND',
+  'INR',
+  'RUB',
+  'AED',
+  'NZD',
+  'BRL',
+  'MXN',
+  'ZAR',
 ] as const;
 
 export type CurrencyCode = (typeof CURRENCY_CODES)[number];
 
-/** 联网失败、又没有缓存时用的保底汇率（1 CNY = X 外币，量级近似，只保证能算） */
+/** 联网失败、又没有缓存时用的保底汇率（1 CNY = X 外币，2026-11-30 参考值，只保证能算） */
 export const FALLBACK_RATES: Record<CurrencyCode, number> = {
   CNY: 1,
   USD: 0.1402,
@@ -104,6 +145,19 @@ export const FALLBACK_RATES: Record<CurrencyCode, number> = {
   AUD: 0.2097,
   CAD: 0.1928,
   SGD: 0.1836,
+  CHF: 0.1255,
+  THB: 5.09,
+  MYR: 0.6149,
+  IDR: 2754.82,
+  PHP: 9.56,
+  VND: 3875.97,
+  INR: 13.88,
+  RUB: 12.32,
+  AED: 0.5511,
+  NZD: 0.2749,
+  BRL: 0.8498,
+  MXN: 2.9438,
+  ZAR: 2.6115,
 };
 
 /** 货币单位：1 外币 = 1/rate 人民币 */
@@ -175,10 +229,12 @@ export function convertAll(
   if (!Number.isFinite(value)) return null;
   const a = factorOf(category, from, rates);
   if (a === null) return null;
-  return unitsOf(category, rates).map((u) => ({
-    key: u.key,
-    value: category === 'price' ? (value * u.factor) / a : (value * a) / u.factor,
-  }));
+  return [...unitsOf(category, rates)]
+    .sort((x, y) => y.factor - x.factor)
+    .map((u) => ({
+      key: u.key,
+      value: category === 'price' ? (value * u.factor) / a : (value * a) / u.factor,
+    }));
 }
 
 /** 某个单位的加减步长；单位不认识时退回 1 */

@@ -6,9 +6,11 @@ import WelcomePage from '../pages/welcome/index.vue';
 const ShelfPage = () => import('../pages/shelf/index.vue');
 const ConvertPage = () => import('../pages/convert/index.vue');
 const NotesPage = () => import('../pages/notes/index.vue');
+const DatePage = () => import('../pages/date/index.vue');
 const SettingsPage = () => import('../pages/settings/index.vue');
 const AppearancePage = () => import('../pages/appearance/index.vue');
 const DataPage = () => import('../pages/data/index.vue');
+const NetworkPage = () => import('../pages/network/index.vue');
 const GuidePage = () => import('../pages/guide/index.vue');
 const RecordsPage = () => import('../pages/records/index.vue');
 const FeedbackPage = () => import('../pages/feedback/index.vue');
@@ -31,10 +33,12 @@ export const router = createRouter({
     { path: '/', name: 'home', component: HomePage },
     { path: '/shelf', name: 'shelf', component: ShelfPage },
     { path: '/convert', name: 'convert', component: ConvertPage },
+    { path: '/date', name: 'date', component: DatePage },
     { path: '/notes', name: 'notes', component: NotesPage },
     { path: '/settings', name: 'settings', component: SettingsPage },
     { path: '/settings/appearance', name: 'appearance', component: AppearancePage },
     { path: '/settings/data', name: 'data', component: DataPage },
+    { path: '/settings/network', name: 'network', component: NetworkPage },
     { path: '/records', name: 'records', component: RecordsPage },
     { path: '/feedback', name: 'feedback', component: FeedbackPage },
     { path: '/guide', name: 'guide', component: GuidePage },

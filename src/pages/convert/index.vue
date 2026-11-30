@@ -1,9 +1,10 @@
 /** * 单位换算页：重量 / 长度 / 面积 / 体积 / 时间 / 单价 / 货币。 *
 输入即出结果，不写库；切单位表与切换语言都不影响输入值。 *
-货币走「可选联网」：有缓存先用缓存，过期后台拉一次公开汇率接口，失败回退旧值。 */
+货币只读本地缓存/内置参考值，不在这里联网；更新统一去设置页。 */
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 import PageHead from '../../ui/components/page-head.vue';
 import StepField from '../../ui/components/step-field.vue';
 import UiCard from '../../ui/components/ui-card.vue';
@@ -17,10 +18,11 @@ import {
   UNITS,
   type Category,
 } from '../../core/convert';
-import { fmtRateTime, loadRates, ratesFresh, type RateSet } from '../../platform/rates';
+import { fmtRateTime, ratesFresh, readRates, type RateSet } from '../../platform/rates';
 import { pushRecord } from '../../platform/storage/records';
 
 const { t } = useI18n();
+const router = useRouter();
 
 const CATS: Category[] = ['weight', 'length', 'area', 'volume', 'time', 'price', 'currency'];
 
@@ -36,28 +38,13 @@ const from = ref<Record<Category, string>>({
   currency: 'CNY',
 });
 
-const rates = ref<RateSet | null>(null);
-const loading = ref(false);
-
-async function refreshRates(force = false) {
-  if (loading.value) return;
-  loading.value = true;
-  rates.value = await loadRates(force);
-  loading.value = false;
-}
-
-watch(
-  cat,
-  (c) => {
-    if (c === 'currency' && !rates.value) void refreshRates();
-  },
-  { immediate: true },
-);
+/** 只读本地值：不在这里发起网络请求 */
+const rates = ref<RateSet>(readRates());
 
 const value = computed(() => parseNumber(raw.value));
 const units = computed(() => (cat.value === 'currency' ? [] : UNITS[cat.value]));
 const fromKey = computed(() => from.value[cat.value]);
-const rateMap = computed(() => (cat.value === 'currency' ? (rates.value?.rates ?? undefined) : undefined));
+const rateMap = computed(() => (cat.value === 'currency' ? rates.value.rates : undefined));
 const step = computed(() => stepOf(cat.value, fromKey.value, rateMap.value));
 
 const rows = computed(() => {
@@ -93,11 +80,14 @@ watch([raw, fromKey, cat], () => {
 
 const rateSourceText = computed(() => {
   const r = rates.value;
-  if (!r) return '';
   if (r.source === 'online') return t('convert.rateOnline');
   if (r.source === 'cache') return ratesFresh(r) ? t('convert.rateCache') : t('convert.rateStale');
   return t('convert.rateFallback');
 });
+
+const rateTimeText = computed(() =>
+  rates.value.at ? t('convert.rateAt', { time: fmtRateTime(rates.value.at) }) : t('convert.rateFallback'),
+);
 </script>
 
 <template>
@@ -143,16 +133,19 @@ const rateSourceText = computed(() => {
           {{ unitLabel(u.key) }}
         </button>
       </div>
-      <div v-else class="units" role="group" :aria-label="t('convert.from')">
-        <button
-          v-for="code in CURRENCY_CODES"
-          :key="code"
-          type="button"
-          :class="{ on: fromKey === code }"
-          @click="pickUnit(code)"
-        >
-          {{ unitLabel(code) }}
-        </button>
+      <div v-else class="currency-pick">
+        <label>
+          <span>{{ t('convert.from') }}</span>
+          <select
+            :value="fromKey"
+            :aria-label="t('convert.from')"
+            @change="pickUnit(($event.target as HTMLSelectElement).value)"
+          >
+            <option v-for="code in CURRENCY_CODES" :key="code" :value="code">
+              {{ unitLabel(code) }}
+            </option>
+          </select>
+        </label>
       </div>
 
       <p class="step-hint">{{ t('convert.stepHint', { step: fmt(step) }) }}</p>
@@ -160,11 +153,11 @@ const rateSourceText = computed(() => {
       <div v-if="cat === 'currency'" class="rate-bar">
         <span class="rate-time">
           <UiIcon name="globe" size="0.9rem" />
-          {{ rates ? t('convert.rateAt', { time: fmtRateTime(rates.at) }) : t('convert.rateLoading') }}
-          <em v-if="rateSourceText">· {{ rateSourceText }}</em>
+          {{ rateTimeText }}
+          <em v-if="rates.at && rateSourceText">· {{ rateSourceText }}</em>
         </span>
-        <button class="rate-refresh" type="button" :disabled="loading" @click="refreshRates(true)">
-          {{ loading ? t('convert.rateRefreshing') : t('convert.rateRefresh') }}
+        <button class="rate-refresh" type="button" @click="router.push({ name: 'network' })">
+          {{ t('convert.rateManage') }}
         </button>
       </div>
     </UiCard>
@@ -271,6 +264,27 @@ const rateSourceText = computed(() => {
   border-color: var(--c-accent);
   background: var(--c-accent-soft);
   color: var(--c-accent);
+}
+
+/* 货币币种多，用下拉比一排 chip 更省纵向空间，也更容易键盘操作 */
+.currency-pick label {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: var(--space-2);
+  font-size: 0.9rem;
+  color: var(--c-ink-soft);
+}
+.currency-pick select {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius-s);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-size: 0.9rem;
 }
 
 .step-hint {
