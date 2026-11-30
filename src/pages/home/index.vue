@@ -6,9 +6,10 @@ import { kv, StorageKeys } from '../../platform/storage/kv';
 import { loadRecords, fmtRecordTime } from '../../platform/storage/records';
 import InstallHint from '../../ui/components/install-hint.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
-import SearchField from '../../ui/components/search-field.vue';
 import EmptyState from '../../ui/components/empty-state.vue';
 import GreetingLine from '../../ui/components/greeting-line.vue';
+import UiDialog from '../../ui/components/ui-dialog.vue';
+import { keyword } from '../../ui/search';
 
 interface MenuItem {
   id: string;
@@ -96,7 +97,6 @@ const MENU: MenuItem[] = [
 
 const router = useRouter();
 const { t, locale } = useI18n();
-const keyword = ref('');
 
 const isZh = computed(() => locale.value === 'zh-CN');
 
@@ -124,6 +124,13 @@ const lastAction = computed(() => {
 function open(item: MenuItem) {
   if (item.route) router.push(item.route);
 }
+
+/** 还没开放的功能：点一下弹出说明，讲清楚它是干什么的 */
+const soonItem = ref<MenuItem | null>(null);
+
+function openSoon(item: MenuItem) {
+  soonItem.value = item;
+}
 </script>
 
 <template>
@@ -138,8 +145,6 @@ function open(item: MenuItem) {
       <UiIcon name="chevron-right" size="0.9rem" />
     </button>
     <p v-else class="last muted">{{ t('home.noRecord') }}</p>
-
-    <SearchField v-model="keyword" :placeholder="t('home.search')" />
 
     <section v-if="ready.length" class="group">
       <h2 class="group-title"><span class="tick" />{{ t('home.sectionReady') }}</h2>
@@ -160,7 +165,7 @@ function open(item: MenuItem) {
       <h2 class="group-title"><span class="tick dim" />{{ t('home.sectionSoon') }}</h2>
       <ul class="grid">
         <li v-for="item in soon" :key="item.id">
-          <button class="card off" type="button" disabled>
+          <button class="card off" type="button" @click="openSoon(item)">
             <span class="glyph"><UiIcon :name="item.icon" size="1.5rem" /></span>
             <span class="text">
               <span class="label">{{ isZh ? item.zh : item.en }}</span>
@@ -173,6 +178,16 @@ function open(item: MenuItem) {
     </section>
 
     <EmptyState v-if="!filtered.length" kind="search" :text="t('home.empty')" />
+
+    <UiDialog
+      :open="Boolean(soonItem)"
+      :title="soonItem ? (isZh ? soonItem.zh : soonItem.en) : ''"
+      :ok-label="t('common.close')"
+      @close="soonItem = null"
+    >
+      <p class="soon-desc">{{ soonItem ? (isZh ? soonItem.zhDesc : soonItem.enDesc) : '' }}</p>
+      <p class="soon-note">{{ t('home.soonNote') }}</p>
+    </UiDialog>
   </section>
 </template>
 
@@ -310,8 +325,21 @@ function open(item: MenuItem) {
   border-color: var(--c-line-strong);
 }
 .card.off {
-  cursor: default;
-  opacity: 0.6;
+  cursor: pointer;
+  opacity: 0.65;
+}
+.card.off:hover {
+  opacity: 1;
+}
+
+.soon-desc {
+  margin: 0 0 var(--space-2);
+  font-size: 0.92rem;
+  color: var(--c-ink);
+}
+.soon-note {
+  margin: 0;
+  color: var(--c-ink-faint);
 }
 
 .glyph {

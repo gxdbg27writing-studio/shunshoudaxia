@@ -1,21 +1,28 @@
 <script setup lang="ts">
 /**
- * 桌面顶部栏（v2-4-4）：左侧当前页标题，右侧问候语 + 设置图标按钮。
- * 桌面不再放返回按钮，切页交给历史标签栏。
+ * 桌面顶部栏（v3）：左侧「找功能」输入框，右侧问候语 + 设置图标按钮。
+ * 页面标题交给历史标签栏，顶栏不再重复写页面名（也避免与侧栏品牌名撞车）。
  */
 import { useI18n } from 'vue-i18n';
 import GreetingLine from './greeting-line.vue';
+import SearchField from './search-field.vue';
 import UiIcon from './ui-icon.vue';
 
-defineProps<{ title: string }>();
-const emit = defineEmits<{ settings: [] }>();
+defineProps<{ keyword: string }>();
+const emit = defineEmits<{ 'update:keyword': [value: string]; settings: [] }>();
 
 const { t } = useI18n();
 </script>
 
 <template>
   <header class="top">
-    <h1 class="title">{{ title }}</h1>
+    <SearchField
+      class="find"
+      dense
+      :model-value="keyword"
+      :placeholder="t('home.search')"
+      @update:model-value="emit('update:keyword', $event)"
+    />
     <div class="right">
       <GreetingLine align="right" />
       <button
@@ -44,17 +51,9 @@ const { t } = useI18n();
   border-bottom: 1px solid var(--c-line);
 }
 
-.title {
-  margin: 0;
-  min-width: 0;
-  font-family: var(--font-body);
-  font-size: 1.02rem;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  color: var(--c-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.find {
+  flex: 0 1 24rem;
+  min-width: 8rem;
 }
 
 .right {

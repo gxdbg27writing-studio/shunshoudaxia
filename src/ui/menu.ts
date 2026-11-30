@@ -11,11 +11,8 @@ export interface MenuItem {
   key: string;
 }
 
-/** 侧栏一级菜单 */
-export const APP_MENU: MenuItem[] = [
-  { name: 'home', icon: 'house', key: 'nav.home' },
-  { name: 'settings', icon: 'settings', key: 'nav.settings' },
-];
+/** 侧栏一级菜单：设置只在顶栏齿轮里出现，这里不重复 */
+export const APP_MENU: MenuItem[] = [{ name: 'home', icon: 'house', key: 'nav.home' }];
 
 /**
  * 已实现、可以开放使用的功能（需求 v2-4-6）
@@ -29,7 +26,7 @@ export const FEATURE_MENU: MenuItem[] = [
 
 /** 路由 name → 页面标题的 i18n 键；没登记的按首页标题兜底 */
 const TITLE_KEYS: Record<string, string> = {
-  home: 'app.name',
+  home: 'nav.home',
   settings: 'settings.title',
   shelf: 'shelf.title',
   convert: 'convert.title',

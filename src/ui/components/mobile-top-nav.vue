@@ -1,20 +1,28 @@
-/** * 移动端自定义顶部导航。 * 深墨底 + 白色图标：一级页面（首页/设置）只有标题，不放主页键； *
-工具子页左侧给「返回 + 主页」两个图标。 * 字号与语言已迁到设置页，这里只留标题与导航按钮，桌面端不渲染本组件。
-*/
 <script setup lang="ts">
+/**
+ * 手机端顶部导航（v3）：
+ * - 左侧：返回 + 主页（子页才出）
+ * - 中间：首页出「找功能」输入框，其他页出页面标题
+ * - 右侧：设置齿轮（设置页自己不出），设置只走这一处，底栏不再重复
+ */
 import { useI18n } from 'vue-i18n';
+import SearchField from './search-field.vue';
 import UiIcon from './ui-icon.vue';
 
 defineProps<{
   title: string;
   showBack?: boolean;
-  /** 一级页面（首页/设置）不挂主页键：已经在首页了，点了也没意义 */
   showHome?: boolean;
+  showSearch?: boolean;
+  showSettings?: boolean;
+  keyword?: string;
 }>();
 
 const emit = defineEmits<{
   back: [];
   home: [];
+  settings: [];
+  'update:keyword': [value: string];
 }>();
 
 const { t } = useI18n();
@@ -52,9 +60,25 @@ const { t } = useI18n();
       </button>
     </div>
 
-    <h1 class="mtop-title" :class="{ 'has-icons': showBack, 'is-brand': title === t('app.name') }">
-      {{ title }}
-    </h1>
+    <SearchField
+      v-if="showSearch"
+      class="mtop-find"
+      dense
+      :model-value="keyword ?? ''"
+      :placeholder="t('home.search')"
+      @update:model-value="emit('update:keyword', $event)"
+    />
+    <h1 v-else class="mtop-title">{{ title }}</h1>
+
+    <button
+      v-if="showSettings"
+      class="mtop-icon solo gear"
+      type="button"
+      :aria-label="t('nav.settings')"
+      @click="emit('settings')"
+    >
+      <UiIcon name="settings" size="1.15rem" />
+    </button>
   </header>
 </template>
 
@@ -69,7 +93,7 @@ const { t } = useI18n();
   gap: var(--space-2);
   padding: calc(var(--space-2) + env(safe-area-inset-top, 0px)) var(--space-2) var(--space-2)
     calc(var(--space-2) + env(safe-area-inset-left, 0px));
-  /* 纸色顶栏：跟页面同底，只在底部压一条细线（参考移动端信息类 App 的浅色导航） */
+  /* 纸色顶栏：跟页面同底，只在底部压一条细线 */
   background: var(--c-bg);
   color: var(--c-ink);
   border-bottom: 1px solid var(--c-line);
@@ -133,14 +157,15 @@ const { t } = useI18n();
   color: var(--c-accent);
 }
 
-.mtop-title {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+/* 搜索框吃掉中间剩余宽度 */
+.mtop-find {
+  flex: 1 1 auto;
   min-width: 0;
-  /* 一级页面没有图标，标题可以占满；子页左右各留一个图标位 */
-  max-width: calc(100% - 1rem);
+}
+
+.mtop-title {
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
   font-family: var(--font-body);
   font-size: 1.02rem;
@@ -150,18 +175,6 @@ const { t } = useI18n();
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  pointer-events: none;
-}
-
-.mtop-title.is-brand {
-  font-family: var(--font-brand);
-  font-size: 1.5rem;
-  letter-spacing: 0.12em;
-}
-
-.mtop-title.has-icons {
-  /* 胶囊约 6rem，标题左右各留同样空间，避免压到按钮 */
-  max-width: calc(100% - 13rem);
 }
 
 /* 窄屏（<=23rem，常见 360px 安卓机）：收到最紧，保证标题至少留出四五个字的位置 */
@@ -182,10 +195,6 @@ const { t } = useI18n();
   }
   .mtop-icon.solo {
     width: 2.2rem;
-  }
-
-  .mtop-title.has-icons {
-    max-width: calc(100% - 12rem);
   }
   .mtop-title {
     font-size: 0.95rem;
