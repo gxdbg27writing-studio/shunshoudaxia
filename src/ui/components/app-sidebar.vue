@@ -88,10 +88,9 @@ const groups = [
   font-family: var(--font-brand);
   font-size: 1.28rem;
   letter-spacing: 0.08em;
-  color: var(--c-ink);
+  color: var(--c-accent);
   white-space: nowrap;
 }
-
 .menu {
   display: flex;
   flex-direction: column;
