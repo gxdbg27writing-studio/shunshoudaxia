@@ -383,6 +383,24 @@ function openSoon(item: MenuItem) {
   color: var(--c-ink-faint);
 }
 
+/* 手机上卡片两列排；落单的最后一张撑满一行，别留半格空位 */
+@media (max-width: 43.99rem) {
+  .grid li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .grid li:last-child:nth-child(odd) .card {
+    min-height: 5.2rem;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+  .grid li:last-child:nth-child(odd) .text {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
 @media (min-width: 44rem) {
   .grid {
     grid-template-columns: repeat(4, 1fr);
@@ -394,8 +412,7 @@ function openSoon(item: MenuItem) {
   /* 可用工具常常只有一两件，横排卡片比空一整行好看 */
   .grid.ready {
     grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  }
-  .grid.ready li {
+  }  .grid.ready li {
     max-width: 24rem;
   }
   .grid.ready .card {
