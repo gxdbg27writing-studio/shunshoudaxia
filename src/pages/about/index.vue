@@ -36,11 +36,9 @@ function openLink(url?: string) {
     <PageHead :title="t('about.title')" />
 
     <div class="mark">
-      <BrandMark class="logo" size="2.6rem" />
-      <div>
-        <strong>{{ t('app.name') }}</strong>
-        <em>{{ t('app.tagline') }}</em>
-      </div>
+      <BrandMark class="logo" size="2.4rem" />
+      <strong>{{ t('app.name') }}</strong>
+      <em>{{ t('app.tagline') }}</em>
     </div>
 
     <div class="meta">
@@ -113,24 +111,30 @@ function openLink(url?: string) {
   gap: var(--space-4);
 }
 
+/* 标只跟「顺手大匣」这一行对齐，标语另起一行挂在名字下面（v3-1 实机修正） */
 .mark {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.6rem;
   align-items: center;
-  gap: 0.65rem;
 }
 .logo {
-  width: 2.6rem;
-  height: 2.6rem;
+  grid-area: 1 / 1;
+  width: 2.4rem;
+  height: 2.4rem;
   display: block;
 }
 .mark strong {
+  grid-area: 1 / 2;
   display: block;
   font-family: var(--font-brand);
   font-size: 1.25rem;
+  line-height: 1.25;
   letter-spacing: 0.1em;
   color: var(--c-accent);
 }
 .mark em {
+  grid-area: 2 / 2;
   display: block;
   margin-top: 0.15rem;
   font-style: normal;
