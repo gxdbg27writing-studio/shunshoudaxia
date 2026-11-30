@@ -1,10 +1,16 @@
 # 顺手大匣 / SHUNSHOU DAXIA
 
-> 一个用起来顺手的工具匣：日常生活、工作与轻娱乐，一匣全装下。免费、开源、无广告，打开即用；安卓、iOS、网页与桌面端随处可用。
+> 一个用起来顺手的工具匣：日常生活、工作与轻娱乐，一匣全装下。免费、开源、无广告；当前直接分发安卓 APK、Windows 安装包与网页/PWA，macOS 可先用网页版。
 
 - 当前状态：**1.0.1 已交付三端**——桌面 MSI + 便携 exe、安卓 APK、网页通用包；含「商品日期 + 单位换算（七类，含汇率）+ 记事本 + 操作记录 + 数据备份」，手机顶栏收口为返回/首页胶囊
 - 版本线：v0.10 设计稿 → 0.1.0 实现验证 → **1.0.0 首个正式版** → **1.0.1 首发收口**
 - 许可：核心 GPL-3.0-or-later，插件 SDK 与工具模板 MIT
+
+## 下载与分发
+
+**唯一官方下载渠道：GitHub 仓库 [`meng5536/shunshoudaxia`](https://github.com/meng5536/shunshoudaxia/releases) 的 Releases。** 安装包、校验和、更新说明只随 GitHub Release 发布。
+
+本项目**不投放任何应用商店或第三方分发平台**：不上 Google Play、App Store、Microsoft Store、Mac App Store，也不上传国内应用市场、网盘或第三方下载站。仓库 Releases 之外的「顺手大匣」安装包均不是官方版本。
 
 ## 一句话定位
 
@@ -64,7 +70,7 @@
 | 重活插件 | Python sidecar，仅桌面、可选、G2 起；不进核心运行时                                          |
 | 联网能力 | **零自有后端**；只接无需 key 的公开接口（Open-Meteo / MyMemory 等），逐接口开关 + 逐接口降级 |
 | UI       | 100% 自研组件，不引入成品组件库                                                              |
-| 分发     | GitHub Releases + tauri-plugin-updater                                                       |
+| 分发     | **仅 GitHub Releases（唯一官方渠道，不上架任何应用商店）** + tauri-plugin-updater            |
 
 ## 目录
 
