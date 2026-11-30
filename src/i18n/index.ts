@@ -299,6 +299,8 @@ const messages = {
       sectionReady: '现在能用',
       sectionSoon: '还在做',
       empty: '没找到这个功能',
+      soonNote:
+        '这个功能还没做完，先记在这儿；做出来会出现在「现在能用」里。想催更可以去设置页的意见反馈提一句。',
     },
     shelf: {
       title: '商品日期',
@@ -663,6 +665,8 @@ const messages = {
       sectionReady: 'Ready to use',
       sectionSoon: 'Still building',
       empty: 'No such tool yet',
+      soonNote:
+        'This one is not finished yet — it is parked here, and will move to "Ready to use" when done. Want to nudge? Use feedback in Settings.',
     },
     shelf: {
       title: 'Product dates',

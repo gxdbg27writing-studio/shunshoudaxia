@@ -103,7 +103,6 @@ function openLink(url?: string) {
     </div>
 
     <p class="thanks">{{ t('about.thanks') }}</p>
-    <p class="copy">{{ t('about.copyright') }}</p>
   </section>
 </template>
 
@@ -248,14 +247,10 @@ h3 :deep(.ui-icon) {
   color: #fffdf6;
 }
 
-.thanks,
-.copy {
+.thanks {
   margin: 0;
   font-size: 0.75rem;
   line-height: 1.7;
   color: var(--c-ink-faint);
-}
-.copy {
-  text-align: center;
 }
 </style>

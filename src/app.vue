@@ -11,7 +11,7 @@ import AppSidebar from './ui/components/app-sidebar.vue';
 import AppTopbar from './ui/components/app-topbar.vue';
 import PageTabs from './ui/components/page-tabs.vue';
 import MobileTopNav from './ui/components/mobile-top-nav.vue';
-import MobileTabbar from './ui/components/mobile-tabbar.vue';
+import { keyword } from './ui/search';
 
 const router = useRouter();
 const route = useRoute();
@@ -25,11 +25,14 @@ const mq = window.matchMedia('(min-width: 44rem)');
 isDesktop.value = mq.matches;
 mq.addEventListener('change', (e) => (isDesktop.value = e.matches));
 
-/** 手机底栏只有首页/设置两支：设置归设置，其余（含各工具页）都算首页 */
-const active = computed(() => (route.path.startsWith('/settings') ? 'settings' : 'home'));
-
 /** 桌面侧栏按路由 name 高亮，功能页也能准确点在对应菜单上 */
 const routeName = computed(() => String(route.name ?? 'home'));
+
+/** 顶栏「找功能」：在别的页输入时先回首页，再按关键字过滤 */
+function onSearch(value: string) {
+  keyword.value = value;
+  if (route.name !== 'home') router.push({ name: 'home' });
+}
 
 const title = computed(() => t(titleKeyOf(route.name)));
 
@@ -131,9 +134,9 @@ function go(name: string) {
     <AppSidebar v-if="!bare && isDesktop" :active="routeName" @nav="go" />
 
     <div class="shell" :class="{ 'shell--sub': !isTopLevel }">
-      <!-- 桌面：顶部栏（标题 + 问候语 + 设置）+ 页面历史标签栏 -->
+      <!-- 桌面：顶部栏（找功能 + 问候语 + 设置）+ 页面历史标签栏 -->
       <div v-if="!bare && isDesktop" class="desk-head">
-        <AppTopbar :title="title" @settings="go('settings')" />
+        <AppTopbar :keyword="keyword" @update:keyword="onSearch" @settings="go('settings')" />
         <PageTabs :tabs="tabs" :active-path="route.path" @select="selectTab" @close="closeTab" />
       </div>
 
@@ -142,8 +145,13 @@ function go(name: string) {
           :title="title"
           :show-back="canBack"
           :show-home="!isTopLevel"
+          :show-search="route.name === 'home'"
+          :show-settings="route.name !== 'settings'"
+          :keyword="keyword"
           @back="goBack"
           @home="go('home')"
+          @settings="go('settings')"
+          @update:keyword="onSearch"
         />
       </div>
 
@@ -157,13 +165,10 @@ function go(name: string) {
 
       <!-- 桌面：底部固定版权条，只放版权与许可，不加其他文案 -->
       <footer v-if="!bare && isDesktop" class="copyright">
-        <span>{{ t('app.copyright', { year }) }}</span>
+        <span>© {{ year }}&nbsp;</span>
+        <span class="brand copy-brand">{{ t('app.name') }}</span>
+        <span class="copy-lic">· GPL-3.0-or-later</span>
       </footer>
-
-      <!-- 手机：底部导航只在首页/设置这两个顶层页出现，工具子页改由顶栏返回 -->
-      <div v-if="isTopLevel" class="only-mobile">
-        <MobileTabbar :active="active" @nav="go" />
-      </div>
     </div>
   </div>
 </template>
@@ -232,6 +237,16 @@ function go(name: string) {
   font-size: 0.72rem;
   letter-spacing: 0.04em;
   color: var(--c-ink-faint);
+}
+
+/* 版权条里的品牌名保持墨色，不走赭石；字形仍是行书 */
+.copy-brand {
+  color: var(--c-ink);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+}
+.copy-lic {
+  margin-left: 0.3rem;
 }
 
 /* ---------- 手机 / 桌面切换 ---------- */

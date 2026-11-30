@@ -5,15 +5,22 @@
  */
 import UiIcon from './ui-icon.vue';
 
-withDefaults(defineProps<{ modelValue: string; placeholder: string; ariaLabel?: string }>(), {
-  ariaLabel: '',
-});
+withDefaults(
+  defineProps<{
+    modelValue: string;
+    placeholder: string;
+    ariaLabel?: string;
+    /** 顶栏里用的紧凑版：矮一点、圆角小一点 */
+    dense?: boolean;
+  }>(),
+  { ariaLabel: '', dense: false },
+);
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 </script>
 
 <template>
-  <label class="search">
+  <label class="search" :class="{ dense }">
     <UiIcon name="search" size="1rem" />
     <input
       :value="modelValue"
@@ -41,6 +48,17 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 .search:focus-within {
   border-color: var(--c-accent);
   box-shadow: 0 0 0 2px var(--c-accent-soft);
+}
+
+/* 顶栏紧凑版：跟 2.1rem 的图标按钮差不多高 */
+.search.dense {
+  min-height: 2.2rem;
+  border-radius: var(--radius-s);
+  background: var(--c-bg);
+}
+.search.dense input {
+  padding: 0.2rem 0;
+  font-size: 0.88rem;
 }
 .search input {
   flex: 1;
