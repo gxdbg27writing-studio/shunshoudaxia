@@ -120,7 +120,7 @@ function decline() {
   font-family: var(--font-brand);
   font-size: 1.5rem;
   letter-spacing: 0.12em;
-  color: var(--c-ink);
+  color: var(--c-accent);
 }
 
 h1 {

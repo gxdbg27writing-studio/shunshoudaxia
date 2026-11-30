@@ -129,6 +129,7 @@ function openLink(url?: string) {
   font-family: var(--font-brand);
   font-size: 1.25rem;
   letter-spacing: 0.1em;
+  color: var(--c-accent);
 }
 .mark em {
   display: block;
