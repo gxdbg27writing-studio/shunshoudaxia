@@ -5,7 +5,7 @@
 
 export const BACKUP_SCHEMA = 'ssdx.backup';
 export const BACKUP_VERSION = 1;
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.0.1';
 
 export interface BackupPayload {
   schema: string;
