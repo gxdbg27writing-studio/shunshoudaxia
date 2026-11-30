@@ -6,6 +6,7 @@ import PageHead from '../../ui/components/page-head.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
 import { toggleLocale } from '../../i18n';
 import { SCALES, readScale, setScale, type Scale } from '../../ui/theme/scale';
+import { setTheme, theme, themes, type ThemeMode } from '../../ui/theme/theme';
 import { prefs, setGreeting } from '../../ui/theme/prefs';
 
 const { t, locale } = useI18n();
@@ -19,11 +20,15 @@ function pick(key: Scale) {
   scale.value = key;
   setScale(key);
 }
+
+function pickTheme(key: ThemeMode) {
+  setTheme(key);
+}
 </script>
 
 <template>
   <section class="page">
-    <PageHead :title="t('hub.appearance')" :subtitle="t('settings.appearanceHint')" />
+    <PageHead :title="t('hub.appearance')" />
 
     <div class="card">
       <div class="row">
@@ -41,6 +46,22 @@ function pick(key: Scale) {
         </div>
       </div>
       <p class="hint">{{ t('settings.scaleHint') }}</p>
+
+      <div class="row">
+        <span class="rl"><UiIcon name="sliders-horizontal" size="1rem" />{{ t('settings.theme') }}</span>
+        <div class="seg" role="group" :aria-label="t('settings.theme')">
+          <button
+            v-for="th in themes"
+            :key="th.key"
+            type="button"
+            :class="{ on: theme.mode === th.key }"
+            @click="pickTheme(th.key)"
+          >
+            {{ th.key === 'colorblind' ? t('settings.themeColorblind') : t('settings.themeNormal') }}
+          </button>
+        </div>
+      </div>
+      <p class="hint">{{ t('settings.themeHint') }}</p>
 
       <div class="row">
         <span class="rl"><UiIcon name="globe" size="1rem" />{{ t('settings.language') }}</span>

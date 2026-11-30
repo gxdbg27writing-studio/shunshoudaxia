@@ -251,7 +251,7 @@ function remainText(r: Row): string {
 
 <template>
   <section class="page">
-    <PageHead :title="t('shelf.title')" :subtitle="t('shelf.subtitle')" />
+    <PageHead :title="t('shelf.title')" />
 
     <div class="threshold">
       <label>
@@ -419,6 +419,7 @@ function remainText(r: Row): string {
 .threshold label {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-2);
   font-size: 0.9rem;
 }
@@ -451,7 +452,7 @@ function remainText(r: Row): string {
 /* 保质期：数字输入 + 单位下拉，两个控件拼成一行 */
 .shelf-life {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  grid-template-columns: minmax(5.5rem, 1fr) minmax(6.5rem, 7.5rem);
   gap: var(--space-2);
   min-width: 0;
 }

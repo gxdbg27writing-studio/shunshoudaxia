@@ -1,14 +1,13 @@
 <script setup lang="ts">
 /**
- * 日期换算：两个日期差多少天/周/自然年月/工作日，以及按天/周/月/年加减。
- * 全部本地计算，不联网、不写记录；和商品日期共用同一套日期内核。
+ * 日期计算：两个日期差多少天/周/自然年月/工作日，以及按天/周/月/年加减。
+ * 从原独立「日期换算」页迁移进来，1.0.3 起并入单位换算的「日期与时间」分类。
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageHead from '../../ui/components/page-head.vue';
-import UiCard from '../../ui/components/ui-card.vue';
-import UiIcon from '../../ui/components/ui-icon.vue';
-import DateField from '../../ui/components/date-field.vue';
+import UiCard from './ui-card.vue';
+import UiIcon from './ui-icon.vue';
+import DateField from './date-field.vue';
 import { addDate, dateDiff, weekdayOf, type AddUnit } from '../../core/date/calc';
 import { fmtDate, parseDate, todayParts } from '../../core/date/shelf';
 
@@ -57,9 +56,7 @@ function swap() {
 </script>
 
 <template>
-  <section class="page">
-    <PageHead :title="t('date.title')" :subtitle="t('date.subtitle')" />
-
+  <section class="date-calc">
     <UiCard>
       <h2 class="card-title">{{ t('date.diffTitle') }}</h2>
       <div class="date-row">
@@ -111,7 +108,7 @@ function swap() {
         </label>
         <label>
           <span>{{ t('date.amount') }}</span>
-          <input v-model="amount" type="number" inputmode="numeric" step="1" />
+          <input v-model="amount" type="text" inputmode="numeric" />
         </label>
         <label>
           <span>{{ t('date.unit') }}</span>
@@ -133,7 +130,7 @@ function swap() {
 </template>
 
 <style scoped>
-.page {
+.date-calc {
   display: grid;
   gap: var(--space-4);
 }
@@ -160,7 +157,7 @@ function swap() {
 .add-grid input,
 .add-grid select {
   width: 100%;
-  min-width: 0;
+  min-width: 5rem;
   min-height: 2.5rem;
   padding: 0 var(--space-2);
   border: 1px solid var(--c-line-strong);
@@ -172,8 +169,9 @@ function swap() {
 .swap {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.3rem;
   margin-bottom: 0;
   border: 1px solid var(--c-line-strong);
   border-radius: var(--radius-s);
@@ -232,7 +230,7 @@ function swap() {
 }
 .add-grid {
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr 1fr;
+  grid-template-columns: minmax(5rem, 1.2fr) minmax(5rem, 0.8fr) minmax(6rem, 1fr);
   gap: var(--space-2);
 }
 .add-result {
@@ -268,7 +266,7 @@ function swap() {
   color: var(--c-ink-soft);
   font-size: 0.82rem;
 }
-@media (max-width: 30rem) {
+@media (max-width: 32rem) {
   .date-row {
     grid-template-columns: 1fr;
   }

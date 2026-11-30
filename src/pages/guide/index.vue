@@ -35,7 +35,7 @@ const tips = computed(() => tm('guide.tips') as string[]);
 
 <template>
   <section class="page">
-    <PageHead :title="t('guide.title')" :subtitle="t('guide.lead')" />
+    <PageHead :title="t('guide.title')" />
 
     <div class="card flow">
       <h3><UiIcon name="book-open" size="1rem" />{{ t('guide.flowTitle') }}</h3>

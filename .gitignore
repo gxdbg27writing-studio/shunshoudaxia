@@ -48,3 +48,6 @@ release/
 android/keystore/
 *.jks
 *.keystore
+
+# UI 回归失败截图
+tests/ui/.artifacts/

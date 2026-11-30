@@ -4,7 +4,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import PageHead from '../../ui/components/page-head.vue';
-import BrandMark from '../../ui/components/brand-mark.vue';
+import BrandLockup from '../../ui/components/brand-lockup.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
 import { APP_VERSION, BUILD_ID, LICENSE, REPO_URL } from '../../ui/app-meta';
 import { checkUpdate } from '../../platform/update';
@@ -35,10 +35,7 @@ function openLink(url?: string) {
   <section class="page">
     <PageHead :title="t('about.title')" />
 
-    <div class="mark">
-      <BrandMark class="logo" size="3.4rem" />
-      <strong>{{ t('app.name') }}</strong>
-    </div>
+    <BrandLockup class="mark" size="3.4rem" text-size="1.7rem" />
 
     <div class="meta">
       <div class="mrow">
@@ -110,28 +107,11 @@ function openLink(url?: string) {
   gap: var(--space-4);
 }
 
-/* 品牌块居中放大（v1.0.0）：标在上、行书名在下，去掉标语 */
+/* 品牌块居中放大（1.0.3）：标与名横排，去掉纵向堆叠 */
 .mark {
   display: flex;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: 0.7rem;
   padding: var(--space-4) 0 var(--space-2);
-  text-align: center;
-}
-.logo {
-  width: 3.4rem;
-  height: 3.4rem;
-  display: block;
-}
-.mark strong {
-  display: block;
-  font-family: var(--font-brand);
-  font-size: 1.7rem;
-  line-height: 1.2;
-  letter-spacing: 0.12em;
-  color: var(--c-accent);
 }
 
 .meta {

@@ -75,6 +75,7 @@ export const StorageKeys = {
   shelfOptions: 'shelf.options',
   lastAction: 'app.lastAction',
   uiScale: 'ui.scale',
+  uiTheme: 'ui.theme',
   locale: 'ui.locale',
   uiInstallHint: 'ui.installHint',
   uiConsent: 'ui.consent',

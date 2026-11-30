@@ -89,6 +89,9 @@ if ($PSBoundParameters.ContainsKey('Version') -and $Version -ne $pkgVersion) {
 if ($pkgVersion -ne $tauriVersion -or $pkgVersion -ne $gradleVersion) {
   throw "版本号不一致：package.json=$pkgVersion / tauri=$tauriVersion / android=$gradleVersion。三处必须先统一，否则产物对不上实际"
 }
+Invoke-Step "检查六处版本一致性（含 app-meta / Cargo / PWA）" {
+  & pwsh -NoProfile -File 'scripts\check-version.ps1' -Root $root
+}
 $Version = $pkgVersion
 
 $outDir = Join-Path $root "release\$Version"
@@ -245,6 +248,13 @@ if ($Publish) {
     }
     if (Test-Path "$outDir\web\shunshoudaxia-web-$Version.zip") {
       Copy-Item "$outDir\web\shunshoudaxia-web-$Version.zip" "$pubDir\顺手大匣-手机端-通用版-$Version.zip" -Force
+    }
+    # 横向用户手册是交付物的一部分，跟版本 PDF 一起进交付目录；缺失不阻塞出包，但会提示。
+    $manualPdf = Join-Path $root "docs\user\用户使用手册-$Version.pdf"
+    if (Test-Path -LiteralPath $manualPdf) {
+      Copy-Item -LiteralPath $manualPdf -Destination "$pubDir\用户使用手册-$Version.pdf" -Force
+    } else {
+      Write-Host "提示：未找到 $manualPdf，本次交付不含用户手册" -ForegroundColor Yellow
     }
     # 交付目录是扁平的，校验和也必须按实际文件名重写，不能带 release 子目录
     $pubLines = Get-ChildItem -LiteralPath $pubDir -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } |

@@ -70,7 +70,8 @@ function onInput(e: Event) {
 }
 
 .btn {
-  flex: 0 0 2.2rem;
+  flex: 0 0 2.5rem;
+  min-width: 2.5rem;
   border: 0;
   background: var(--c-surface-2);
   color: var(--c-ink-soft);
@@ -95,9 +96,9 @@ function onInput(e: Event) {
 }
 
 input {
-  flex: 1 1 auto;
-  min-width: 0;
-  width: 3.6rem;
+  flex: 1 1 4.5rem;
+  min-width: 4.5rem;
+  width: auto;
   border: 0;
   border-left: 1px solid var(--c-line);
   border-right: 1px solid var(--c-line);

@@ -73,7 +73,7 @@ function stamp(n: Note): string {
 
 <template>
   <section class="page">
-    <PageHead :title="t('notes.title')" :subtitle="t('notes.subtitle')" />
+    <PageHead :title="t('notes.title')" />
 
     <div class="compose">
       <input v-model="draft.title" type="text" :placeholder="t('notes.titlePlaceholder')" />
@@ -236,15 +236,15 @@ function stamp(n: Note): string {
 
 .del {
   flex: 0 0 auto;
-  width: 1.6rem;
-  height: 1.6rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border: 0;
   background: none;
   display: grid;
   place-items: center;
   color: var(--c-ink-faint);
   cursor: pointer;
-  padding: 0;
+  padding: 0.3rem;
 }
 .del img {
   width: 0.9rem;

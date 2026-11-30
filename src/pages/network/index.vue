@@ -46,7 +46,7 @@ async function updateAll() {
 
 <template>
   <section class="page">
-    <PageHead :title="t('network.title')" :subtitle="t('network.subtitle')" />
+    <PageHead :title="t('network.title')" />
 
     <div class="card">
       <div class="card-head">

@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>顺手大匣 1.0.3 用户使用手册</title>
+<style>
+  @font-face { font-family: "WenKai"; src: url("./fonts/wenkai-lite.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Brand"; src: url("./fonts/brand-xingshu.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+  /* A4 横向：左右两栏，图片按栏宽缩放，不跨页裁切 */
+  @page { size: A4 landscape; margin: 10mm 12mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "WenKai", "Microsoft YaHei", sans-serif;
+    color: #3c2f24;
+    background: #fffdf8;
+    font-size: 10pt;
+    line-height: 1.65;
+  }
+  .page { page-break-after: always; break-after: page; width: 273mm; min-height: 188mm; position: relative; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+
+  /* 封面 */
+  .cover {
+    height: 188mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fbf3e6;
+    border: 1px solid #e7d3b8;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before { content: ""; position: absolute; inset: 8mm; border: 1px solid rgba(169, 85, 31, 0.22); }
+  .cover-inner { position: relative; z-index: 1; text-align: center; }
+  .brandline { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 7mm; }
+  .brandline img { width: 24mm; height: 24mm; display: block; }
+  .brandline h1 {
+    font-family: "Brand", "WenKai", serif;
+    font-size: 40pt;
+    line-height: 1;
+    color: #a9551f;
+    margin: 0;
+    letter-spacing: 3mm;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  .cover .sub { font-size: 14pt; color: #6b5a49; letter-spacing: 4mm; margin: 12mm 0 0; }
+  .cover .rule { width: 38mm; height: 1px; background: #c57a3d; margin: 8mm auto; }
+  .cover .ver { font-size: 9pt; color: #8d7a66; letter-spacing: 1mm; margin: 0; }
+  .cover .tags { margin-top: 7mm; font-size: 9pt; color: #7d6b59; letter-spacing: 1mm; }
+  .cover .note { position: absolute; bottom: 13mm; width: 100%; text-align: center; font-size: 8pt; color: #8d7a66; }
+
+  .runhead { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #e7d3b8; padding-bottom: 2mm; margin-bottom: 5mm; }
+  .runhead .kick { font-size: 8pt; color: #a9551f; letter-spacing: 1.4mm; }
+  .runhead .pno { font-size: 8pt; color: #9b8873; letter-spacing: 1mm; }
+
+  h2 { font-size: 18pt; color: #a9551f; margin: 0 0 3mm; line-height: 1.25; }
+  .lead { font-size: 9.2pt; color: #7d6b59; margin: 0 0 4mm; }
+  h3 { font-size: 11pt; margin: 4mm 0 1.5mm; color: #7a4a2a; }
+  p { margin: 0 0 2.2mm; orphans: 2; widows: 2; }
+  .num { color: #a9551f; font-weight: bold; }
+
+  .cols { display: grid; grid-template-columns: 1.06fr 0.94fr; gap: 9mm; align-items: start; }
+  .cols.equal { grid-template-columns: 1fr 1fr; }
+  .cols.narrow { grid-template-columns: 0.86fr 1.14fr; }
+
+  .toc ol { margin: 1mm 0 0; padding-left: 8mm; list-style-position: outside; }
+  .toc li { margin-bottom: 2.6mm; font-size: 10pt; }
+  .toc .pg { float: right; color: #9b8873; font-size: 9pt; }
+
+  figure { margin: 1.5mm 0 2.5mm; page-break-inside: avoid; break-inside: avoid; text-align: center; }
+  figure img { display: block; margin: 0 auto; max-width: 100%; height: auto; border: 1px solid #e7d3b8; background: #fffdf8; }
+  figure.mobile img { width: 54mm; }
+  figure.mobile.small img { width: 45mm; }
+  figure.desktop img { width: 100mm; }
+  figcaption { font-size: 7.5pt; color: #8d7a66; margin-top: 1.2mm; }
+  .imgrow { display: flex; gap: 4mm; justify-content: center; align-items: flex-start; }
+  .imgrow figure { flex: 0 0 auto; }
+  .imgrow figure.mobile img { width: 43mm; }
+
+  .steps { margin: 0 0 2mm; padding-left: 5mm; }
+  .steps li { margin-bottom: 1.6mm; }
+
+  .tip, .warn { padding: 2.2mm 3mm; font-size: 8.4pt; margin: 2.5mm 0 3mm; page-break-inside: avoid; }
+  .tip { background: #f7ead8; border-left: 3px solid #c57a3d; color: #6b4a2f; }
+  .warn { background: #f9e7e2; border-left: 3px solid #b4472c; color: #7a3a29; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8pt; margin: 1.5mm 0 3mm; }
+  th, td { border: 1px solid #e7d3b8; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #f7ead8; color: #7a4a2a; font-weight: normal; }
+  td.cat { width: 16%; white-space: nowrap; }
+  .nowrap { white-space: nowrap; }
+
+  .stat { display: flex; gap: 3mm; margin: 2mm 0 3mm; }
+  .stat div { flex: 1; border: 1px solid #e7d3b8; background: #fbf6ec; padding: 2mm; }
+  .stat b { display: block; font-size: 14pt; color: #a9551f; font-weight: 400; line-height: 1.2; }
+  .stat span { font-size: 7.5pt; color: #8d7a66; }
+
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid #e7d3b8; padding-top: 1.5mm; font-size: 7.5pt; color: #9b8873; display: flex; justify-content: space-between; }
+  .kicker { font-size: 8pt; color: #a9551f; letter-spacing: 1.6mm; margin-bottom: 1.5mm; }
+  .badge { display: inline-block; border: 1px solid #d8bfa0; color: #8a5a35; padding: 0.6mm 1.8mm; font-size: 7.5pt; margin-right: 1mm; }
+</style>
+</head>
+<body>
+
+<!-- 01 封面 -->
+<section class="page cover">
+  <div class="cover-inner">
+    <div class="brandline">
+      <img src="./images/logo.svg" alt="顺手大匣图形标" />
+      <h1>顺手大匣</h1>
+    </div>
+    <p class="sub">用户使用手册</p>
+    <div class="rule"></div>
+    <p class="ver">版本 1.0.3　·　2026-12-01</p>
+    <p class="tags">Windows · Android · 网页 / PWA</p>
+  </div>
+  <p class="note">本手册截图取自 1.0.3 界面；横排 A4，方便屏幕阅读与打印装订</p>
+</section>
+
+<!-- 02 目录 / 安装 -->
+<section class="page">
+  <div class="runhead"><span class="kick">SHUNSHOU DAXIA · MANUAL</span><span class="pno">02 / 16</span></div>
+  <div class="cols narrow">
+    <div>
+      <p class="kicker">先看这里</p>
+      <h2>三分钟找到你要的工具</h2>
+      <p class="lead">顺手大匣是一只离线工具匣：商品日期、单位换算、记事本三件常用工具，数据只放在你自己的设备上。1.0.3 把单位、主题、输入与日期面板做了一轮收口。</p>
+      <div class="toc">
+        <ol>
+          <li>三分钟上手 <span class="pg">P3</span></li>
+          <li>商品日期：算到期、看临期 <span class="pg">P4</span></li>
+          <li>单位换算：10 类生活单位 <span class="pg">P5</span></li>
+          <li>生活单位怎么认 <span class="pg">P6</span></li>
+          <li>数字量级与中文读法 <span class="pg">P7</span></li>
+          <li>日期与时间、日期计算 <span class="pg">P8</span></li>
+          <li>速度、电量与单价 <span class="pg">P9</span></li>
+          <li>货币换算与本地汇率 <span class="pg">P10</span></li>
+          <li>记事本：随手写、自动保存 <span class="pg">P11</span></li>
+          <li>主题、外观与色盲关怀 <span class="pg">P12</span></li>
+          <li>数据、联网与操作记录 <span class="pg">P13</span></li>
+          <li>桌面端与手机端 <span class="pg">P14</span></li>
+          <li>隐私说明与常见问题 <span class="pg">P15</span></li>
+          <li>1.0.3 版本说明 <span class="pg">P16</span></li>
+        </ol>
+      </div>
+    </div>
+    <div>
+      <h3>三种安装方式</h3>
+      <table>
+        <tr><th>平台</th><th>文件</th><th>怎么用</th></tr>
+        <tr><td>Windows</td><td><code>.exe</code> / <code>.msi</code> / 便携 <code>.zip</code></td><td>安装版双击安装；便携版解压后直接运行，不写注册表</td></tr>
+        <tr><td>Android</td><td><code>.apk</code></td><td>传到手机后点击安装，首次需允许「安装未知来源应用」</td></tr>
+        <tr><td>网页 / PWA</td><td>浏览器打开站点</td><td>可「添加到主屏幕」，离线也能打开已缓存的界面</td></tr>
+      </table>
+      <div class="tip">升级不会清掉已有数据，卸载才会。重要清单建议先在「设置 → 数据备份」里导出一次。</div>
+      <h3>本手册怎么读</h3>
+      <p>左边是操作步骤，右边是当前界面；手机图按 550px 宽截取，桌面图按 1280px 宽截取。图上标出的名称与 app 内文字一致，照着点即可。</p>
+      <p class="badge">离线优先</p><p class="badge">无账号</p><p class="badge">无广告</p>
+    </div>
+  </div>
+  <div class="foot"><span>顺手大匣 · 用户使用手册</span><span>1.0.3</span></div>
+</section>
+
+<!-- 03 上手 -->
+<section class="page">
+  <div class="runhead"><span class="kick">01 · 三分钟上手</span><span class="pno">03 / 16</span></div>
+  <div class="cols">
+    <div>
+      <h2>首页就是全部入口</h2>
+      <p>打开应用先看到问候语和「现在能用」的三张卡片：商品日期、单位换算、记事本。顶部搜索框可以直接按名字找功能，不必记菜单路径。</p>
+      <ol class="steps">
+        <li><span class="num">①</span> 在顶部搜索框输入「日期」「换算」「记事」，列表会即时过滤。</li>
+        <li><span class="num">②</span> 点卡片进入工具；手机点左上角胶囊返回，或底栏「首页」回到这里。</li>
+        <li><span class="num">③</span> 最近用过的一次会出现在问候语下方，点一下就能回到那个工具。</li>
+        <li><span class="num">④</span> 标着「即将推出」的卡片也可以点，会说明这个功能将来做什么。</li>
+      </ol>
+      <div class="tip">问候语跟着本机时间自动换，不需要手动刷新。手机底栏只有「首页 / 设置」，工具页靠左上角胶囊回退。</div>
+      <h3>页面第一行不再堆说明</h3>
+      <p>1.0.3 去掉了每页标题下的长副标题，只保留屏幕阅读器可读的隐藏标题。功能越多，页面越清爽；需要说明时放进卡片或页脚。</p>
+    </div>
+    <div>
+      <figure class="mobile"><img src="./images/01-手机-首页.png" alt="手机首页" /><figcaption>手机首页：搜索、问候、三张可用卡片</figcaption></figure>
+      <figure class="desktop"><img src="./images/16-桌面-首页.png" alt="桌面首页" /><figcaption>桌面首页：左侧菜单、顶部搜索与齿轮</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 04 商品日期 -->
+<section class="page">
+  <div class="runhead"><span class="kick">02 · 商品日期</span><span class="pno">04 / 16</span></div>
+  <div class="cols">
+    <div>
+      <h2>算到期日，提前知道临期</h2>
+      <p>适合牛奶、酱料、药品这类有保质期的日用品。填商品名、生产日期和保质期，到期日会自动算出来；也可以直接填包装上的到期日。</p>
+      <ol class="steps">
+        <li>先设「临期 ≤ N 天」，决定提前多少天判临期；不填就不判临期。</li>
+        <li>填商品名（例如「牛奶」）、生产日期，再填保质期：<code>21天</code>、<code>6个月</code>、<code>1年</code> 都认。</li>
+        <li>包装直接印了到期日，点「有到期日？」改填到期日，跳过保质期换算。</li>
+        <li>点「加入」，表格按「过期 → 今日到期 → 临期 → 正常」排序，状态用色点标出。</li>
+      </ol>
+      <h3>状态怎么判</h3>
+      <table>
+        <tr><th>状态</th><th>含义</th><th>建议</th></tr>
+        <tr><td>过期</td><td>到期日已经过去</td><td>别再吃，尽快处理</td></tr>
+        <tr><td>今日到期</td><td>到期日就是今天</td><td>今天用完或扔掉</td></tr>
+        <tr><td>临期</td><td>剩余天数 ≤ 你设的阈值</td><td>优先安排吃掉</td></tr>
+        <tr><td>正常</td><td>离到期还早</td><td>按正常顺序用</td></tr>
+      </table>
+      <div class="tip">一次有很多商品时，用「批量粘贴」：一行一条，格式是「商品名 生产日期 保质期」；认不出的行会单独说明原因。</div>
+    </div>
+    <div>
+      <figure class="mobile"><img src="./images/02-手机-商品日期.png" alt="商品日期" /><figcaption>550px 宽手机视图：阈值、表单、排序与状态点</figcaption></figure>
+      <p class="lead">表格按剩余天数从少到多排列：过期在最上，正常在最下；右侧状态点用红、橙、绿区分。</p>
+    </div>
+  </div>
+  <div class="foot"><span>02 · 商品日期</span><span>04 / 16</span></div>
+</section>
+
+<!-- 05 单位总览 -->
+<section class="page">
+  <div class="runhead"><span class="kick">03 · 单位换算</span><span class="pno">05 / 16</span></div>
+  <h2>10 类生活单位，中文名和符号一起显示</h2>
+  <p class="lead">选类别、填数值、点来源单位，下面整张表列出换成每个单位的结果。1.0.3 把国内不常用的英制单位收起来，换成菜场、厨房、家里能碰到的单位；每个单位同时显示中文名与符号，如「公斤 (kg)」「碗 (约250mL)」。</p>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>类别</th><th>包含单位</th><th>口径提要</th></tr>
+        <tr><td class="cat">重量</td><td>吨、公斤、担、斤、两、钱、克、毫克</td><td>1 担 = 100 斤 = 50 公斤；1 斤 = 500 克，1 两 = 50 克</td></tr>
+        <tr><td class="cat">长度</td><td>公里、里、米、分米、尺、寸、厘米、毫米</td><td>1 尺 = 1/3 米，1 寸 = 1/30 米，1 里 = 500 米</td></tr>
+        <tr><td class="cat">面积</td><td>平方公里、公顷、亩、分、平方米、平方分米、平方厘米</td><td>1 公顷 = 15 亩，1 亩 = 666.67 平方米</td></tr>
+        <tr><td class="cat">体积容量</td><td>立方米、吨水、斗、升、分升、碗、杯、汤匙、茶匙、毫升</td><td>1 吨水 = 1 立方米；1 斗 = 10 升；碗≈250mL、杯≈240mL、汤匙≈15mL、茶匙≈5mL</td></tr>
+        <tr><td class="cat">日期与时间</td><td>年、月、周、天、时、分、秒、毫秒</td><td>时长按 1 年 = 365 天、1 月 = 30 天估算；另有「日期计算」子模式</td></tr>
+        <tr><td class="cat">速度</td><td>公里/小时、公里/分钟、米/秒、米/分钟</td><td>开车、跑步、骑车常用口径</td></tr>
+        <tr><td class="cat">电量</td><td>度 (kWh)、兆瓦时、瓦时</td><td>1 度 = 1 千瓦时；电费单上的「度」</td></tr>
+        <tr><td class="cat">单价</td><td>元/公斤、元/斤、元/半斤、元/两、元/克</td><td>反着算：份量越大单价越低</td></tr>
+        <tr><td class="cat">数字</td><td>个、十、百、千、万、十万、百万、千万、亿、十亿……千万亿</td><td>可读 15 位整数，见 P7</td></tr>
+        <tr><td class="cat">货币</td><td>人民币、美元、港币、澳门元、新台币、欧元、英镑、日元、韩元、泰铢、新加坡元、林吉特、越南盾、澳元、加元、瑞士法郎</td><td>以人民币为基准，只读本地汇率</td></tr>
+      </table>
+      <div class="tip">加减按钮的步长跟着单位量级走：斤是 0.5，克是 50，日元是 100；不用一下一下点到手酸。</div>
+    </div>
+    <div>
+      <figure class="mobile"><img src="./images/03-手机-换算重量.png" alt="重量换算" /><figcaption>重量：1 斤 = 500 克 = 10 两；符号与中文名同显</figcaption></figure>
+      
+    </div>
+  </div>
+  <div class="foot"><span>03 · 单位换算</span><span>05 / 16</span></div>
+</section>
+
+<!-- 06 生活单位 -->
+<section class="page">
+  <div class="runhead"><span class="kick">04 · 生活单位</span><span class="pno">06 / 16</span></div>
+  <div class="cols">
+    <div>
+      <h2>菜场、厨房、水电，都能对上</h2>
+      <p>这一版不收英制加仑、磅、盎司、英寸、英尺、英里、码这些国内日常生活基本用不到的单位；保留的是买菜、做饭、看水电表会遇到的量。</p>
+      <h3>重量：担、斤、两、钱</h3>
+      <p>1 担 = 100 斤 = 50 公斤；1 斤 = 500 克；1 两 = 50 克；1 钱 = 5 克。买米、买肉、抓中药都能用。</p>
+      <h3>长度：里、尺、寸</h3>
+      <p>1 里 = 500 米；1 尺 = 1/3 米；1 寸 = 1/30 米。装修量家具、买布、看宅基地面积都能对上。</p>
+      <h3>面积：亩、分</h3>
+      <p>1 公顷 = 15 亩；1 亩 = 10000/15 平方米 ≈ 666.67 平方米；1 亩 = 10 分。农村土地、院子、菜地常用。</p>
+      <h3>体积容量：斗、碗、杯、汤匙、茶匙</h3>
+      <p>1 斗 = 10 升；1 吨水 = 1 立方米。碗按约 250 毫升、杯按约 240 毫升、汤匙约 15 毫升、茶匙约 5 毫升估算，是家用近似值，不是精确量具。</p>
+      <div class="tip">单位名后面括号里是符号或近似口径；符号与中文名相同的市制单位（斤、两、钱、尺、寸、里、担、斗）不会重复显示成「斤 (斤)」。</div>
+    </div>
+    <div>
+      <div class="stat">
+        <div><b>1 担</b><span>100 斤 / 50 公斤</span></div>
+        <div><b>1 亩</b><span>666.67 平方米 / 10 分</span></div>
+        <div><b>1 斗</b><span>10 升</span></div>
+      </div>
+      <figure class="mobile"><img src="./images/04-手机-换算体积容量.png" alt="厨房容量" /><figcaption>1 杯 ≈ 240mL；一桌菜不用再拿量杯换算</figcaption></figure>
+      <h3>水电与速度</h3>
+      <p>电量用「度 (kWh)」看电表；速度用「公里/小时 (km/h)」看车速，也能换「米/秒 (m/s)」看跑步配速。这两类见下一页。</p>
+    </div>
+  </div>
+  <div class="foot"><span>04 · 生活单位</span><span>06 / 16</span></div>
+</section>
+
+<!-- 07 数字 -->
+<section class="page">
+  <div class="runhead"><span class="kick">05 · 数字量级</span><span class="pno">07 / 16</span></div>
+  <div class="cols">
+    <div>
+      <h2>10 位数是什么，直接读出来</h2>
+      <p>数字模式不按千位分组硬算，而是告诉你三件事：这是几位数、最高位是什么位、中文怎么读。比如 <code>1234567890</code> 是 10 位数，最高位是「十亿位」，读作「十二亿三千四百五十六万七千八百九十」。</p>
+      <table>
+        <tr><th>位数</th><th>例子</th><th>最高位</th></tr>
+        <tr><td>5 位</td><td>12,345</td><td>万位</td></tr>
+        <tr><td>8 位</td><td>12,345,678</td><td>千万位</td></tr>
+        <tr><td>10 位</td><td>1,234,567,890</td><td>十亿位</td></tr>
+        <tr><td>12 位</td><td>123,456,789,012</td><td>千亿位</td></tr>
+        <tr><td>15 位</td><td>123,456,789,012,345</td><td>千万亿位</td></tr>
+      </table>
+      <p>数字单位从「个、十、百、千、万」一直排到「千万亿」；结果表会把同一个数换成每个量级，10 位数不会再缩成科学计数法。</p>
+      <div class="tip">支持前导零（如 000123 按 123 读），拒绝小数、负数和超过 15 位的整数；15 位以内保证读法完整。</div>
+    </div>
+    <div>
+      <figure class="mobile"><img src="./images/05-手机-数字10位.png" alt="数字 10 位读法" /><figcaption>输入 1234567890，顶部直接给位数、最高位与读法</figcaption></figure>
+      <h3>超大数值先问一句</h3>
+      <p>超过日常参考范围时，页面会先给黄色提醒，问「继续计算 / 返回修改」；超过硬上限直接拒绝，不生成离谱结果。</p>
+      <div class="warn">单位换算只供日常生活参考，不用于计价、结算、工程或交易；碗/杯/勺容量是近似值。汇率只用于估算，实际成交价以银行或支付平台为准。</div>
+    </div>
+  </div>
+  <div class="foot"><span>05 · 数字量级</span><span>07 / 16</span></div>
+</section>
+
+<!-- 08 日期时间 -->
+<section class="page">
+  <div class="runhead"><span class="kick">06 · 日期与时间</span><span class="pno">08 / 16</span></div>
+  <div class="cols">
+    <div>
+      <h2>时长换算与日期计算，合在一页</h2>
+      <p>原来的独立日期页已经并进「单位换算 → 日期与时间」，下面有两个子模式：</p>
+      <ol class="steps">
+        <li><strong>时长换算</strong>：年、月、周、天、时、分、秒、毫秒互换；时长口径按 1 年 = 365 天、1 月 = 30 天估算。</li>
+        <li><strong>日期计算</strong>：算两个日期相差多少天/周/自然年月/工作日，也能从基准日期加减 N 天、周、月、年。</li>
+      </ol>
+      <p>日期计算按自然日算，起始日计入、结束日不计入；工作日只算周一到周五，暂不扣法定节假日。跨度超过 100 年不再计算。</p>
+      <div class="tip">旧链接 <code>#/date</code> 会自动跳到「日期与时间」，收藏夹里的旧地址不会失效。</div>
+      <h3>Android 日期面板</h3>
+      <p>1.0.3 给 Android 系统日期选择器配了纸色底与深色文字，浅色主题下标题不再白字看不见。个别机型若仍强制系统白字，以应用内日期输入为准。</p>
+    </div>
+    <div>
+      <div class="imgrow">
+        <figure class="mobile small"><img src="./images/06-手机-日期与时间.png" alt="时长换算" /><figcaption>时长换算：8 个时间单位</figcaption></figure>
+        <figure class="mobile small"><img src="./images/07-手机-日期计算.png" alt="日期计算" /><figcaption>日期计算：相差多少 + 日期加减</figcaption></figure>
+      </div>
+      <p class="lead">两套子模式共用同一个「日期与时间」分类，不额外占菜单。</p>
+    </div>
+  </div>
+  <div class="foot"><span>06 · 日期与时间</span><span>08 / 16</span></div>
+</section>
+
+<!-- 09 速度电量单价 -->
+<section class="page">
+  <div class="runhead"><span class="kick">07 · 速度 / 电量 / 单价</span><span class="pno">09 / 16</span></div>
+  <div class="cols">
+    <div>
+      <h2>出门、看表、比价</h2>
+      <h3>速度</h3>
+      <p>公里/小时、公里/分钟、米/秒、米/分钟四种。高速上的 120 km/h 换成 33.33 m/s；跑步配速也能从 km/h 换到 m/s。</p>
+      <div class="imgrow">
+        <figure class="mobile small"><img src="./images/08-手机-速度.png" alt="速度换算" /><figcaption>速度：开车与跑步常用单位</figcaption></figure>
+        <figure class="mobile small"><img src="./images/09-手机-电量.png" alt="电量换算" /><figcaption>电量：度、兆瓦时、瓦时</figcaption></figure>
+        <figure class="mobile small"><img src="./images/09b-手机-单价.png" alt="单价换算" /><figcaption>单价：元/斤基准，反着算</figcaption></figure>
+      </div>
+      <h3>电量</h3>
+      <p>「度」就是千瓦时 (kWh)；1 度 = 1 千瓦时。兆瓦时用于大用电，瓦时用于小电器。看电费单、算充电量够用。</p>
+    </div>
+    <div>
+      <h3>单价：反着算才不吃亏</h3>
+      <p>超市标「元/公斤」，菜场标「元/斤」，零食标「元/半斤」——单价类把同一商品按不同份量对齐。份量越大，单价越低；份量越小，单价越高。</p>
+      <table>
+        <tr><th>标价</th><th>含义</th><th>对比</th></tr>
+        <tr><td>10 元/公斤</td><td>1 公斤 10 元</td><td>5 元/斤</td></tr>
+        <tr><td>6 元/斤</td><td>1 斤 6 元</td><td>12 元/公斤</td></tr>
+        <tr><td>3.5 元/半斤</td><td>半斤 3.5 元</td><td>7 元/斤 = 14 元/公斤</td></tr>
+        <tr><td>0.5 元/两</td><td>1 两 0.5 元</td><td>5 元/斤 = 10 元/公斤</td></tr>
+      </table>
+      <div class="tip">单价换算不用于结算，只帮你快速判断哪个包装更划算；称重误差、包装损耗另算。</div>
+      <div class="warn">所有换算结果都只供日常参考。涉及钱、工程、医疗剂量时，请用经过校准的量具或让专业人员复核。</div>
+    </div>
+  </div>
+  <div class="foot"><span>07 · 速度 / 电量 / 单价</span><span>09 / 16</span></div>
+</section>
+
+<!-- 10 货币 -->
+<section class="page">
+  <div class="runhead"><span class="kick">08 · 货币</span><span class="pno">10 / 16</span></div>
+  <div class="cols">
+    <div>
+      <h2>16 种货币，只读本地汇率</h2>
+      <p>换算页不再自动联网。进入「货币」看到的是上次在「设置 → 联网数据更新」拉到的本地汇率；没更新过就用内置参考值，界面会写明来源。</p>
+      <table>
+        <tr><th>场景</th><th>显示</th></tr>
+        <tr><td>没有联网更新过</td><td>未联网，使用内置参考汇率</td></tr>
+        <tr><td>有本地缓存且未过期</td><td>使用本地缓存 + 更新时间</td></tr>
+        <tr><td>缓存过期</td><td>缓存已过期，请到设置页更新</td></tr>
+        <tr><td>刚联网更新成功</td><td>最近联网获取 + 更新时间</td></tr>
+      </table>
+      <p>币种 16 个：人民币、美元、港币、澳门元、新台币、欧元、英镑、日元、韩元、泰铢、新加坡元、林吉特、越南盾、澳元、加元、瑞士法郎。旧版本缓存里的低频币种不会再显示成未知代码。</p>
+      <div class="tip">汇率只用于估算；银行牌价含点差和手续费，实际成交价以银行或支付平台为准。</div>
+    </div>
+    <div>
+      <figure class="mobile"><img src="./images/10-手机-货币.png" alt="货币换算" /><figcaption>货币：来源、更新时间与「去设置更新」按钮</figcaption></figure>
+      <h3>怎么更新</h3>
+      <p>设置 → 联网数据更新 → 「更新全部联网」。成功后回换算页直接读新值；失败就继续用缓存或内置值，不会卡住页面。</p>
+    </div>
+  </div>
+  <div class="foot"><span>08 · 货币</span><span>10 / 16</span></div>
+</section>
+
+<!-- 11 记事本 -->
+<section class="page">
+  <div class="runhead"><span class="kick">09 · 记事本</span><span class="pno">11 / 16</span></div>
+  <div class="cols">
+    <div>
+      <h2>随手记几笔，改完自动保存</h2>
+      <ol class="steps">
+        <li>标题可以不填，正文想到什么写什么，停下输入就自动保存。</li>
+        <li>点「记一笔」新建下一条；已有笔记在下面列表里，点开继续改。</li>
+        <li>「找笔记」按标题和正文搜索，不区分大小写。</li>
+        <li>删除是单条删除，删前会再确认一次，删除后无法恢复。</li>
+      </ol>
+      <div class="warn">记事本只存在本机。换设备、卸载、清空浏览器数据都会丢；重要的内容请用「设置 → 数据备份」导出。</div>
+      <h3>适合放什么</h3>
+      <p>采购清单、电话、地址、临时账号、会议上的一句话。不要放密码、身份证号、银行卡号这类敏感信息；应用没有账号体系，也没有云端加密库。</p>
+    </div>
+    <div>
+      <figure class="mobile"><img src="./images/11-手机-记事本.png" alt="记事本" /><figcaption>记事本：标题可空，正文自动保存，单条删除</figcaption></figure>
+    </div>
+  </div>
+  <div class="foot"><span>09 · 记事本</span><span>11 / 16</span></div>
+</section>
+
+<!-- 12 主题 -->
+<section class="page">
+  <div class="runhead"><span class="kick">10 · 主题与外观</span><span class="pno">12 / 16</span></div>
+  <div class="cols">
+    <div>
+      <h2>标准主题 / 色盲关怀，随时切</h2>
+      <p>设置页顶部新增「主题」卡片，外观页也有同一组「标准主题 / 色盲关怀」分段控件。切换立即生效，并记住在这台设备上，下次打开还是这个主题。</p>
+      <table>
+        <tr><th>主题</th><th>配色</th><th>适合</th></tr>
+        <tr><td>标准主题</td><td>暖纸墨色，棕红强调</td><td>日常阅读</td></tr>
+        <tr><td>色盲关怀</td><td>蓝、青、橙、紫红，不靠红绿</td><td>红绿色觉差异、强光下看状态</td></tr>
+      </table>
+      <p>色盲主题不是简单换一个主色：成功/临期/过期等状态色也一起换成蓝橙紫红，正文与提示保持对比度，避免只靠颜色区分。</p>
+      <div class="tip">主题只影响界面颜色，不影响数据、排序和提醒规则；切回标准主题不会丢任何记录。</div>
+      <h3>字体大小</h3>
+      <p>外观页可选小 / 中 / 大三档，只影响这台设备；调大后标题、表格与按钮文字一起放大。</p>
+    </div>
+    <div>
+      <div class="imgrow">
+        <figure class="mobile small"><img src="./images/12-手机-设置.png" alt="标准主题设置" /><figcaption>标准主题</figcaption></figure>
+        <figure class="mobile small"><img src="./images/13-手机-设置-色盲.png" alt="色盲主题设置" /><figcaption>色盲关怀</figcaption></figure>
+      </div>
+      
+    </div>
+  </div>
+  <div class="foot"><span>10 · 主题与外观</span><span>12 / 16</span></div>
+</section>
+
+<!-- 13 数据/联网/记录 -->
+<section class="page">
+  <div class="runhead"><span class="kick">11 · 数据与记录</span><span class="pno">13 / 16</span></div>
+  <div class="cols equal">
+    <div>
+      <h2>数据备份与恢复</h2>
+      <p>「设置 → 数据备份」导出会生成一个 JSON 文件，包含商品日期、记事、设置与操作记录；导入时按文件内容恢复。换设备就靠它搬数据。</p>
+      <ol class="steps">
+        <li>旧设备：导出全部数据，把 JSON 传到新设备。</li>
+        <li>新设备：同一页选择文件，确认导入。</li>
+        <li>导入会覆盖当前数据，导入前先导出一次旧的。</li>
+      </ol>
+      <div class="warn">「清空全部数据」不可撤销，执行前先导出。卸载也会清掉应用沙箱，自己导出的 JSON 不受影响。</div>
+      <h3>操作记录</h3>
+      <p>每次用工具都会留一条「时间 + 做了什么」，最多保留最近 100 条；点一条直接回到对应工具。清空记录只清记录，不动商品日期、笔记等实际数据。</p>
+    </div>
+    <div>
+      <h2>联网只有汇率</h2>
+      <p>应用没有账号、没有云端、没有统计埋点。唯一联网点是货币汇率：在「设置 → 联网数据更新」手动点一次，才会请求公开汇率接口。</p>
+      <table>
+        <tr><th>项目</th><th>说明</th></tr>
+        <tr><td>请求时机</td><td>只在设置页手动点「更新全部联网」</td></tr>
+        <tr><td>发出内容</td><td>只请求公开汇率，不上传商品、记事、设置</td></tr>
+        <tr><td>失败降级</td><td>用本地缓存；没有缓存就用内置参考值</td></tr>
+        <tr><td>关闭方式</td><td>不点更新即可；换算页本身不联网</td></tr>
+      </table>
+      <h3>检查更新</h3>
+      <p>「关于 → 检查更新」只在你手动点击时访问 GitHub，发送当前版本与系统类型，不点就不请求。</p>
+      <div class="tip">完整清单见应用内「隐私政策」与「第三方服务」，与仓库 <code>docs/user/</code> 下的 Markdown 同源。</div>
+    </div>
+  </div>
+  <div class="foot"><span>11 · 数据与记录</span><span>13 / 16</span></div>
+</section>
+
+<!-- 14 桌面端 -->
+<section class="page">
+  <div class="runhead"><span class="kick">12 · 桌面端</span><span class="pno">14 / 16</span></div>
+  <h2>桌面和手机，是两套顺手的版式</h2>
+  <div class="cols">
+    <div>
+      <p>同一份数据，桌面按后台工作台排：左侧菜单、顶部搜索与齿轮、页面历史标签；手机按日常 App 排：顶部标题 + 返回/首页胶囊、底部「首页 / 设置」。</p>
+      <table>
+        <tr><th>位置</th><th>桌面端</th><th>手机端</th></tr>
+        <tr><td>功能入口</td><td>左侧菜单 + 顶部搜索</td><td>首页卡片 + 顶部搜索（仅首页）</td></tr>
+        <tr><td>设置</td><td>顶栏右侧齿轮</td><td>底部「设置」</td></tr>
+        <tr><td>页面切换</td><td>历史标签，最多 8 枚</td><td>返回/首页胶囊 + 底栏首页</td></tr>
+        <tr><td>结果表</td><td>两列并排</td><td>单列，向下滚</td></tr>
+        <tr><td>版权条</td><td>窗口底部常驻</td><td>不显示，把空间留给内容</td></tr>
+      </table>
+      <h3>关于页品牌横排</h3>
+      <p>应用内 logo 与「顺手大匣」统一横排，侧栏、首启页、关于页与这份手册封面同款；关于页版本号显示 1.0.3。</p>
+    </div>
+    <div>
+      <figure class="desktop"><img src="./images/17-桌面-长度.png" alt="桌面换算" /><figcaption>1280px 桌面：10 类分类一行排开，长度结果两列</figcaption></figure>
+      <figure class="desktop"><img src="./images/19-桌面-关于.png" alt="桌面关于页" /><figcaption>关于页：横排品牌、版本、许可证、源码与检查更新</figcaption></figure>
+    </div>
+  </div>
+  <div class="foot"><span>12 · 桌面端</span><span>14 / 16</span></div>
+</section>
+
+<!-- 15 隐私/FAQ -->
+<section class="page">
+  <div class="runhead"><span class="kick">13 · 隐私与常见问题</span><span class="pno">15 / 16</span></div>
+  <div class="cols equal">
+    <div>
+      <h2>数据在哪，什么时候联网</h2>
+      <p>默认不出设备：商品日期、记事、设置、操作记录都写在本机应用数据目录，没有账号、没有云端、没有统计埋点。</p>
+      <table>
+        <tr><th>联网点</th><th>什么时候</th><th>发什么</th></tr>
+        <tr><td>公开汇率接口</td><td>设置页手动更新</td><td>只请求汇率，不发本地数据</td></tr>
+        <tr><td>GitHub 检查更新</td><td>关于页手动点击</td><td>当前版本号与系统类型</td></tr>
+      </table>
+      <div class="tip">卸载即删：桌面卸载会移除应用数据目录，Android 卸载会清掉应用沙箱；卸载前请自行导出备份。</div>
+      <h3>为什么换算页不自动联网？</h3>
+      <p>1.0.2 起汇率改成设置页手动更新，避免打开工具就发请求。换算页只读本地值，没网也能算。</p>
+    </div>
+    <div>
+      <h2>几件常被问的事</h2>
+      <h3>换了手机，数据怎么搬？</h3>
+      <p>旧机「设置 → 数据备份 → 导出」，把 JSON 传到新机，新机同一页「导入」即可。</p>
+      <h3>日期换算去哪了？</h3>
+      <p>已并进「单位换算 → 日期与时间」，旧链接 <code>#/date</code> 会自动跳转。</p>
+      <h3>货币汇率为什么和银行不一样？</h3>
+      <p>这里是公开参考汇率，只用来估算。银行牌价含点差和手续费，实际以成交为准。</p>
+      <h3>桌面端窗口图标还是旧的？</h3>
+      <p>Windows 会缓存任务栏图标。安装新版后仍显示旧图，注销一次或重启资源管理器即可刷新。</p>
+      <h3>网页版能离线用吗？</h3>
+      <p>打开过一次后，界面资源会被缓存，断网仍能进入已打开过的页面；汇率退回缓存值。清理浏览器站点数据会一并清掉本地记录。</p>
+      <h3>发现 bug 或想提功能？</h3>
+      <p>「设置 → 意见反馈」有 GitHub Issues 入口。附上版本号、系统和复现步骤，定位会快很多。1.0.3 后进入首发冻结，新功能先评估排期。</p>
+    </div>
+  </div>
+  <div class="foot"><span>13 · 隐私与常见问题</span><span>15 / 16</span></div>
+</section>
+
+<!-- 16 版本说明 -->
+<section class="page">
+  <div class="runhead"><span class="kick">14 · 版本说明</span><span class="pno">16 / 16</span></div>
+  <div class="cols">
+    <div>
+      <h2>1.0.3 改了什么</h2>
+      <p class="lead">这一版不铺新功能，专门把日常用起来硌手的地方收掉；发布后进入首发冻结，只修 BUG 和 UI。</p>
+      <table>
+        <tr><th>项目</th><th>1.0.3</th></tr>
+        <tr><td>品牌</td><td>应用内 logo 与名称、关于页、手册封面统一横排</td></tr>
+        <tr><td>单位</td><td>10 类生活单位，中文名 + 符号同显；新增担、斗、碗/杯/匙、度、速度、数字量级</td></tr>
+        <tr><td>日期</td><td>独立日期页并入「日期与时间」，新增日期计算子模式</td></tr>
+        <tr><td>数字</td><td>10 位数显示位数/最高位/中文读法，15 位内可读</td></tr>
+        <tr><td>主题</td><td>新增色盲关怀主题，状态色不依赖红绿</td></tr>
+        <tr><td>界面</td><td>去掉页面副标题；修图标内边距、输入宽度与 320 窄屏</td></tr>
+        <tr><td>Android</td><td>系统日期面板改纸色底深色字；安装脚本只点系统安装器</td></tr>
+        <tr><td>手册</td><td>A4 横向、两栏排版，截图按 1.0.3 重拍</td></tr>
+      </table>
+      <h3>首发冻结</h3>
+      <p>1.0.3 起不再加新功能，只修 BUG 与 UI。任何新需求先评估对首发排期的影响，不默认加塞；确需新增时另行讨论是否推迟首发。</p>
+    </div>
+    <div>
+      <h2>版本与许可</h2>
+      <div class="stat">
+        <div><b>1.0.3</b><span>当前版本</span></div>
+        <div><b>5</b><span>Android versionCode</span></div>
+        <div><b>16</b><span>货币币种</span></div>
+      </div>
+      <p>分发：只通过 GitHub 仓库 <code>meng5536/shunshoudaxia</code> 的 Releases 发布，不上架任何应用商店。安装包、校验和、更新说明只随 Release 提供。</p>
+      <p>许可：源代码 GPL-3.0-or-later；插件 SDK 与工具模板 MIT；名称、Logo、图标与视觉资产保留所有权利。</p>
+      <p>数据：没有服务端数据库。文件随应用生命周期存在，卸载即删（自己导出的文件除外）。</p>
+      <div class="tip">本手册随版本更新，以应用内「使用说明」为准。发现文字、截图或口径不一致，欢迎在仓库提 Issue。</div>
+      <p style="margin-top:8mm; color:#8d7a66; font-size:8pt;">顺手大匣 · 2026-12-01 · 手册版本 1.0.3</p>
+    </div>
+  </div>
+  <div class="foot"><span>顺手大匣 1.0.3 · GPL-3.0-or-later</span><span>16 / 16</span></div>
+</section>
+
+</body>
+</html>

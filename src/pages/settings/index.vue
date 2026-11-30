@@ -9,9 +9,15 @@ import { useI18n } from 'vue-i18n';
 import PageHead from '../../ui/components/page-head.vue';
 import SettingRow from '../../ui/components/setting-row.vue';
 import UiList from '../../ui/components/ui-list.vue';
+import UiIcon from '../../ui/components/ui-icon.vue';
+import { setTheme, theme, themes, type ThemeMode } from '../../ui/theme/theme';
 
 const { t } = useI18n();
 const router = useRouter();
+
+function pickTheme(key: ThemeMode) {
+  setTheme(key);
+}
 
 interface Entry {
   name: string;
@@ -61,7 +67,25 @@ if (import.meta.env.DEV) {
 
 <template>
   <section class="page">
-    <PageHead :title="t('settings.title')" :subtitle="t('hub.subtitle')" />
+    <PageHead :title="t('settings.title')" />
+
+    <section class="theme-card">
+      <div class="row">
+        <span class="rl"><UiIcon name="sliders-horizontal" size="1rem" />{{ t('settings.theme') }}</span>
+        <div class="seg" role="group" :aria-label="t('settings.theme')">
+          <button
+            v-for="th in themes"
+            :key="th.key"
+            type="button"
+            :class="{ on: theme.mode === th.key }"
+            @click="pickTheme(th.key)"
+          >
+            {{ th.key === 'colorblind' ? t('settings.themeColorblind') : t('settings.themeNormal') }}
+          </button>
+        </div>
+      </div>
+      <p class="hint">{{ t('settings.themeHint') }}</p>
+    </section>
 
     <section v-for="g in groups" :key="g.title" class="group">
       <h3 class="gh">{{ t(g.title) }}</h3>
@@ -100,6 +124,58 @@ if (import.meta.env.DEV) {
 }
 
 .entry :deep(.ui-icon:last-child) {
+  color: var(--c-ink-faint);
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-m);
+  background: var(--c-surface);
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.rl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.9rem;
+  color: var(--c-ink-soft);
+}
+.seg {
+  display: flex;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius-s);
+  overflow: hidden;
+}
+.seg button {
+  min-width: 2.4rem;
+  min-height: 2.35rem;
+  padding: 0 0.55rem;
+  border: 0;
+  background: var(--c-bg);
+  color: var(--c-ink-soft);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.seg button + button {
+  border-left: 1px solid var(--c-line-strong);
+}
+.seg button.on {
+  background: var(--c-accent);
+  color: var(--c-surface);
+}
+.hint {
+  margin: 0;
+  font-size: 0.78rem;
   color: var(--c-ink-faint);
 }
 </style>

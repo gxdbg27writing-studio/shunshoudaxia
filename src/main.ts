@@ -14,11 +14,15 @@ registerServiceWorker();
 async function boot() {
   await initStorage();
 
-  const [{ default: App }, { router }, { i18n }] = await Promise.all([
+  const [{ applyTheme, readTheme }, { default: App }, { router }, { i18n }] = await Promise.all([
+    import('./ui/theme/theme'),
     import('./app.vue'),
     import('./ui/router'),
     import('./i18n'),
   ]);
+
+  // 先落主题再挂载，避免首屏从标准主题闪一下
+  applyTheme(readTheme());
 
   createApp(App).use(createPinia()).use(router).use(i18n).mount('#app');
 }

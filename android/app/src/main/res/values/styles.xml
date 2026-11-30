@@ -6,6 +6,8 @@
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
+        <!-- 原生日期面板：浅色纸上不能再用默认白字，否则标题看不见 -->
+        <item name="android:datePickerDialogTheme">@style/SSDXDatePickerDialog</item>
     </style>
 
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar">
@@ -20,6 +22,26 @@
         <item name="android:navigationBarColor">@color/ssdxPaper</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:datePickerDialogTheme">@style/SSDXDatePickerDialog</item>
+    </style>
+
+    <!-- DatePickerDialog 的标题、选中日期、日历格都走纸墨两色；
+         如果个别机型仍强制白字，再改应用内自绘日历（计划里留的回退方案）。 -->
+    <style name="SSDXDatePickerDialog" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="android:windowBackground">@color/ssdxSurface</item>
+        <!-- 系统把 headerTextColor 设为私有属性，app 不能引用；改用 textColorPrimary
+             统一标题、月份与日历文字为墨色，headerBackground 只作个别 ROM 的兜底。 -->
+        <item name="android:headerBackground">@color/colorPrimary</item>
+        <item name="android:textColorPrimary">@color/ssdxInk</item>
+        <item name="android:textColorSecondary">@color/ssdxInkSoft</item>
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:datePickerStyle">@style/SSDXDatePicker</item>
+    </style>
+
+    <style name="SSDXDatePicker" parent="android:Widget.Material.DatePicker">
+        <item name="android:headerBackground">@color/colorPrimary</item>
+        <item name="android:calendarTextColor">@color/ssdxInk</item>
+        <item name="android:colorAccent">@color/colorAccent</item>
     </style>
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">

@@ -5,8 +5,14 @@
  */
 import { nextTick, ref, watch } from 'vue';
 
-const props = defineProps<{ open: boolean; title: string; okLabel: string }>();
-const emit = defineEmits<{ close: [] }>();
+const props = defineProps<{
+  open: boolean;
+  title: string;
+  okLabel: string;
+  /** 可选的第二按钮；给了才显示，用于“返回修改”这类需要明确拒绝的操作 */
+  cancelLabel?: string;
+}>();
+const emit = defineEmits<{ close: []; cancel: [] }>();
 
 const okRef = ref<HTMLButtonElement | null>(null);
 
@@ -28,7 +34,12 @@ function close() {
       <div class="box" role="dialog" aria-modal="true" :aria-label="title">
         <h2 class="title">{{ title }}</h2>
         <div class="body"><slot /></div>
-        <button ref="okRef" class="ok" type="button" @click="close">{{ okLabel }}</button>
+        <div class="actions">
+          <button v-if="cancelLabel" class="cancel" type="button" @click="emit('cancel')">
+            {{ cancelLabel }}
+          </button>
+          <button ref="okRef" class="ok" type="button" @click="close">{{ okLabel }}</button>
+        </div>
       </div>
     </div>
   </teleport>
@@ -69,17 +80,33 @@ function close() {
   color: var(--c-ink-soft);
 }
 
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
 .ok {
   display: block;
-  width: 100%;
-  height: 2.4rem;
-  margin-top: var(--space-4);
+  flex: 1 1 auto;
+  height: 2.5rem;
   border: 1px solid var(--c-accent);
   border-radius: var(--radius-s);
   background: var(--c-accent);
   color: #fffdf6;
   font-size: 0.9rem;
   letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.cancel {
+  display: block;
+  flex: 1 1 auto;
+  height: 2.5rem;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius-s);
+  background: var(--c-surface);
+  color: var(--c-ink-soft);
+  font-size: 0.9rem;
   cursor: pointer;
 }
 .ok:hover {

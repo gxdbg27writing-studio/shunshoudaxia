@@ -4,7 +4,9 @@
     <color name="colorPrimaryDark">#A9551F</color>
     <color name="colorAccent">#A9551F</color>
     <color name="ssdxPaper">#FAF3E6</color>
+    <color name="ssdxSurface">#FFFDF6</color>
     <color name="ssdxInk">#322A22</color>
+    <color name="ssdxInkSoft">#6B5D4E</color>
 </resources>
 
 

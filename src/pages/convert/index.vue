@@ -1,78 +1,178 @@
-/** * 单位换算页：重量 / 长度 / 面积 / 体积 / 时间 / 单价 / 货币。 *
-输入即出结果，不写库；切单位表与切换语言都不影响输入值。 *
-货币只读本地缓存/内置参考值，不在这里联网；更新统一去设置页。 */
 <script setup lang="ts">
+/**
+ * 单位换算：重量 / 长度 / 面积 / 体积容量 / 日期与时间 / 速度 / 电量 / 单价 / 数字 / 货币。
+ * 输入即出结果，不写库；日期与时间分类里可切「时长换算」和「日期计算」。
+ * 货币只读本地缓存/内置参考值，不在这里联网；更新统一去设置页。
+ */
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import PageHead from '../../ui/components/page-head.vue';
 import StepField from '../../ui/components/step-field.vue';
 import UiCard from '../../ui/components/ui-card.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
+import DateCalculator from '../../ui/components/date-calculator.vue';
 import {
-  convertAll,
   CURRENCY_CODES,
+  convertAll,
   fmt,
+  fmtNumber,
   parseNumber,
   stepOf,
-  UNITS,
+  unitSymbol,
+  unitsFor,
   type Category,
 } from '../../core/convert';
+import { checkRange } from '../../core/convert/range';
+import { describeInteger } from '../../core/number/chinese';
 import { fmtRateTime, ratesFresh, readRates, type RateSet } from '../../platform/rates';
 import { pushRecord } from '../../platform/storage/records';
 
 const { t } = useI18n();
+const route = useRoute();
 const router = useRouter();
 
-const CATS: Category[] = ['weight', 'length', 'area', 'volume', 'time', 'price', 'currency'];
+const CATS: Category[] = [
+  'weight',
+  'length',
+  'area',
+  'volume',
+  'datetime',
+  'speed',
+  'electricity',
+  'price',
+  'number',
+  'currency',
+];
 
-const cat = ref<Category>('weight');
+function isCategory(value: string): value is Category {
+  return (CATS as string[]).includes(value);
+}
+
+function initialCat(): Category {
+  const q = String(route.query.cat ?? '');
+  return isCategory(q) ? q : 'weight';
+}
+
+const cat = ref<Category>(initialCat());
+const dateMode = ref<'duration' | 'date'>('duration');
 const raw = ref('1');
+const confirmed = ref(false);
+const dismissed = ref(false);
 const from = ref<Record<Category, string>>({
   weight: 'jin',
   length: 'chi',
   area: 'mu',
   volume: 'l',
-  time: 'hour',
+  datetime: 'hour',
+  speed: 'kmh',
+  electricity: 'kwh',
   price: 'jin',
+  number: 'n_ge',
   currency: 'CNY',
 });
 
 /** 只读本地值：不在这里发起网络请求 */
 const rates = ref<RateSet>(readRates());
+const rateMap = computed(() => rates.value.rates);
 
-const value = computed(() => parseNumber(raw.value));
-const units = computed(() => (cat.value === 'currency' ? [] : UNITS[cat.value]));
+const hasInput = computed(() => raw.value.trim() !== '');
+const numberInfo = computed(() => (cat.value === 'number' ? describeInteger(raw.value) : null));
+const value = computed(() => {
+  if (cat.value === 'number') {
+    const info = numberInfo.value;
+    return info ? Number(info.value) : null;
+  }
+  return parseNumber(raw.value);
+});
+
+const units = computed(() => (cat.value === 'currency' ? [] : unitsFor(cat.value, rateMap.value)));
 const fromKey = computed(() => from.value[cat.value]);
-const rateMap = computed(() => (cat.value === 'currency' ? rates.value.rates : undefined));
 const step = computed(() => stepOf(cat.value, fromKey.value, rateMap.value));
 
-const rows = computed(() => {
+const range = computed(() => {
   if (value.value === null) return null;
+  return checkRange(cat.value, value.value, fromKey.value, rateMap.value);
+});
+const warn = computed(() => range.value?.level === 'warn' && !confirmed.value && !dismissed.value);
+const blocked = computed(() => range.value?.level === 'blocked');
+const numberInvalid = computed(() => cat.value === 'number' && hasInput.value && numberInfo.value === null);
+
+const rows = computed(() => {
+  if (cat.value === 'datetime' && dateMode.value === 'date') return null;
+  if (value.value === null || warn.value || blocked.value || dismissed.value) return null;
   return convertAll(value.value, cat.value, fromKey.value, rateMap.value);
 });
 
+const showError = computed(
+  () => hasInput.value && !warn.value && !blocked.value && !dismissed.value && value.value === null,
+);
+
 function pickCat(c: Category) {
+  if (c === cat.value) return;
   cat.value = c;
+  dateMode.value = 'duration';
+  confirmed.value = false;
+  dismissed.value = false;
+  void router.replace({ name: 'convert', query: { cat: c } });
 }
 
 function pickUnit(key: string) {
   from.value = { ...from.value, [cat.value]: key };
+  confirmed.value = false;
+  dismissed.value = false;
 }
 
-const unitLabel = (key: string) => t('convert.unit.' + key);
+function pickDateMode(mode: 'duration' | 'date') {
+  dateMode.value = mode;
+  confirmed.value = false;
+  dismissed.value = false;
+}
+
+function confirmRange() {
+  confirmed.value = true;
+}
+
+function cancelRange() {
+  dismissed.value = true;
+}
+
+/** 单位显示统一为「中文名 (符号)」；市制单位符号就是中文时自动去重 */
+function unitText(key: string): string {
+  const name = t('convert.unit.' + key);
+  const symbol = unitSymbol(cat.value, key, rateMap.value);
+  return symbol && symbol !== name ? `${name} (${symbol})` : name;
+}
 
 /** 单价类标签写成「元/斤」，其余类别就是单位本身 */
-function labelOf(key: string) {
-  return cat.value === 'price' ? t('convert.perUnit', { unit: unitLabel(key) }) : unitLabel(key);
+function labelOf(key: string): string {
+  return cat.value === 'price' ? t('convert.perUnit', { unit: unitText(key) }) : unitText(key);
 }
+
+function valueText(n: number): string {
+  return cat.value === 'number' ? fmtNumber(n) : fmt(n);
+}
+
+const rangeLimitText = computed(() => {
+  const r = range.value;
+  if (!r || r.level !== 'warn') return '';
+  return `${t('convert.rangeSoft', {
+    value: fmtNumber(r.softInUnit),
+    unit: labelOf(fromKey.value),
+  })} · ${t('convert.rangeHard', {
+    value: fmtNumber(r.hardInUnit),
+    unit: labelOf(fromKey.value),
+  })}`;
+});
 
 /** 换算动一下就往操作记录里留一条，连点加减不会刷屏 */
 let recordTimer: number | undefined;
-watch([raw, fromKey, cat], () => {
+watch([raw, fromKey, cat, dateMode], () => {
+  confirmed.value = false;
+  dismissed.value = false;
   window.clearTimeout(recordTimer);
   recordTimer = window.setTimeout(() => {
-    if (value.value === null) return;
+    if (value.value === null || warn.value || blocked.value) return;
     const text = t('records.convertText', { v: raw.value, u: labelOf(fromKey.value) });
     pushRecord(text, 'convert');
   }, 1200);
@@ -80,6 +180,9 @@ watch([raw, fromKey, cat], () => {
 
 const rateSourceText = computed(() => {
   const r = rates.value;
+  // 没有成功更新过时，时间行已经写明“未联网，使用内置参考汇率”，
+  // 来源行再写一遍会重复；等有缓存或联网时间后再显示来源。
+  if (!r.at) return '';
   if (r.source === 'online') return t('convert.rateOnline');
   if (r.source === 'cache') return ratesFresh(r) ? t('convert.rateCache') : t('convert.rateStale');
   return t('convert.rateFallback');
@@ -92,7 +195,7 @@ const rateTimeText = computed(() =>
 
 <template>
   <section class="page">
-    <PageHead :title="t('convert.title')" :subtitle="t('convert.subtitle')" />
+    <PageHead :title="t('convert.title')" />
 
     <div class="tabs" role="tablist">
       <button
@@ -108,78 +211,126 @@ const rateTimeText = computed(() =>
       </button>
     </div>
 
-    <UiCard class="panel" size="sm">
-      <div class="amount">
-        <span class="lbl">{{ t('convert.amount') }}</span>
-        <StepField
-          v-model="raw"
-          class="amount-step"
-          :step="step"
-          :min="0"
-          :aria-label="t('convert.amount')"
-          :placeholder="t('convert.amountHint')"
-        />
-        <em>{{ labelOf(fromKey) }}</em>
+    <div v-if="cat === 'datetime'" class="mode-tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="dateMode === 'duration'"
+        :class="{ on: dateMode === 'duration' }"
+        @click="pickDateMode('duration')"
+      >
+        {{ t('convert.datetimeDuration') }}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="dateMode === 'date'"
+        :class="{ on: dateMode === 'date' }"
+        @click="pickDateMode('date')"
+      >
+        {{ t('convert.datetimeDate') }}
+      </button>
+    </div>
+
+    <DateCalculator v-if="cat === 'datetime' && dateMode === 'date'" />
+
+    <template v-else>
+      <div v-if="cat === 'number' && numberInfo" class="number-banner">
+        <strong>{{ t('convert.numberDigits', { n: numberInfo.digits }) }}</strong>
+        <span>{{ t('convert.numberHighest', { place: numberInfo.highest }) }}</span>
+        <span>{{ t('convert.numberReading', { text: numberInfo.reading }) }}</span>
       </div>
 
-      <div v-if="cat !== 'currency'" class="units" role="group" :aria-label="t('convert.from')">
-        <button
-          v-for="u in units"
-          :key="u.key"
-          type="button"
-          :class="{ on: fromKey === u.key }"
-          @click="pickUnit(u.key)"
-        >
-          {{ unitLabel(u.key) }}
-        </button>
-      </div>
-      <div v-else class="currency-pick">
-        <label>
-          <span>{{ t('convert.from') }}</span>
-          <select
-            :value="fromKey"
-            :aria-label="t('convert.from')"
-            @change="pickUnit(($event.target as HTMLSelectElement).value)"
+      <UiCard class="panel" size="sm">
+        <div class="amount">
+          <span class="lbl">{{ t('convert.amount') }}</span>
+          <StepField
+            v-model="raw"
+            class="amount-step"
+            :step="step"
+            :min="0"
+            :aria-label="t('convert.amount')"
+            :placeholder="t('convert.amountHint')"
+          />
+          <em>{{ labelOf(fromKey) }}</em>
+        </div>
+
+        <div v-if="cat !== 'currency'" class="units" role="group" :aria-label="t('convert.from')">
+          <button
+            v-for="u in units"
+            :key="u.key"
+            type="button"
+            :class="{ on: fromKey === u.key }"
+            @click="pickUnit(u.key)"
           >
-            <option v-for="code in CURRENCY_CODES" :key="code" :value="code">
-              {{ unitLabel(code) }}
-            </option>
-          </select>
-        </label>
+            {{ labelOf(u.key) }}
+          </button>
+        </div>
+        <div v-else class="currency-pick">
+          <label>
+            <span>{{ t('convert.from') }}</span>
+            <select
+              :value="fromKey"
+              :aria-label="t('convert.from')"
+              @change="pickUnit(($event.target as HTMLSelectElement).value)"
+            >
+              <option v-for="code in CURRENCY_CODES" :key="code" :value="code">
+                {{ unitText(code) }}
+              </option>
+            </select>
+          </label>
+        </div>
+
+        <p class="step-hint">{{ t('convert.stepHint', { step: fmt(step) }) }}</p>
+        <p v-if="cat === 'datetime'" class="step-hint">{{ t('convert.durationHint') }}</p>
+
+        <div v-if="cat === 'currency'" class="rate-bar">
+          <div class="rate-time">
+            <UiIcon name="globe" size="0.9rem" />
+            <div class="rate-copy">
+              <span class="rate-date">{{ rateTimeText }}</span>
+              <em v-if="rateSourceText">{{ rateSourceText }}</em>
+            </div>
+          </div>
+          <button class="rate-refresh" type="button" @click="router.push({ name: 'network' })">
+            {{ t('convert.rateManage') }}
+          </button>
+        </div>
+      </UiCard>
+
+      <div v-if="warn" class="range-box" role="alert">
+        <p>{{ t('convert.rangeWarn') }}</p>
+        <p class="range-limit">{{ rangeLimitText }}</p>
+        <div class="range-actions">
+          <button class="range-ok" type="button" @click="confirmRange">
+            {{ t('convert.rangeContinue') }}
+          </button>
+          <button type="button" @click="cancelRange">{{ t('convert.rangeBack') }}</button>
+        </div>
       </div>
+      <p v-else-if="blocked" class="range-box blocked" role="alert">{{ t('convert.rangeBlocked') }}</p>
 
-      <p class="step-hint">{{ t('convert.stepHint', { step: fmt(step) }) }}</p>
-
-      <div v-if="cat === 'currency'" class="rate-bar">
-        <div class="rate-time">
-          <UiIcon name="globe" size="0.9rem" />
-          <div class="rate-copy">
-            <span class="rate-date">{{ rateTimeText }}</span>
-            <em v-if="rateSourceText">{{ rateSourceText }}</em>
+      <div v-if="rows" class="result-box">
+        <p class="result-head">
+          <span class="lead">{{ t('convert.asFollows') }}</span>
+          <span class="seed">{{ raw }} {{ labelOf(fromKey) }}</span>
+        </p>
+        <div class="result">
+          <div v-for="r in rows" :key="r.key" class="rline" :class="{ src: r.key === fromKey }">
+            <strong>{{ valueText(r.value) }}</strong>
+            <span class="rname">{{ labelOf(r.key) }}</span>
           </div>
         </div>
-        <button class="rate-refresh" type="button" @click="router.push({ name: 'network' })">
-          {{ t('convert.rateManage') }}
-        </button>
+        <p v-if="cat === 'price'" class="price-note">{{ t('convert.priceNote') }}</p>
+        <p v-if="cat === 'currency'" class="price-note">{{ t('convert.rateNote') }}</p>
       </div>
-    </UiCard>
-
-    <div v-if="rows" class="result-box">
-      <p class="result-head">
-        <span class="lead">{{ t('convert.asFollows') }}</span>
-        <span class="seed">{{ raw }} {{ labelOf(fromKey) }}</span>
+      <p v-else-if="showError || numberInvalid" class="empty">
+        {{ numberInvalid ? t('convert.numberInvalid') : t('convert.invalid') }}
       </p>
-      <div class="result">
-        <div v-for="r in rows" :key="r.key" class="rline" :class="{ src: r.key === fromKey }">
-          <strong>{{ fmt(r.value) }}</strong>
-          <span class="rname">{{ labelOf(r.key) }}</span>
-        </div>
-      </div>
-      <p v-if="cat === 'price'" class="price-note">{{ t('convert.priceNote') }}</p>
-      <p v-if="cat === 'currency'" class="price-note">{{ t('convert.rateNote') }}</p>
-    </div>
-    <p v-else class="empty">{{ t('convert.invalid') }}</p>
+      <p v-else-if="dismissed" class="empty">{{ t('convert.rangeEdit') }}</p>
+    </template>
 
+    <p class="disclaimer">{{ t('convert.disclaimer') }}</p>
     <p class="hint">{{ t('convert.hint') }}</p>
   </section>
 </template>
@@ -191,7 +342,7 @@ const rateTimeText = computed(() =>
   gap: var(--space-3);
 }
 
-/* 分类：手机两列，桌面按可用宽度自动铺开，七个也不会挤成一团 */
+/* 分类：手机两列，桌面按可用宽度自动铺开；10 类刚好两列五行 */
 .tabs {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -211,9 +362,29 @@ const rateTimeText = computed(() =>
   background: var(--c-accent);
   color: #fff;
 }
-/* 七个分类两列排会落单，最后一张撑满一行，不留半格 */
+/* 分类数为奇数时最后一张撑满一行，不留半格 */
 .tabs button:last-child:nth-child(odd) {
   grid-column: 1 / -1;
+}
+
+.mode-tabs {
+  display: flex;
+  gap: var(--space-2);
+}
+.mode-tabs button {
+  flex: 1 1 0;
+  min-height: 2.4rem;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius-s);
+  background: var(--c-surface-2);
+  color: var(--c-ink-soft);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.mode-tabs button.on {
+  border-color: var(--c-accent);
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
 }
 
 /* 外框交给 UiCard，这里只管内部排版 */
@@ -225,6 +396,7 @@ const rateTimeText = computed(() =>
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
 }
 .amount .lbl {
   font-size: 0.9rem;
@@ -236,15 +408,18 @@ const rateTimeText = computed(() =>
   min-width: 0;
 }
 .amount-step :deep(input) {
-  font-size: 1.12rem;
+  font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
 }
 .amount em {
   font-style: normal;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   color: var(--c-accent);
   flex: 0 0 auto;
-  min-width: 3rem;
+  min-width: 2.5rem;
+  max-width: 9rem;
+  white-space: nowrap;
+  text-align: right;
 }
 
 .units {
@@ -259,7 +434,7 @@ const rateTimeText = computed(() =>
   border-radius: 999px;
   background: var(--c-surface-2);
   color: var(--c-ink-soft);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   cursor: pointer;
 }
 .units button.on {
@@ -293,6 +468,68 @@ const rateTimeText = computed(() =>
   margin: 0;
   font-size: 0.72rem;
   color: var(--c-ink-faint);
+}
+
+.number-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.8rem;
+  padding: var(--space-3);
+  border: 1px solid var(--c-accent);
+  border-radius: var(--radius-s);
+  background: var(--c-accent-soft);
+  font-size: 0.82rem;
+  color: var(--c-ink-soft);
+}
+.number-banner strong {
+  color: var(--c-accent);
+  font-size: 0.9rem;
+}
+
+.range-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--c-warn);
+  border-radius: var(--radius-s);
+  background: var(--c-warn-soft);
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--c-ink-soft);
+}
+.range-box p {
+  margin: 0;
+}
+.range-box.blocked {
+  border-color: var(--c-danger);
+  background: var(--c-surface-2);
+  color: var(--c-danger);
+}
+.range-limit {
+  font-size: 0.74rem;
+  color: var(--c-ink-faint);
+}
+.range-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.range-actions button {
+  min-height: 2.35rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius-s);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.range-actions .range-ok {
+  border-color: var(--c-accent);
+  background: var(--c-accent);
+  color: #fff;
 }
 
 .rate-bar {
@@ -352,6 +589,7 @@ const rateTimeText = computed(() =>
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2);
+  flex-wrap: wrap;
 }
 .result-head .lead {
   font-size: 0.78rem;
@@ -406,6 +644,16 @@ const rateTimeText = computed(() =>
   font-size: 0.85rem;
   color: var(--c-danger);
 }
+.disclaimer {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px dashed var(--c-line-strong);
+  border-radius: var(--radius-s);
+  background: var(--c-surface-2);
+  font-size: 0.74rem;
+  line-height: 1.7;
+  color: var(--c-ink-soft);
+}
 .hint {
   margin: 0;
   font-size: 0.75rem;
@@ -414,7 +662,10 @@ const rateTimeText = computed(() =>
 
 @media (min-width: 44rem) {
   .tabs {
-    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(5.2rem, 1fr));
+  }
+  .tabs button:last-child:nth-child(odd) {
+    grid-column: auto;
   }
   .result {
     display: grid;
