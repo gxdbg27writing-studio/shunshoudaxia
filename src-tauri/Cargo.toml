@@ -1,6 +1,6 @@
 [package]
 name = "shunshoudaxia"
-version = "1.0.2"
+version = "1.0.3"
 description = "顺手大匣：日子里的趁手工具"
 authors = ["顺手大匣 contributors"]
 edition = "2024"

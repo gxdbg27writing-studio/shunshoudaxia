@@ -19,7 +19,7 @@ withDefaults(
 
 <template>
   <button class="setting-row" type="button">
-    <span class="ico"><UiIcon :name="icon" size="2.05rem" /></span>
+    <span class="ico"><UiIcon :name="icon" size="1.5rem" /></span>
     <span class="txt">
       <strong>{{ label }}</strong>
       <em v-if="hint">{{ hint }}</em>
@@ -57,11 +57,11 @@ withDefaults(
   background: var(--c-surface-2);
 }
 
-/* 图标与右侧「标题 + 说明」两行文字等高（v2-2）：字号 2.05rem，盒子 2.45rem 居中 */
+/* 图标与右侧「标题 + 说明」两行文字等高：盒 2.5rem，图标 1.5rem，四周留出内边距 */
 .ico {
   flex: 0 0 auto;
-  width: 2.45rem;
-  height: 2.45rem;
+  width: 2.5rem;
+  height: 2.5rem;
   display: grid;
   place-items: center;
   color: var(--c-accent);

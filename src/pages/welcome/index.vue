@@ -9,7 +9,7 @@ import { useI18n } from 'vue-i18n';
 import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import UiIcon from '../../ui/components/ui-icon.vue';
-import BrandMark from '../../ui/components/brand-mark.vue';
+import BrandLockup from '../../ui/components/brand-lockup.vue';
 import { acceptConsent } from '../../ui/consent';
 
 const { t } = useI18n();
@@ -46,8 +46,7 @@ function decline() {
   <div class="welcome">
     <div class="inner">
       <div class="mark">
-        <BrandMark class="logo" size="2.5rem" />
-        <span class="brand">{{ t('app.name') }}</span>
+        <BrandLockup size="2.5rem" text-size="1.5rem" />
       </div>
 
       <h1>{{ t('consent.title') }}</h1>
@@ -109,18 +108,6 @@ function decline() {
 .mark {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-}
-.logo {
-  width: 2.5rem;
-  height: 2.5rem;
-  display: block;
-}
-.brand {
-  font-family: var(--font-brand);
-  font-size: 1.5rem;
-  letter-spacing: 0.12em;
-  color: var(--c-accent);
 }
 
 h1 {

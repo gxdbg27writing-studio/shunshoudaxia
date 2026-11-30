@@ -83,7 +83,7 @@ async function clearAll() {
 
 <template>
   <section class="page">
-    <PageHead :title="t('data.title')" :subtitle="t('data.subtitle')" />
+    <PageHead :title="t('data.title')" />
 
     <div class="card">
       <div class="row">

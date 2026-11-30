@@ -105,7 +105,8 @@ function onNative(e: Event) {
 }
 
 .pick {
-  flex: 0 0 2.6rem;
+  flex: 0 0 2.75rem;
+  min-width: 2.75rem;
   border: 0;
   border-left: 1px solid var(--c-line);
   background: var(--c-surface-2);

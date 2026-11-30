@@ -1,0 +1,440 @@
+/**
+ * 1.0.3 自动化 UI 回归：多尺寸、单位符号、裸 key、主题、输入宽度、图标内边距。
+ * 依赖：playwright-core + 本机 Chrome；默认自动启动 vite preview。
+ * 用法：npm run test:ui
+ * 可选环境变量：SSXD_UI_BASE（复用已有服务），SSXD_UI_SHOT_DIR（失败截图目录）。
+ */
+import { chromium } from 'playwright-core';
+import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { mkdir, rm } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const CHROME =
+  process.env.CHROME_PATH ||
+  [
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+  ].find((p) => existsSync(p));
+
+if (!CHROME) throw new Error('找不到 Chrome，请设置 CHROME_PATH');
+
+const SHOT_DIR = process.env.SSXD_UI_SHOT_DIR || path.join(ROOT, 'tests', 'ui', '.artifacts');
+const PORT = Number(process.env.SSXD_UI_PORT || 4174);
+const OWN_SERVER = !process.env.SSXD_UI_BASE;
+const BASE = process.env.SSXD_UI_BASE || `http://localhost:${PORT}`;
+
+let server = null;
+let browser = null;
+const failures = [];
+
+function ok(cond, msg) {
+  if (!cond) {
+    const err = new Error(msg);
+    err.isAssertion = true;
+    throw err;
+  }
+  console.info('PASS', msg);
+}
+
+async function startServer() {
+  if (!OWN_SERVER) return;
+  if (!existsSync(path.join(ROOT, 'dist', 'index.html'))) {
+    throw new Error('dist/index.html 不存在，先 npm run build');
+  }
+  server = spawn(
+    process.platform === 'win32' ? 'npm.cmd' : 'npm',
+    ['run', 'preview', '--', '--port', String(PORT), '--strictPort', '--bypass-lock'],
+    { cwd: ROOT, stdio: 'ignore', shell: process.platform === 'win32' },
+  );
+  for (let i = 0; i < 60; i += 1) {
+    try {
+      const res = await fetch(BASE + '/');
+      if (res.ok) return;
+    } catch {
+      /* 等 server 起 */
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`vite preview 没有在 ${BASE} 起来`);
+}
+
+async function stopServer() {
+  if (!server) return;
+  if (process.platform === 'win32') {
+    spawn('taskkill', ['/pid', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
+  } else {
+    server.kill('SIGTERM');
+  }
+  server = null;
+}
+
+const seed = `
+(() => {
+  const put = (k, v) => localStorage.setItem('ssdx.' + k, JSON.stringify(v));
+  put('ui.consent', '1');
+  put('ui.locale', 'zh-CN');
+  if (!localStorage.getItem('ssdx.ui.theme')) put('ui.theme', 'normal');
+  put('ui.scale', '中');
+  put('shelf.options', '15');
+  put('shelf.items', [
+    { id: 'ui-m1', name: '牛奶', mode: 'prod', prod: '2026-11-20', shelf: '21天', createdAt: 1 },
+    { id: 'ui-m2', name: '鸡蛋', mode: 'prod', prod: '2026-11-01', shelf: '21天', createdAt: 2 },
+    { id: 'ui-m3', name: '酱油', mode: 'exp', prod: '2026-10-01', exp: '2027-10-01', createdAt: 3 }
+  ]);
+  put('notes.items', [
+    { id: 'ui-n1', title: '周末采购', body: '牛奶 2 盒、鸡蛋 1 盘、酱油 1 瓶', updatedAt: 1 }
+  ]);
+})();
+`;
+
+async function open(width, height, scale = 1) {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale });
+  await ctx.addInitScript(seed);
+  await ctx.route('**/open.er-api.com/**', (r) => r.abort());
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(250);
+  return { ctx, page, errors };
+}
+
+async function go(page, hash) {
+  await page.goto(BASE + '/#' + hash, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(200);
+}
+
+async function bodyText(page) {
+  return page.locator('body').innerText();
+}
+
+async function noHorizontalOverflow(page, label) {
+  const o = await page.evaluate(() => ({
+    doc: document.documentElement.scrollWidth,
+    client: document.documentElement.clientWidth,
+    body: document.body.scrollWidth,
+  }));
+  ok(o.doc <= o.client + 1 && o.body <= o.client + 1, `${label} 无横向溢出（${o.doc}/${o.client}）`);
+}
+
+async function noRawKeys(page, label) {
+  const text = await bodyText(page);
+  ok(
+    !/\b(convert|shelf|notes|settings|app|common|about|guide|data|network|records)\.[a-zA-Z]/.test(text),
+    `${label} 无裸 i18n key`,
+  );
+}
+
+async function auditIconButtons(page, label) {
+  const icons = await page.evaluate(() =>
+    [...document.querySelectorAll('button')]
+      .map((b) => {
+        const svg = b.querySelector('svg, img');
+        if (!svg) return null;
+        const br = b.getBoundingClientRect();
+        const sr = svg.getBoundingClientRect();
+        return {
+          cls: String(b.className),
+          text: (b.textContent || '').trim().slice(0, 24),
+          dx: (br.width - sr.width) / 2,
+          dy: (br.height - sr.height) / 2,
+        };
+      })
+      .filter(Boolean),
+  );
+  const badIcons = icons.filter((c) => c.dx < 5 || c.dy < 5);
+  ok(
+    badIcons.length === 0,
+    `${label} 图标按钮都有内边距（检查 ${icons.length} 个${badIcons.length ? '，异常：' + JSON.stringify(badIcons) : ''}）`,
+  );
+}
+
+async function shotOnFailure(page, name) {
+  await mkdir(SHOT_DIR, { recursive: true });
+  await page.screenshot({ path: path.join(SHOT_DIR, name + '.png'), fullPage: false });
+  return path.join(SHOT_DIR, name + '.png');
+}
+
+async function main() {
+  await startServer();
+  await rm(SHOT_DIR, { recursive: true, force: true });
+  browser = await chromium.launch({ executablePath: CHROME, headless: true });
+
+  /* ---------- 390：全页基础检查、单位、数字、日期、主题、品牌 ---------- */
+  const m = await open(390, 844);
+  const { page, errors } = m;
+
+  for (const [hash, label] of [
+    ['/', '首页'],
+    ['/shelf', '商品日期'],
+    ['/convert?cat=weight', '单位换算'],
+    ['/notes', '记事本'],
+    ['/settings', '设置'],
+    ['/settings/appearance', '外观'],
+    ['/about', '关于'],
+    ['/records', '操作记录'],
+  ]) {
+    await go(page, hash);
+    await noHorizontalOverflow(page, `390 ${label}`);
+    await noRawKeys(page, `390 ${label}`);
+  }
+
+  await go(page, '/convert?cat=weight');
+  ok((await page.getByRole('tab').count()) === 10, '10 个换算分类都存在');
+  const weightText = await bodyText(page);
+  for (const word of ['公斤 (kg)', '吨 (t)', '担', '斤', '两', '钱', '克 (g)', '毫克 (mg)']) {
+    ok(weightText.includes(word), `重量含「${word}」`);
+  }
+  ok((await page.locator('.result .rline').count()) === 8, '重量结果表 8 行');
+
+  await page.getByRole('tab', { name: '长度' }).click();
+  await page.waitForTimeout(200);
+  for (const word of ['公里 (km)', '米 (m)', '尺', '寸', '毫米 (mm)']) {
+    ok((await bodyText(page)).includes(word), `长度含「${word}」`);
+  }
+  ok(!/convert\.unit/.test(await bodyText(page)), '长度页无 convert.unit 裸 key');
+
+  await page.getByRole('tab', { name: '体积容量' }).click();
+  await page.waitForTimeout(200);
+  const volumeText = await bodyText(page);
+  for (const word of [
+    '吨水 (t)',
+    '斗',
+    '升 (L)',
+    '碗 (约250mL)',
+    '杯 (约240mL)',
+    '汤匙 (约15mL)',
+    '茶匙 (约5mL)',
+  ]) {
+    ok(volumeText.includes(word), `体积容量含「${word}」`);
+  }
+  ok(!/碗 \(约250mL\) \(碗\)/.test(volumeText), '厨房单位不重复显示中文名');
+
+  await page.getByRole('tab', { name: '数字' }).click();
+  await page.locator('.amount input').fill('1234567890');
+  await page.waitForTimeout(250);
+  const numberText = await bodyText(page);
+  for (const word of ['这是 10 位数', '十亿位', '十二亿三千四百五十六万七千八百九十']) {
+    ok(numberText.includes(word), `数字读法含「${word}」`);
+  }
+  ok(numberText.includes('1,234,567,890'), '10 位数结果不缩成科学计数法');
+  ok(numberText.includes('单项换算仅供日常生活参考'), '换算页有免责声明');
+
+  await page.getByRole('tab', { name: '重量' }).click();
+  await page.locator('.amount input').fill('1200000000000');
+  await page.waitForTimeout(200);
+  ok((await page.locator('.range-box.blocked').count()) === 1, '超硬上限被拒绝');
+  ok((await bodyText(page)).includes('超出可计算范围'), '拒绝文案可见');
+
+  await page.locator('.amount input').fill('2000000000');
+  await page.waitForTimeout(200);
+  ok((await page.locator('.range-box').count()) === 1, '超软上限出现继续/返回');
+  await page.getByRole('button', { name: '返回修改' }).click();
+  await page.waitForTimeout(150);
+  ok((await page.locator('.empty').count()) >= 1, '返回修改后暂停结果');
+
+  await page.getByRole('tab', { name: '日期与时间' }).click();
+  await page.waitForTimeout(200);
+  ok((await page.getByRole('tab', { name: '时长换算' }).count()) === 1, '日期与时间含时长换算');
+  ok((await page.getByRole('tab', { name: '日期计算' }).count()) === 1, '日期与时间含日期计算');
+  await page.getByRole('tab', { name: '日期计算' }).click();
+  await page.waitForTimeout(200);
+  ok((await bodyText(page)).includes('相差多少'), '日期计算显示相差多少');
+  ok((await bodyText(page)).includes('日期加减'), '日期计算显示日期加减');
+
+  await page.goto(BASE + '/#/date', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(300);
+  ok(page.url().includes('/convert') && page.url().includes('cat=datetime'), '/date 重定向到日期与时间');
+
+  for (const [tab, word] of [
+    ['速度', '公里/小时 (km/h)'],
+    ['电量', '度 (kWh)'],
+    ['单价', '元/公斤'],
+    ['货币', '人民币 (CNY)'],
+  ]) {
+    await page.getByRole('tab', { name: tab }).click();
+    await page.waitForTimeout(250);
+    ok((await bodyText(page)).includes(word), `${tab}含「${word}」`);
+  }
+
+  await go(page, '/about');
+  ok((await bodyText(page)).includes('1.0.3'), '关于页版本号 1.0.3');
+  const brand = await page.locator('.brand-lockup').evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const logo = el.querySelector('svg, img');
+    const name = el.querySelector('.lockup-name');
+    const a = logo.getBoundingClientRect();
+    const b = name.getBoundingClientRect();
+    return {
+      display: cs.display,
+      direction: cs.flexDirection,
+      sameLine: Math.abs(a.top + a.height / 2 - (b.top + b.height / 2)) < 3,
+      gap: b.left - a.right,
+    };
+  });
+  ok(brand.display === 'flex' && brand.direction === 'row', '关于页品牌为横向 flex');
+  ok(brand.sameLine && brand.gap >= 6, 'logo 与名称同一行、有间距');
+
+  const head = await page.locator('.page-head').evaluate((el) => {
+    const h = el.querySelector('h2');
+    const r = h.getBoundingClientRect();
+    return {
+      visibleParagraphs: [...el.querySelectorAll('p')].length,
+      h2W: r.width,
+      h2H: r.height,
+      text: el.innerText.trim(),
+    };
+  });
+  ok(head.visibleParagraphs === 0, '页面头部不再显示副标题');
+  ok(head.h2W <= 2 && head.h2H <= 2, '页面标题只保留 sr-only 隐藏 h2');
+
+  await go(page, '/settings');
+  await page.getByRole('button', { name: '色盲关怀' }).first().click();
+  await page.waitForTimeout(200);
+  const theme = await page.evaluate(() => ({
+    attr: document.documentElement.dataset.theme,
+    accent: getComputedStyle(document.documentElement).getPropertyValue('--c-accent').trim(),
+    stored: localStorage.getItem('ssdx.ui.theme'),
+  }));
+  ok(theme.attr === 'colorblind', '色盲主题写入 html[data-theme]');
+  ok(theme.accent === '#1d4ed8', '色盲主题强调色切到蓝色');
+  ok(theme.stored === '"colorblind"', '色盲主题持久化');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(200);
+  ok((await page.locator('html').getAttribute('data-theme')) === 'colorblind', '重载后保留色盲主题');
+  await go(page, '/convert?cat=weight');
+  await noHorizontalOverflow(page, '390 色盲主题换算');
+
+  for (const [route, label] of [
+    ['/', '首页'],
+    ['/shelf', '商品日期'],
+    ['/convert?cat=weight', '单位换算'],
+    ['/convert?cat=datetime', '日期与时间'],
+    ['/notes', '记事本'],
+    ['/settings', '设置'],
+    ['/settings/appearance', '外观'],
+    ['/settings/data', '数据'],
+    ['/settings/network', '联网数据'],
+    ['/records', '操作记录'],
+    ['/guide', '使用说明'],
+    ['/about', '关于'],
+  ]) {
+    await go(page, route);
+    await auditIconButtons(page, `390 ${label}`);
+  }
+
+  await go(page, '/convert?cat=weight');
+
+  const inputCheck = await page.locator('.amount input').evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    const text = '1234567890';
+    const c = document.createElement('canvas').getContext('2d');
+    c.font = cs.font;
+    const tw = c.measureText(text).width;
+    return { width: r.width, textWidth: tw, pad: parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) };
+  });
+  ok(inputCheck.width >= 72, '390 数字输入框宽度 ≥ 4.5rem');
+  ok(inputCheck.textWidth <= inputCheck.width - inputCheck.pad + 2, '390 十位数字不被输入框裁切');
+
+  await m.ctx.close();
+  ok(errors.length === 0, `390 控制台无 error（${errors.join(' | ')}）`);
+
+  /* ---------- 320：极窄屏与临期输入 ---------- */
+  const n = await open(320, 568);
+  await go(n.page, '/shelf');
+  await noHorizontalOverflow(n.page, '320 商品日期');
+  const threshold = await n.page.locator('.threshold input').evaluate((el) => ({
+    width: el.getBoundingClientRect().width,
+    scroll: el.scrollWidth,
+    client: el.clientWidth,
+  }));
+  ok(threshold.width >= 72, '320 临期输入至少 4.5rem');
+  ok(threshold.scroll <= threshold.client + 1, '320 临期输入不溢出');
+  await n.page.locator('.threshold input').fill('365');
+  const thresholdText = await n.page.locator('.threshold input').evaluate((el) => ({
+    scroll: el.scrollWidth,
+    client: el.clientWidth,
+  }));
+  ok(thresholdText.scroll <= thresholdText.client + 1, '320 三位数临期值不裁切');
+
+  await go(n.page, '/convert?cat=number');
+  await noHorizontalOverflow(n.page, '320 数字');
+  await n.page.locator('.amount input').fill('1234567890');
+  const amount320 = await n.page.locator('.amount input').evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    const c = document.createElement('canvas').getContext('2d');
+    c.font = cs.font;
+    return {
+      width: r.width,
+      textWidth: c.measureText('1234567890').width,
+      pad: parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight),
+    };
+  });
+  ok(amount320.width >= 72, '320 金额输入至少 4.5rem');
+  ok(amount320.textWidth <= amount320.width - amount320.pad + 2, '320 十位数字不被输入框裁切');
+  await n.page.locator('.amount input').fill('');
+  const emptyInput = await n.page.locator('.amount input').getAttribute('placeholder');
+  ok(Boolean(emptyInput), '数字输入有占位提示');
+  await n.page.locator('.amount input').fill('1234567890');
+  await n.page.waitForTimeout(200);
+  ok((await bodyText(n.page)).includes('十二亿三千四百五十六万七千八百九十'), '320 数字读法可见');
+  await n.ctx.close();
+
+  /* ---------- 1280：桌面分类不落单、结果两列 ---------- */
+  const d = await open(1280, 900);
+  await go(d.page, '/convert?cat=length');
+  await noHorizontalOverflow(d.page, '1280 长度');
+  const tabs = await d.page
+    .getByRole('tab')
+    .evaluateAll((els) =>
+      els.map((e) => ({ text: e.textContent.trim(), top: e.getBoundingClientRect().top })),
+    );
+  const firstTop = tabs[0].top;
+  ok(
+    tabs.slice(1).every((t) => Math.abs(t.top - firstTop) <= 3),
+    '1280 十个分类在同一行',
+  );
+  const gridCols = await d.page
+    .locator('.result')
+    .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(/\s+/).filter(Boolean).length);
+  ok(gridCols >= 2, '1280 结果表两列');
+  await go(d.page, '/about');
+  ok((await bodyText(d.page)).includes('1.0.3'), '1280 关于页版本 1.0.3');
+  await noHorizontalOverflow(d.page, '1280 关于');
+  await d.ctx.close();
+  ok(d.errors.length === 0, `1280 控制台无 error（${d.errors.join(' | ')}）`);
+
+  console.info(`\n全部 UI 检查通过。失败截图目录（如有）：${SHOT_DIR}`);
+}
+
+try {
+  await main();
+} catch (err) {
+  console.error('\nUI 回归失败：', err);
+  failures.push({ name: 'suite', error: err });
+} finally {
+  if (browser) {
+    if (failures.length) {
+      // 如果还有打开的页面，尽量截一张图留证；上下文已关闭时忽略。
+      for (const ctx of browser.contexts()) {
+        for (const p of ctx.pages()) {
+          await shotOnFailure(p, 'failure-' + Date.now()).catch(() => {});
+        }
+      }
+    }
+    await browser.close().catch(() => {});
+  }
+  await stopServer();
+  if (failures.length) process.exitCode = 1;
+}
