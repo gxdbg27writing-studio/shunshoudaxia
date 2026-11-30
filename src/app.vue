@@ -11,6 +11,7 @@ import AppSidebar from './ui/components/app-sidebar.vue';
 import AppTopbar from './ui/components/app-topbar.vue';
 import PageTabs from './ui/components/page-tabs.vue';
 import MobileTopNav from './ui/components/mobile-top-nav.vue';
+import MobileTabbar from './ui/components/mobile-tabbar.vue';
 import { keyword } from './ui/search';
 
 const router = useRouter();
@@ -24,6 +25,9 @@ const isDesktop = ref(false);
 const mq = window.matchMedia('(min-width: 44rem)');
 isDesktop.value = mq.matches;
 mq.addEventListener('change', (e) => (isDesktop.value = e.matches));
+
+/** 手机底栏固定两支：设置在设置页，其余（含各工具页）都算首页 */
+const active = computed(() => (route.path.startsWith('/settings') ? 'settings' : 'home'));
 
 /** 桌面侧栏按路由 name 高亮，功能页也能准确点在对应菜单上 */
 const routeName = computed(() => String(route.name ?? 'home'));
@@ -146,11 +150,9 @@ function go(name: string) {
           :show-back="canBack"
           :show-home="!isTopLevel"
           :show-search="route.name === 'home'"
-          :show-settings="route.name !== 'settings'"
           :keyword="keyword"
           @back="goBack"
           @home="go('home')"
-          @settings="go('settings')"
           @update:keyword="onSearch"
         />
       </div>
@@ -169,6 +171,11 @@ function go(name: string) {
         <span class="brand copy-brand">{{ t('app.name') }}</span>
         <span class="copy-lic">· GPL-3.0-or-later</span>
       </footer>
+
+      <!-- 手机：底栏只有首页/设置两支；桌面没有这一条，设置走顶栏齿轮 -->
+      <div v-if="isTopLevel" class="only-mobile">
+        <MobileTabbar :active="active" @nav="go" />
+      </div>
     </div>
   </div>
 </template>

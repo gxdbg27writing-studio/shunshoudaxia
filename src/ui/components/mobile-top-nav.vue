@@ -3,7 +3,7 @@
  * 手机端顶部导航（v3）：
  * - 左侧：返回 + 主页（子页才出）
  * - 中间：首页出「找功能」输入框，其他页出页面标题
- * - 右侧：设置齿轮（设置页自己不出），设置只走这一处，底栏不再重复
+ * 设置入口放在底栏「首页 / 设置」，顶栏不再重复放齿轮。
  */
 import { useI18n } from 'vue-i18n';
 import SearchField from './search-field.vue';
@@ -14,14 +14,12 @@ defineProps<{
   showBack?: boolean;
   showHome?: boolean;
   showSearch?: boolean;
-  showSettings?: boolean;
   keyword?: string;
 }>();
 
 const emit = defineEmits<{
   back: [];
   home: [];
-  settings: [];
   'update:keyword': [value: string];
 }>();
 
@@ -69,16 +67,6 @@ const { t } = useI18n();
       @update:model-value="emit('update:keyword', $event)"
     />
     <h1 v-else class="mtop-title">{{ title }}</h1>
-
-    <button
-      v-if="showSettings"
-      class="mtop-icon solo gear"
-      type="button"
-      :aria-label="t('nav.settings')"
-      @click="emit('settings')"
-    >
-      <UiIcon name="settings" size="1.15rem" />
-    </button>
   </header>
 </template>
 
