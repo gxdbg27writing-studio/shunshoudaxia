@@ -27,7 +27,19 @@ export function fmtRecordTime(at: number): string {
 
 export function loadRecords(): ActionRecord[] {
   const raw = kv.get<ActionRecord[]>(StorageKeys.records, []);
-  return Array.isArray(raw) ? raw : [];
+  if (Array.isArray(raw) && raw.length > 0) return raw;
+
+  // 兼容旧数据：早期版本只写了「上次操作」，没有 app.records。
+  // 只要记忆里还有一条上次操作，就补成一条记录，避免首页有、记录页空空。
+  const legacy = kv.get<{ text: string; at: string } | null>(StorageKeys.lastAction, null);
+  if (legacy && legacy.text) {
+    const one: ActionRecord[] = [
+      { id: `legacy-${Date.now()}`, at: Date.now(), text: legacy.text, route: 'shelf' },
+    ];
+    kv.set(StorageKeys.records, one);
+    return one;
+  }
+  return [];
 }
 
 export function pushRecord(text: string, route: RecordRoute): void {

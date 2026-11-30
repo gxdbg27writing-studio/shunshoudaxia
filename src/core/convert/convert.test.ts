@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { convert, convertAll, fmt, parseNumber, stepOf, UNITS } from './index';
+import {
+  CURRENCY_CODES,
+  convert,
+  convertAll,
+  FALLBACK_RATES,
+  fmt,
+  parseNumber,
+  stepOf,
+  UNITS,
+} from './index';
 
 describe('单位换算：与国标/市制口径一致', () => {
   it('重量：斤两钱克制', () => {
@@ -62,10 +71,38 @@ describe('单位换算：与国标/市制口径一致', () => {
     expect(convertAll(1, 'weight', 'xx')).toBeNull();
   });
 
+  it('体积、时间、英制与货币', () => {
+    // 体积先统一到毫升：1 升 = 1000 毫升，1 加仑 = 3.785411784 升
+    expect(convert(1, 'volume', 'l', 'ml')).toBe(1000);
+    expect(convert(1, 'volume', 'gal', 'l')).toBeCloseTo(3.785411784, 9);
+    expect(convert(1, 'volume', 'm3', 'l')).toBe(1000);
+    // 时间先统一到秒
+    expect(convert(1, 'time', 'hour', 'min')).toBe(60);
+    expect(convert(1, 'time', 'day', 'hour')).toBe(24);
+    expect(convert(1, 'time', 'week', 'day')).toBe(7);
+    // 英制长度/重量
+    expect(convert(1, 'length', 'foot', 'inch')).toBeCloseTo(12, 10);
+    expect(convert(1, 'length', 'mile', 'm')).toBeCloseTo(1609.344, 9);
+    expect(convert(1, 'length', 'inch', 'cm')).toBeCloseTo(2.54, 12);
+    expect(convert(1, 'weight', 'lb', 'g')).toBeCloseTo(453.59237, 9);
+    expect(convert(1, 'weight', 'lb', 'oz')).toBeCloseTo(16, 10);
+    expect(convert(1, 'weight', 't', 'kg')).toBe(1000);
+    // 货币：1 美元 ≈ 1/0.1402 人民币，反向再算回 1
+    expect(convert(1, 'currency', 'USD', 'CNY')).toBeCloseTo(1 / FALLBACK_RATES.USD, 9);
+    expect(convert(convert(1, 'currency', 'USD', 'CNY')!, 'currency', 'CNY', 'USD')).toBeCloseTo(1, 9);
+    expect(convert(100, 'currency', 'CNY', 'CNY')).toBe(100);
+    // 自定义汇率优先于内置值
+    const rates = { ...FALLBACK_RATES, USD: 0.2 };
+    expect(convert(10, 'currency', 'USD', 'CNY', rates)).toBeCloseTo(50, 9);
+    expect(convertAll(1, 'currency', 'CNY')!).toHaveLength(CURRENCY_CODES.length);
+  });
+
   it('一表全出：单位数量与结果自洽', () => {
-    expect(UNITS.weight).toHaveLength(5);
-    expect(UNITS.length).toHaveLength(5);
+    expect(UNITS.weight).toHaveLength(8);
+    expect(UNITS.length).toHaveLength(9);
     expect(UNITS.area).toHaveLength(4);
+    expect(UNITS.volume).toHaveLength(5);
+    expect(UNITS.time).toHaveLength(5);
     expect(UNITS.price).toHaveLength(6);
 
     const rows = convertAll(1, 'weight', 'jin')!;

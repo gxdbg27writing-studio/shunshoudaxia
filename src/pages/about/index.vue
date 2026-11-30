@@ -36,9 +36,8 @@ function openLink(url?: string) {
     <PageHead :title="t('about.title')" />
 
     <div class="mark">
-      <BrandMark class="logo" size="2.4rem" />
+      <BrandMark class="logo" size="3.4rem" />
       <strong>{{ t('app.name') }}</strong>
-      <em>{{ t('app.tagline') }}</em>
     </div>
 
     <div class="meta">
@@ -111,35 +110,28 @@ function openLink(url?: string) {
   gap: var(--space-4);
 }
 
-/* 标只跟「顺手大匣」这一行对齐，标语另起一行挂在名字下面（v3-1 实机修正） */
+/* 品牌块居中放大（v1.0.0）：标在上、行书名在下，去掉标语 */
 .mark {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 0.6rem;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: var(--space-4) 0 var(--space-2);
+  text-align: center;
 }
 .logo {
-  grid-area: 1 / 1;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 3.4rem;
+  height: 3.4rem;
   display: block;
 }
 .mark strong {
-  grid-area: 1 / 2;
   display: block;
   font-family: var(--font-brand);
-  font-size: 1.25rem;
-  line-height: 1.25;
-  letter-spacing: 0.1em;
+  font-size: 1.7rem;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
   color: var(--c-accent);
-}
-.mark em {
-  grid-area: 2 / 2;
-  display: block;
-  margin-top: 0.15rem;
-  font-style: normal;
-  font-size: 0.78rem;
-  color: var(--c-ink-faint);
 }
 
 .meta {

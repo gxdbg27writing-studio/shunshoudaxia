@@ -19,10 +19,11 @@ const tools = FEATURE_MENU;
 
 <template>
   <aside class="side">
-    <button class="brand" type="button" @click="emit('nav', 'home')">
+    <!-- 品牌只作标识：不响应鼠标、不响应键盘，也不承担回首页的导航职责 -->
+    <div class="brand" aria-hidden="true">
       <BrandMark class="logo" size="2.15rem" />
       <span class="name">{{ t('app.name') }}</span>
-    </button>
+    </div>
 
     <nav class="menu" :aria-label="t('nav.menu')">
       <button
@@ -75,15 +76,8 @@ const tools = FEATURE_MENU;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
-  border: 0;
-  border-radius: var(--radius-s);
-  background: none;
-  cursor: pointer;
-  text-align: left;
-  transition: background 140ms ease;
-}
-.brand:hover {
-  background: var(--c-accent-soft);
+  /* 静态品牌标识：没有 hover、没有 cursor、没有点击态 */
+  user-select: none;
 }
 
 /* 尺寸与颜色都由 BrandMark 自己给（内联 size + 强调色），这里只管占位 */

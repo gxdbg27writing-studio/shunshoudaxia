@@ -31,6 +31,9 @@ withDefaults(defineProps<{ kind?: 'empty' | 'search'; text: string }>(), { kind:
   width: 8.5rem;
   max-width: 100%;
   height: auto;
+  /* 插画原本偏冷灰蓝，压到暖墨色系，和纸面底色一致 */
+  filter: sepia(0.55) hue-rotate(-18deg) saturate(0.75) brightness(0.96);
+  opacity: 0.85;
 }
 .empty p {
   margin: 0;

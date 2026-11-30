@@ -70,19 +70,15 @@ const { t } = useI18n();
   place-items: center;
   width: 2.1rem;
   height: 2.1rem;
-  border: 1px solid var(--c-line);
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-s);
-  background: var(--c-bg);
+  background: none;
   color: var(--c-ink-soft);
   cursor: pointer;
-  transition:
-    border-color 140ms ease,
-    color 140ms ease,
-    background 140ms ease;
+  transition: color 140ms ease;
 }
 .gear:hover {
-  border-color: var(--c-accent);
   color: var(--c-accent);
-  background: var(--c-accent-soft);
 }
 </style>

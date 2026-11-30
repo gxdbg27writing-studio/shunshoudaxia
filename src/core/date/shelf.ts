@@ -1,6 +1,6 @@
 /**
  * 商品日期内核（保质期 / 临期）
- * 语义与 prototype/shelf-life.html 的 @core 段完全一致，改动前先跑 shelf.test.ts。
+ * 语义与首版原型（已归档删除）的 @core 段完全一致，改动前先跑 shelf.test.ts。
  */
 import type { EvalOptions, EvalResult, RawRow, ShelfLife, ShelfUnit, YMD } from './types';
 

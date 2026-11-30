@@ -79,6 +79,7 @@ export const StorageKeys = {
   uiInstallHint: 'ui.installHint',
   uiConsent: 'ui.consent',
   records: 'app.records',
+  rates: 'app.rates',
 } as const;
 
 /** 导出全部本地数据（键名不带前缀） */

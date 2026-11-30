@@ -2,7 +2,7 @@
 /**
  * 问候语一行（v2-1）：文案不含钟点，字号按视口 0.82–1.02rem 夹取，永远单行。
  */
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { greetingKey } from '../../core/time/greeting';
 import { prefs } from '../theme/prefs';
@@ -10,7 +10,38 @@ import { prefs } from '../theme/prefs';
 const props = withDefaults(defineProps<{ align?: 'left' | 'right' }>(), { align: 'left' });
 
 const { t } = useI18n();
-const text = computed(() => (prefs.greeting ? t('greeting.' + greetingKey(new Date())) : ''));
+
+/** 每分钟对齐一次本机时间；跨段、跨天、切回前台都会重算 */
+const now = ref(new Date());
+let timer: number | undefined;
+
+function tick() {
+  now.value = new Date();
+}
+
+function sync() {
+  tick();
+  window.clearInterval(timer);
+  timer = window.setInterval(tick, 60_000);
+}
+
+onMounted(() => {
+  sync();
+  document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('focus', tick);
+});
+
+onBeforeUnmount(() => {
+  window.clearInterval(timer);
+  document.removeEventListener('visibilitychange', onVisible);
+  window.removeEventListener('focus', tick);
+});
+
+function onVisible() {
+  if (document.visibilityState === 'visible') sync();
+}
+
+const text = computed(() => (prefs.greeting ? t('greeting.' + greetingKey(now.value)) : ''));
 </script>
 
 <template>

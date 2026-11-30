@@ -1,18 +1,28 @@
-/** * 单位换算页：重量 / 长度 / 面积 / 单价。 * 输入即出结果，不写库；切单位表与切换语言都不影响输入值。 * *
-需求口径： * - 结果行「数量在左、单位在右」，例如 0.5 公斤 / 1 斤 / 500 克 / 10 两； * -
-加减按钮的步长跟着单位走（斤 0.5、两 1、克 50…），不再一律 ±1； * -
-单价类按「每单位多少钱」显示，单位前带「元/」，避免把 0.002 元/克 误读成重量。 */
+/** * 单位换算页：重量 / 长度 / 面积 / 体积 / 时间 / 单价 / 货币。 *
+输入即出结果，不写库；切单位表与切换语言都不影响输入值。 *
+货币走「可选联网」：有缓存先用缓存，过期后台拉一次公开汇率接口，失败回退旧值。 */
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHead from '../../ui/components/page-head.vue';
 import StepField from '../../ui/components/step-field.vue';
 import UiCard from '../../ui/components/ui-card.vue';
-import { convertAll, fmt, parseNumber, stepOf, UNITS, type Category } from '../../core/convert';
+import UiIcon from '../../ui/components/ui-icon.vue';
+import {
+  convertAll,
+  CURRENCY_CODES,
+  fmt,
+  parseNumber,
+  stepOf,
+  UNITS,
+  type Category,
+} from '../../core/convert';
+import { fmtRateTime, loadRates, ratesFresh, type RateSet } from '../../platform/rates';
+import { pushRecord } from '../../platform/storage/records';
 
 const { t } = useI18n();
 
-const CATS: Category[] = ['weight', 'length', 'area', 'price'];
+const CATS: Category[] = ['weight', 'length', 'area', 'volume', 'time', 'price', 'currency'];
 
 const cat = ref<Category>('weight');
 const raw = ref('1');
@@ -20,17 +30,39 @@ const from = ref<Record<Category, string>>({
   weight: 'jin',
   length: 'chi',
   area: 'mu',
+  volume: 'l',
+  time: 'hour',
   price: 'jin',
+  currency: 'CNY',
 });
 
+const rates = ref<RateSet | null>(null);
+const loading = ref(false);
+
+async function refreshRates(force = false) {
+  if (loading.value) return;
+  loading.value = true;
+  rates.value = await loadRates(force);
+  loading.value = false;
+}
+
+watch(
+  cat,
+  (c) => {
+    if (c === 'currency' && !rates.value) void refreshRates();
+  },
+  { immediate: true },
+);
+
 const value = computed(() => parseNumber(raw.value));
-const units = computed(() => UNITS[cat.value]);
+const units = computed(() => (cat.value === 'currency' ? [] : UNITS[cat.value]));
 const fromKey = computed(() => from.value[cat.value]);
-const step = computed(() => stepOf(cat.value, fromKey.value));
+const rateMap = computed(() => (cat.value === 'currency' ? (rates.value?.rates ?? undefined) : undefined));
+const step = computed(() => stepOf(cat.value, fromKey.value, rateMap.value));
 
 const rows = computed(() => {
   if (value.value === null) return null;
-  return convertAll(value.value, cat.value, fromKey.value);
+  return convertAll(value.value, cat.value, fromKey.value, rateMap.value);
 });
 
 function pickCat(c: Category) {
@@ -47,6 +79,25 @@ const unitLabel = (key: string) => t('convert.unit.' + key);
 function labelOf(key: string) {
   return cat.value === 'price' ? t('convert.perUnit', { unit: unitLabel(key) }) : unitLabel(key);
 }
+
+/** 换算动一下就往操作记录里留一条，连点加减不会刷屏 */
+let recordTimer: number | undefined;
+watch([raw, fromKey, cat], () => {
+  window.clearTimeout(recordTimer);
+  recordTimer = window.setTimeout(() => {
+    if (value.value === null) return;
+    const text = t('records.convertText', { v: raw.value, u: labelOf(fromKey.value) });
+    pushRecord(text, 'convert');
+  }, 1200);
+});
+
+const rateSourceText = computed(() => {
+  const r = rates.value;
+  if (!r) return '';
+  if (r.source === 'online') return t('convert.rateOnline');
+  if (r.source === 'cache') return ratesFresh(r) ? t('convert.rateCache') : t('convert.rateStale');
+  return t('convert.rateFallback');
+});
 </script>
 
 <template>
@@ -81,7 +132,7 @@ function labelOf(key: string) {
         <em>{{ labelOf(fromKey) }}</em>
       </div>
 
-      <div class="units" role="group" :aria-label="t('convert.from')">
+      <div v-if="cat !== 'currency'" class="units" role="group" :aria-label="t('convert.from')">
         <button
           v-for="u in units"
           :key="u.key"
@@ -92,7 +143,30 @@ function labelOf(key: string) {
           {{ unitLabel(u.key) }}
         </button>
       </div>
+      <div v-else class="units" role="group" :aria-label="t('convert.from')">
+        <button
+          v-for="code in CURRENCY_CODES"
+          :key="code"
+          type="button"
+          :class="{ on: fromKey === code }"
+          @click="pickUnit(code)"
+        >
+          {{ unitLabel(code) }}
+        </button>
+      </div>
+
       <p class="step-hint">{{ t('convert.stepHint', { step: fmt(step) }) }}</p>
+
+      <div v-if="cat === 'currency'" class="rate-bar">
+        <span class="rate-time">
+          <UiIcon name="globe" size="0.9rem" />
+          {{ rates ? t('convert.rateAt', { time: fmtRateTime(rates.at) }) : t('convert.rateLoading') }}
+          <em v-if="rateSourceText">· {{ rateSourceText }}</em>
+        </span>
+        <button class="rate-refresh" type="button" :disabled="loading" @click="refreshRates(true)">
+          {{ loading ? t('convert.rateRefreshing') : t('convert.rateRefresh') }}
+        </button>
+      </div>
     </UiCard>
 
     <div v-if="rows" class="result-box">
@@ -107,6 +181,7 @@ function labelOf(key: string) {
         </div>
       </div>
       <p v-if="cat === 'price'" class="price-note">{{ t('convert.priceNote') }}</p>
+      <p v-if="cat === 'currency'" class="price-note">{{ t('convert.rateNote') }}</p>
     </div>
     <p v-else class="empty">{{ t('convert.invalid') }}</p>
 
@@ -121,7 +196,7 @@ function labelOf(key: string) {
   gap: var(--space-3);
 }
 
-/* 四个分类：手机两列两行，桌面一行 */
+/* 分类：手机两列，桌面按可用宽度自动铺开，七个也不会挤成一团 */
 .tabs {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -140,6 +215,10 @@ function labelOf(key: string) {
   border-color: var(--c-accent);
   background: var(--c-accent);
   color: #fff;
+}
+/* 七个分类两列排会落单，最后一张撑满一行，不留半格 */
+.tabs button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 /* 外框交给 UiCard，这里只管内部排版 */
@@ -198,6 +277,41 @@ function labelOf(key: string) {
   margin: 0;
   font-size: 0.72rem;
   color: var(--c-ink-faint);
+}
+
+.rate-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--c-line);
+}
+.rate-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: 0.72rem;
+  color: var(--c-ink-faint);
+}
+.rate-time em {
+  font-style: normal;
+  color: var(--c-ink-soft);
+}
+.rate-refresh {
+  flex: 0 0 auto;
+  padding: 0.28rem 0.6rem;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius-s);
+  background: var(--c-surface);
+  color: var(--c-accent);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.rate-refresh:disabled {
+  color: var(--c-ink-faint);
+  cursor: default;
 }
 
 .result-box {
@@ -273,7 +387,7 @@ function labelOf(key: string) {
 
 @media (min-width: 44rem) {
   .tabs {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
   }
   .result {
     display: grid;
