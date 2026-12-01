@@ -7,6 +7,14 @@ import './ui/theme/tokens.css';
 // 网页形态下注册 Service Worker；桌面 Tauri 里这个函数是空操作
 registerServiceWorker();
 
+/** 首屏静态品牌占位：Vue 挂载完成后淡出移除，不伪造进度 */
+function dismissBootSplash() {
+  const splash = document.getElementById('boot-splash');
+  if (!splash) return;
+  splash.classList.add('is-out');
+  window.setTimeout(() => splash.remove(), 260);
+}
+
 /**
  * 先把本地数据（桌面来自 SQLite、网页来自 localStorage）读进内存，
  * 再动态加载依赖存储的模块，避免 i18n / 页面在数据到位前读到默认值。
@@ -25,10 +33,15 @@ async function boot() {
   // 先用已保存主题上屏，绝不等待原生桥；随后在后台校正「随系统」
   applyTheme(readTheme());
   createApp(App).use(createPinia()).use(router).use(i18n).mount('#app');
+  requestAnimationFrame(dismissBootSplash);
 
   void initSystemTheme().then(() => {
     if (readTheme() === 'system') applyTheme('system');
   });
 }
 
-boot();
+boot().catch((err) => {
+  console.error('[boot] 启动失败', err);
+  const line = document.querySelector('.boot-splash__line');
+  if (line) line.textContent = '打开失败，请刷新重试';
+});

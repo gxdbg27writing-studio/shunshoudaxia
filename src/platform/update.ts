@@ -24,20 +24,23 @@ function cmp(a: string, b: string): number {
   return 0;
 }
 
-async function getJson(path: string): Promise<unknown> {
+async function getJson(path: string, signal: AbortSignal): Promise<unknown> {
   const res = await fetch(`${API}${path}`, {
     headers: { Accept: 'application/vnd.github+json' },
+    signal,
   });
   if (!res.ok) throw new Error(`GitHub ${res.status}`);
   return res.json();
 }
 
 export async function checkUpdate(): Promise<UpdateResult> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
     let tag = '';
     let url = REPO_URL + '/releases';
 
-    const releases = (await getJson('/releases')) as {
+    const releases = (await getJson('/releases', ctrl.signal)) as {
       tag_name?: string;
       html_url?: string;
       draft?: boolean;
@@ -47,7 +50,7 @@ export async function checkUpdate(): Promise<UpdateResult> {
       tag = rel.tag_name;
       url = rel.html_url ?? url;
     } else {
-      const tags = (await getJson('/tags')) as { name?: string }[];
+      const tags = (await getJson('/tags', ctrl.signal)) as { name?: string }[];
       if (!Array.isArray(tags) || !tags.length) return { ok: true };
       tag = tags[0].name ?? '';
     }
@@ -55,7 +58,9 @@ export async function checkUpdate(): Promise<UpdateResult> {
     if (!tag) return { ok: true };
     return { ok: true, latest: tag.replace(/^v/, ''), url, newer: cmp(tag, APP_VERSION) > 0 };
   } catch (err) {
-    console.error('[update] 检查失败', err);
+    console.warn('[update] 检查失败', err);
     return { ok: false };
+  } finally {
+    clearTimeout(timer);
   }
 }

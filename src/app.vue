@@ -49,20 +49,30 @@ mq.addEventListener('change', (e) => {
 
 /** 懒加载页面在弱网下可能等待很久；路由一开始就给出可见反馈 */
 const navigating = ref(false);
+/** 路由超过 300ms 才显示内容区骨架，快速切换不闪 */
+const routeSlow = ref(false);
 let navTimer: number | undefined;
-function clearNavTimer() {
+let slowTimer: number | undefined;
+function clearRouteTimers() {
   if (navTimer !== undefined) window.clearTimeout(navTimer);
+  if (slowTimer !== undefined) window.clearTimeout(slowTimer);
   navTimer = undefined;
+  slowTimer = undefined;
 }
 function stopNavigating() {
-  clearNavTimer();
+  clearRouteTimers();
   navigating.value = false;
+  routeSlow.value = false;
 }
 router.beforeEach((to, from) => {
   if (to.fullPath === from.fullPath) return;
   navigating.value = true;
-  clearNavTimer();
+  routeSlow.value = false;
+  clearRouteTimers();
   navTimer = window.setTimeout(stopNavigating, 12000);
+  slowTimer = window.setTimeout(() => {
+    if (navigating.value) routeSlow.value = true;
+  }, 300);
 });
 router.afterEach(stopNavigating);
 router.onError(stopNavigating);
@@ -211,11 +221,24 @@ function go(name: string) {
 
       <UpdateHint />
 
-      <main ref="mainEl" class="main">
+      <main ref="mainEl" class="main" :aria-busy="navigating">
         <div class="main-inner">
           <div v-if="navigating" class="route-loading" role="status" aria-live="polite">
             <span class="route-loading__dot" aria-hidden="true"></span>
             {{ t('common.loading') }}
+          </div>
+          <div
+            v-if="routeSlow"
+            class="route-skeleton"
+            role="status"
+            aria-live="polite"
+            :aria-label="t('common.loading')"
+          >
+            <div v-for="n in 3" :key="n" class="route-skeleton__card" aria-hidden="true">
+              <span class="route-skeleton__bar route-skeleton__bar--title"></span>
+              <span class="route-skeleton__bar route-skeleton__bar--line"></span>
+              <span class="route-skeleton__bar route-skeleton__bar--short"></span>
+            </div>
           </div>
           <router-view />
         </div>
@@ -291,10 +314,59 @@ function go(name: string) {
   overscroll-behavior: contain;
 }
 .main-inner {
+  position: relative;
   max-width: 62rem;
   margin: 0 auto;
   padding: var(--space-4);
   min-width: 0;
+}
+
+/* 慢路由骨架：覆盖内容列，不改变正文布局；300ms 内完成的切换不会出现 */
+.route-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  overflow: hidden;
+  background: var(--c-bg);
+}
+.route-skeleton__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: var(--space-4);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-m);
+  background: var(--c-surface);
+}
+.route-skeleton__bar {
+  display: block;
+  height: 0.72rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--c-surface-2) 25%, var(--c-line) 37%, var(--c-surface-2) 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.2s ease-in-out infinite;
+}
+.route-skeleton__bar--title {
+  width: 38%;
+  height: 0.9rem;
+}
+.route-skeleton__bar--line {
+  width: 92%;
+}
+.route-skeleton__bar--short {
+  width: 62%;
+}
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
 }
 
 .route-loading {
@@ -372,6 +444,9 @@ function go(name: string) {
   .main-inner {
     padding: var(--space-3);
   }
+  .route-skeleton {
+    padding: var(--space-3);
+  }
 }
 
 @media (min-width: 44rem) {
@@ -387,9 +462,19 @@ function go(name: string) {
 .app.is-phone .main-inner {
   padding: var(--space-3);
 }
+.app.is-phone .route-skeleton {
+  padding: var(--space-3);
+}
 
 /* 平板强制桌面边距，不因宽度小于 44rem 退回手机紧凑边距 */
 .app.is-tablet .main-inner {
   padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-skeleton__bar {
+    animation: none;
+    background: var(--c-surface-2);
+  }
 }
 </style>

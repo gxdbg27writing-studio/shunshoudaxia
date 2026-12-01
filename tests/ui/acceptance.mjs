@@ -42,6 +42,8 @@ function ok(cond, msg) {
   console.info('PASS', msg);
 }
 
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 async function startServer() {
   if (!OWN_SERVER) return;
   if (!existsSync(path.join(ROOT, 'dist', 'index.html'))) {
@@ -101,6 +103,8 @@ async function open(width, height, scale = 1, options = {}) {
     screen: options.screen,
     isMobile: options.isMobile,
     hasTouch: options.hasTouch,
+    serviceWorkers: options.serviceWorkers,
+    reducedMotion: options.reducedMotion,
   });
   await ctx.addInitScript(seed);
   await ctx.route('**/open.er-api.com/**', (r) => r.abort());
@@ -175,6 +179,112 @@ async function main() {
   await startServer();
   await rm(SHOT_DIR, { recursive: true, force: true });
   browser = await chromium.launch({ executablePath: CHROME, headless: true });
+
+  /* ---------- 1.0.5 P0：首屏品牌占位 ---------- */
+  const bootCtx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+  });
+  await bootCtx.addInitScript(() => {
+    localStorage.setItem('ssdx.ui.consent', '1');
+    localStorage.setItem('ssdx.ui.theme', JSON.stringify('dark'));
+  });
+  const bootPage = await bootCtx.newPage();
+  await bootPage.goto(BASE + '/', { waitUntil: 'commit' });
+  const splash = bootPage.locator('#boot-splash');
+  await splash.waitFor({ state: 'visible', timeout: 3000 });
+  const boot = await bootPage.evaluate(() => {
+    const el = document.querySelector('#boot-splash');
+    const img = el?.querySelector('img');
+    return {
+      theme: document.documentElement.dataset.theme,
+      bg: el ? getComputedStyle(el).backgroundColor : '',
+      logoLoaded: Boolean(img && img.naturalWidth > 0),
+      text: (el?.textContent || '').replace(/\s+/g, ''),
+    };
+  });
+  ok(boot.theme === 'dark', '首屏按已保存深色主题上屏');
+  ok(boot.bg === 'rgb(20, 18, 16)', `首屏深色底正确（${boot.bg}）`);
+  ok(boot.logoLoaded, '首屏使用真实应用图标');
+  ok(boot.text.includes('顺手大匣') && boot.text.includes('科技改变生活'), '首屏有品牌名与标语');
+  await splash.waitFor({ state: 'detached', timeout: 5000 });
+  ok(true, 'Vue 挂载后首屏占位自动移除');
+  await bootCtx.close();
+
+  /* ---------- 1.0.5 P0：慢路由 300ms 后骨架，完成后消失 ---------- */
+  const routeProbe = await open(390, 844, 1, { serviceWorkers: 'block' });
+  await routeProbe.page.route(/\/assets\/network-[^/]+\.js$/, async (route) => {
+    await delay(850);
+    await route.continue();
+  });
+  await routeProbe.page.evaluate(() => {
+    window.location.hash = '#/settings/network';
+  });
+  await routeProbe.page.waitForTimeout(400);
+  const skeleton = routeProbe.page.locator('.route-skeleton');
+  ok(await skeleton.isVisible(), '路由超过 300ms 显示骨架');
+  ok((await skeleton.getAttribute('role')) === 'status', '骨架带 role=status');
+  ok((await routeProbe.page.locator('.route-skeleton__card').count()) === 3, '骨架为三组卡片');
+  await routeProbe.page.waitForTimeout(900);
+  ok(!(await skeleton.isVisible().catch(() => false)), '路由完成后骨架消失');
+  await routeProbe.ctx.close();
+
+  /* ---------- 1.0.5 P0：联网更新加载态与失败重试 ---------- */
+  const networkProbe = await open(390, 844, 1, { serviceWorkers: 'block' });
+  await go(networkProbe.page, '/settings/network');
+  await networkProbe.page.unroute('**/open.er-api.com/**');
+  await networkProbe.page.route('**/open.er-api.com/**', async (route) => {
+    await delay(800);
+    await route.fulfill({ status: 200, contentType: 'text/plain', body: 'not-json' });
+  });
+  const updateButton = networkProbe.page.locator('.actions .ui-button');
+  await updateButton.click();
+  const networkLoading = networkProbe.page.locator('.loading-state');
+  await networkLoading.waitFor({ state: 'visible', timeout: 2000 });
+  ok(await updateButton.isDisabled(), '联网更新中按钮禁用');
+  ok((await networkLoading.getAttribute('role')) === 'status', '联网加载态 role=status');
+  await networkProbe.page.waitForTimeout(900);
+  ok(await networkProbe.page.locator('.notice.warn').isVisible(), '联网失败提示可见');
+  ok(await networkProbe.page.locator('.notice.warn .ui-button').isVisible(), '联网失败可重试');
+  await networkProbe.ctx.close();
+
+  /* ---------- 1.0.5 P0：检查更新加载态与失败重试 ---------- */
+  const aboutProbe = await open(390, 844, 1, { serviceWorkers: 'block' });
+  await go(aboutProbe.page, '/about');
+  await aboutProbe.page.route('https://api.github.com/**', async (route) => {
+    await delay(800);
+    await route.fulfill({ status: 200, contentType: 'text/plain', body: 'not-json' });
+  });
+  const checkButton = aboutProbe.page.getByRole('button', { name: '检查更新' });
+  await checkButton.click();
+  const aboutLoading = aboutProbe.page.locator('.loading-state');
+  await aboutLoading.waitFor({ state: 'visible', timeout: 2000 });
+  ok(await checkButton.isDisabled(), '检查更新中按钮禁用');
+  ok((await aboutLoading.getAttribute('role')) === 'status', '检查更新加载态 role=status');
+  await aboutProbe.page.waitForTimeout(900);
+  ok(await aboutProbe.page.locator('.bad').isVisible(), '检查更新失败提示可见');
+  ok(await aboutProbe.page.locator('.bad .btn.is-retry').isVisible(), '检查更新失败可重试');
+  await aboutProbe.ctx.close();
+
+  /* ---------- 1.0.5 P0：减少动态时加载环保持静态 ---------- */
+  const reducedProbe = await open(390, 844, 1, { serviceWorkers: 'block', reducedMotion: 'reduce' });
+  await go(reducedProbe.page, '/settings/network');
+  await reducedProbe.page.unroute('**/open.er-api.com/**');
+  await reducedProbe.page.route('**/open.er-api.com/**', async (route) => {
+    await delay(700);
+    await route.fulfill({ status: 200, contentType: 'text/plain', body: 'not-json' });
+  });
+  await reducedProbe.page.locator('.actions .ui-button').click();
+  const reducedLoading = reducedProbe.page.locator('.loading-state');
+  await reducedLoading.waitFor({ state: 'visible', timeout: 2000 });
+  const ring = await reducedProbe.page.locator('.loading-ring').evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { animation: cs.animationName, duration: cs.animationDuration };
+  });
+  ok(ring.animation === 'none', `减少动态时加载环不旋转（${ring.animation}）`);
+  await reducedProbe.ctx.close();
 
   /* ---------- 设备判定：手机 UA + 宽视口仍走手机布局 ---------- */
   const iphoneUA =

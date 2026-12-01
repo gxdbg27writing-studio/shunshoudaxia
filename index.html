@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="eye">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -13,9 +13,113 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="顺手大匣" />
     <title>顺手大匣 · Shunshou Daxia</title>
+    <script>
+      // 在 Vue 挂载前先还原主题，避免深色用户先看到一闪的纸色首屏。
+      (() => {
+        try {
+          const raw = localStorage.getItem('ssdx.ui.theme');
+          let mode = raw ? JSON.parse(raw) : 'eye';
+          if (mode === 'normal') mode = 'eye';
+          if (mode === 'colorblind') mode = 'light';
+          if (mode !== 'dark' && mode !== 'light' && mode !== 'system') mode = 'eye';
+          const resolved =
+            mode === 'system'
+              ? window.matchMedia?.('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+              : mode;
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.dataset.themePreference = mode;
+          const themeColor = resolved === 'dark' ? '#141210' : resolved === 'light' ? '#ffffff' : '#faf3e6';
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', themeColor);
+        } catch {
+          document.documentElement.dataset.theme = 'eye';
+        }
+      })();
+    </script>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #faf3e6;
+        color: #322a22;
+      }
+      html[data-theme='dark'] {
+        background: #141210;
+        color: #f4ede3;
+        color-scheme: dark;
+      }
+      html[data-theme='light'] {
+        background: #ffffff;
+        color: #111111;
+        color-scheme: light;
+      }
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        background: #faf3e6;
+        color: #322a22;
+        pointer-events: none;
+        transition: opacity 240ms ease;
+      }
+      html[data-theme='dark'] #boot-splash {
+        background: #141210;
+        color: #f4ede3;
+      }
+      html[data-theme='light'] #boot-splash {
+        background: #ffffff;
+        color: #111111;
+      }
+      #boot-splash.is-out {
+        opacity: 0;
+      }
+      .boot-splash__in {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 24px;
+        text-align: center;
+      }
+      .boot-splash__logo {
+        width: 82px;
+        height: 82px;
+        border-radius: 20px;
+        box-shadow: 0 8px 24px rgba(50, 42, 34, 0.14);
+      }
+      .boot-splash__brand {
+        font-family: 'SSDX Xingshu', 'STKaiti', 'KaiTi', serif;
+        font-size: 26px;
+        letter-spacing: 0.08em;
+        line-height: 1.2;
+      }
+      .boot-splash__line {
+        font-family: 'STKaiti', 'KaiTi', serif;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        opacity: 0.72;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-splash {
+          transition: none;
+        }
+      }
+    </style>
   </head>
 
   <body>
+    <div id="boot-splash" role="status" aria-live="polite" aria-label="正在打开顺手大匣">
+      <div class="boot-splash__in">
+        <img class="boot-splash__logo" src="./icon-192.png" width="82" height="82" alt="顺手大匣" />
+        <div class="boot-splash__brand">顺手大匣</div>
+        <div class="boot-splash__line">科技改变生活，更方便更高效</div>
+      </div>
+    </div>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

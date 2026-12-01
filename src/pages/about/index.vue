@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n';
 import PageHead from '../../ui/components/page-head.vue';
 import BrandLockup from '../../ui/components/brand-lockup.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
+import LoadingState from '../../ui/components/loading-state.vue';
 import { APP_VERSION, BUILD_ID, LICENSE, REPO_URL } from '../../ui/app-meta';
 import { checkUpdate } from '../../platform/update';
 
@@ -58,13 +59,17 @@ function openLink(url?: string) {
       <a class="link" :href="REPO_URL" target="_blank" rel="noopener noreferrer">{{ REPO_URL }}</a>
     </div>
 
-    <div class="card">
+    <div class="card" :aria-busy="checking">
       <h3><UiIcon name="download" size="1rem" />{{ t('about.check') }}</h3>
-      <button class="btn" type="button" :disabled="checking" @click="onCheck">
-        {{ checking ? t('about.checking') : t('about.check') }}
+      <button class="btn" type="button" :disabled="checking" :aria-busy="checking" @click="onCheck">
+        {{ t('about.check') }}
       </button>
+      <LoadingState v-if="checking" :label="t('about.checking')" />
       <p v-if="result?.kind === 'latest'" class="note ok">{{ t('about.latest') }}</p>
-      <p v-else-if="result?.kind === 'failed'" class="bad">{{ t('about.failed') }}</p>
+      <div v-else-if="result?.kind === 'failed'" class="bad" role="alert">
+        <span>{{ t('about.failed') }}</span>
+        <button class="btn is-retry" type="button" @click="onCheck">{{ t('common.retry') }}</button>
+      </div>
       <template v-else-if="result?.kind === 'newer'">
         <p class="ok">{{ t('about.newer', { v: result.latest ?? '' }) }}</p>
         <button class="btn is-accent" type="button" @click="openLink(result.url)">
@@ -198,6 +203,27 @@ h3 :deep(.ui-icon) {
 .note strong {
   color: var(--c-ink);
   font-weight: 600;
+}
+.ok {
+  color: var(--c-ok);
+}
+.bad {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  color: var(--c-danger);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.bad span {
+  flex: 1;
+  min-width: 12rem;
+}
+.btn.is-retry {
+  min-height: 2rem;
+  padding: 0 0.7rem;
+  font-size: 0.78rem;
 }
 
 .btn {

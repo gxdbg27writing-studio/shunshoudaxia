@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n';
 import PageHead from '../../ui/components/page-head.vue';
 import UiButton from '../../ui/components/ui-button.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
+import LoadingState from '../../ui/components/loading-state.vue';
 import { fmtRateTime, ratesFresh, readRates, refreshRates, type RateSet } from '../../platform/rates';
 
 const { t } = useI18n();
@@ -76,21 +77,24 @@ async function updateAll() {
       </dl>
     </div>
 
-    <div class="actions">
-      <UiButton variant="primary" :disabled="loading" @click="updateAll">
+    <div class="actions" :aria-busy="loading">
+      <UiButton variant="primary" :disabled="loading" :aria-busy="loading" @click="updateAll">
         <UiIcon name="refresh" size="0.95rem" />
-        {{ loading ? t('network.updating') : t('network.updateAll') }}
+        {{ t('network.updateAll') }}
       </UiButton>
     </div>
+
+    <LoadingState v-if="loading" :label="t('network.updating')" />
 
     <p v-if="done" class="notice ok" role="status">
       <UiIcon name="check" size="0.95rem" />
       {{ t('network.done') }}
     </p>
-    <p v-if="failed" class="notice warn" role="alert">
+    <div v-if="failed" class="notice warn" role="alert">
       <UiIcon name="alert" size="0.95rem" />
-      {{ t('network.failed') }}
-    </p>
+      <span>{{ t('network.failed') }}</span>
+      <UiButton variant="ghost" size="sm" @click="updateAll">{{ t('common.retry') }}</UiButton>
+    </div>
 
     <p class="hint">{{ t('network.note') }}</p>
     <p class="hint">{{ t('network.offlineHint') }}</p>
@@ -183,6 +187,13 @@ async function updateAll() {
   border-radius: var(--radius-s);
   font-size: 0.86rem;
   line-height: 1.5;
+}
+.notice span {
+  flex: 1;
+  min-width: 0;
+}
+.notice :deep(.ui-button) {
+  flex: 0 0 auto;
 }
 .notice.ok {
   background: var(--c-ok-soft, #eef3ea);

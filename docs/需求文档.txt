@@ -200,3 +200,12 @@ PS：1. 对应功能开发完成后在对应的需求点加上备注“（已完
     5. PWA 缓存升到 1.0.4.5，完整发布 GitHub Release v1.0.4.5（APK/MSI/便携版/网页包/手册/SHA）并重部署 Pages；应用版本仍为 1.0.4。（已完成）
     6. 同版本 PWA 再补布局时用 `BUILD` 换缓存名，不只改 VERSION，防止旧 CSS 被缓存优先命中。（已完成）
     7. 真机华为 WebView 原生时间箭头不受 padding 控制，`::-webkit-calendar-picker-indicator{display:none}` 也无效；最终给时间输入加 `appearance:none` 关闭原生外观，换自绘 `calendar-clock` 图标，`right:12px`，实测图标距外框 12px且无原生 chevron。（已完成）
+
+12-01 1.0.5 P0 自动迭代（统一加载反馈与首屏骨架）:
+    1. 新增统一 `LoadingState` 与 `ProgressBar`：未知时长用旋转 + 文案，已知进度用确定百分比；`role=status` / `role=progressbar`，尊重 `prefers-reduced-motion`。
+    2. PWA / 网页首屏在 `#app` 外放真实图标 + 品牌名 + 标语的静态占位，内联脚本先读已保存主题；Vue 挂载后 240ms 淡出、260ms 移除，不显示假进度。
+    3. 路由切换保留顶部胶囊；超过 300ms 才显示内容区三组骨架，完成/出错/12 秒兜底立即移除，不改变正文布局，`main` 加 `aria-busy`。
+    4. 联网页更新汇率、关于页检查更新统一「进行中 / 成功 / 失败可重试」；按钮禁用 + `aria-busy`；`checkUpdate()` 增加 8 秒 AbortController 超时，不无限转圈。
+    5. 反馈页仍走 GitHub Issues / 系统浏览器，不在应用内提交，本轮不加假提交进度。
+    6. 版本策略：本轮只在 `feat/1.0.5-p0-loading` 分支开发，不合并 dev、不部署 Pages、不发 Release；应用版本保持 1.0.4，PWA 缓存保持 1.0.4.5，避免半成品用旧 SW 上线。
+    7. 明确不做：P1 粒子启动动画、计算器、分时动态主题；P2 时钟、农历、镜子；后台预加载与自动检查更新。（已完成，待验收，计划见 `docs/计划-1.0.5P0-统一加载反馈.md`）
