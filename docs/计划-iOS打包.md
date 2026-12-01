@@ -1,7 +1,7 @@
 # iOS 安装包（IPA）打包计划
 
 日期：2026-12-01
-状态：已完成并发布未签名公测 IPA（GitHub Actions run 46585879344）；iOS 工程、资产、构建与安装说明均已落地
+状态：打包与发布已完成（GitHub Actions run 46585879344，GitHub Pre-release `v1.0.4-ios-unsigned-beta`）；iOS 工程、资产、构建与安装说明均已落地，真机侧载安装与功能验证待做
 目标：在不上架 App Store / TestFlight 的前提下，产出一个可从 GitHub Releases 下载的 iOS 安装包。
 
 ## 一、先说结论
