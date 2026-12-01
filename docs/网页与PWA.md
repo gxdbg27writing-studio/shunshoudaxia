@@ -2,7 +2,7 @@
 
 1.0.4 是首个正式发布版，PWA 已部署到 GitHub Pages：**https://gxdbg27writing-studio.github.io/shunshoudaxia/**
 
-2026-12-01 PWA 热修 `1.0.4.2`：手机设备判定、设置页静态导入、导航反馈、SW 1.5 秒缓存兜底；只重部署 Pages，不重出 APK / MSI / iOS。
+2026-12-01 PWA 热修 `1.0.4.2`：手机设备判定、设置页静态导入、导航反馈、SW 1.5 秒缓存兜底；只重部署 Pages，不重出 APK / MSI / iOS。部署 run `46602289879`，`head_sha 8232d8e`。
 
 它是可安装的网页，不需要签名、不会 7 天过期。iPhone 用 Safari 打开后「分享 → 添加到主屏幕」；Android Chrome 用「安装应用 / 添加到主屏幕」。
 
