@@ -102,6 +102,9 @@ const SystemBars = registerPlugin<SystemBarsPlugin>('SystemBars');
 /** 原生端读系统深浅；Web/Tauri 直接跳过 */
 export async function initSystemTheme(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
+  // SystemBars 是本项目 Android 侧的原生插件；iOS 没有注册同名插件，
+  // 直接走 matchMedia，避免白等 800ms 超时。
+  if (Capacitor.getPlatform() !== 'android') return;
   try {
     // 插件桥最慢给 800ms；超时就按浅色走，绝不卡住首屏
     const info = await Promise.race([

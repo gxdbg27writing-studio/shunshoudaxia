@@ -1,6 +1,7 @@
 dist
 node_modules
 android
+ios
 src-tauri/target
 public/sw.js
 docs

@@ -17,6 +17,7 @@ export default [
       'dist/**',
       'node_modules/**',
       'android/**',
+      'ios/**',
       'src-tauri/target/**',
       'docs/**',
       'asset-library/**',
