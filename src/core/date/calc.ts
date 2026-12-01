@@ -30,7 +30,7 @@ function serial(d: YMD): number {
 }
 
 /** 比较两个日期：a<b 返回 -1，a=b 返回 0，a>b 返回 1 */
-export function compareYmd(a: YMD, b: YMD): number {
+function compareYmd(a: YMD, b: YMD): number {
   const x = serial(a);
   const y = serial(b);
   return x < y ? -1 : x > y ? 1 : 0;

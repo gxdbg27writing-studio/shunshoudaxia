@@ -31,7 +31,7 @@ export interface Unit {
 }
 
 /** 市制按国务院 1959 年统一口径：1 斤 = 500 克，1 两 = 50 克，1 钱 = 5 克；1 担 = 100 斤 = 50 千克 */
-export const WEIGHT_UNITS: Unit[] = [
+const WEIGHT_UNITS: Unit[] = [
   { key: 't', symbol: 't', factor: 1_000_000, step: 0.1 },
   { key: 'kg', symbol: 'kg', factor: 1000, step: 0.5 },
   { key: 'dan', symbol: '担', factor: 50_000, step: 0.1 },
@@ -43,7 +43,7 @@ export const WEIGHT_UNITS: Unit[] = [
 ];
 
 /** 市制长度：1 尺 = 1/3 米，1 寸 = 1/30 米；1 里 = 500 米 */
-export const LENGTH_UNITS: Unit[] = [
+const LENGTH_UNITS: Unit[] = [
   { key: 'km', symbol: 'km', factor: 1000, step: 0.1 },
   { key: 'li', symbol: '里', factor: 500, step: 1 },
   { key: 'm', symbol: 'm', factor: 1, step: 0.1 },
@@ -55,7 +55,7 @@ export const LENGTH_UNITS: Unit[] = [
 ];
 
 /** 1 亩 = 10000/15 平方米 ≈ 666.67；1 分 = 1/10 亩；1 公顷 = 15 亩 */
-export const AREA_UNITS: Unit[] = [
+const AREA_UNITS: Unit[] = [
   { key: 'sqkm', symbol: 'km²', factor: 1_000_000, step: 0.1 },
   { key: 'ha', symbol: 'ha', factor: 10_000, step: 0.1 },
   { key: 'mu', symbol: '亩', factor: 10_000 / 15, step: 0.1 },
@@ -66,7 +66,7 @@ export const AREA_UNITS: Unit[] = [
 ];
 
 /** 体积基准毫升；碗/杯/勺是家用近似值，页面会提示不同器具有差异 */
-export const VOLUME_UNITS: Unit[] = [
+const VOLUME_UNITS: Unit[] = [
   { key: 'm3', symbol: 'm³', factor: 1_000_000, step: 0.1 },
   { key: 'water_t', symbol: 't', factor: 1_000_000, step: 0.1 },
   { key: 'dou', symbol: '斗', factor: 10_000, step: 0.1 },
@@ -80,7 +80,7 @@ export const VOLUME_UNITS: Unit[] = [
 ];
 
 /** 日期与时间的时长口径：1 年 = 365 天，1 月 = 30 天；日期计算仍按自然月，见 core/date */
-export const DATETIME_UNITS: Unit[] = [
+const DATETIME_UNITS: Unit[] = [
   { key: 'year', symbol: '年', factor: 31_536_000, step: 0.5 },
   { key: 'month', symbol: '月', factor: 2_592_000, step: 0.5 },
   { key: 'week', symbol: '周', factor: 604_800, step: 0.5 },
@@ -92,7 +92,7 @@ export const DATETIME_UNITS: Unit[] = [
 ];
 
 /** 速度基准米/秒；日常用 km/h 与 m/s，另补按分钟的两个常用量级 */
-export const SPEED_UNITS: Unit[] = [
+const SPEED_UNITS: Unit[] = [
   { key: 'kmh', symbol: 'km/h', factor: 1 / 3.6, step: 1 },
   { key: 'kmmin', symbol: 'km/min', factor: 1000 / 60, step: 0.1 },
   { key: 'mps', symbol: 'm/s', factor: 1, step: 0.1 },
@@ -100,14 +100,14 @@ export const SPEED_UNITS: Unit[] = [
 ];
 
 /** 电量基准千瓦时；1 度 = 1 kWh */
-export const ELECTRICITY_UNITS: Unit[] = [
+const ELECTRICITY_UNITS: Unit[] = [
   { key: 'kwh', symbol: 'kWh', factor: 1, step: 0.1 },
   { key: 'mwh', symbol: 'MWh', factor: 1000, step: 0.1 },
   { key: 'wh', symbol: 'Wh', factor: 0.001, step: 100 },
 ];
 
 /** 单价类：元/斤、元/两、元/克…factor 记的是「一份对应多少克」。 */
-export const PRICE_UNITS: Unit[] = [
+const PRICE_UNITS: Unit[] = [
   { key: 'kg', symbol: 'kg', factor: 1000, step: 1 },
   { key: 'jin', symbol: '斤', factor: 500, step: 0.5 },
   { key: 'banjin', symbol: '半斤', factor: 250, step: 0.5 },

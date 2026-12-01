@@ -3,9 +3,8 @@
  * 纯函数，不碰 DOM，方便单测；真正的落盘与选文件在 UI 层。
  */
 
-export const BACKUP_SCHEMA = 'ssdx.backup';
-export const BACKUP_VERSION = 1;
-export const APP_VERSION = '1.0.2';
+const BACKUP_SCHEMA = 'ssdx.backup';
+const BACKUP_VERSION = 1;
 
 export interface BackupPayload {
   schema: string;
@@ -21,7 +20,7 @@ export type ParseResult =
 
 export function createBackup(
   data: Record<string, unknown>,
-  appVersion: string = APP_VERSION,
+  appVersion: string,
   now: Date = new Date(),
 ): BackupPayload {
   return {

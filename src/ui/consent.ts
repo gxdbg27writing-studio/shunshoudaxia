@@ -5,7 +5,7 @@
  */
 import { kv, StorageKeys } from '../platform/storage/kv';
 
-export const CONSENT_VERSION = '1';
+const CONSENT_VERSION = '1';
 
 export function hasConsented(): boolean {
   return kv.get<string>(StorageKeys.uiConsent, '') === CONSENT_VERSION;

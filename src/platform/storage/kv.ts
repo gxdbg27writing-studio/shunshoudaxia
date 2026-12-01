@@ -97,7 +97,7 @@ export function exportAllData(): Record<string, unknown> {
 }
 
 /** 整体替换（先清后端，再逐条写入，写完才返回） */
-export async function replaceAllData(data: Record<string, unknown>): Promise<void> {
+async function replaceAllData(data: Record<string, unknown>): Promise<void> {
   cache = new Map(Object.entries(data).map(([k, v]) => [k, JSON.stringify(v)]));
   if (!backend) return;
   await backend.clear();

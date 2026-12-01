@@ -19,6 +19,7 @@ describe('备份文件结构', () => {
     if (!parsed.ok) return;
     expect(parsed.payload.data).toEqual(sample);
     expect(parsed.payload.version).toBe(1);
+    expect(payload.appVersion).toBe('0.1.0');
   });
 
   it('拒绝非法 JSON', () => {

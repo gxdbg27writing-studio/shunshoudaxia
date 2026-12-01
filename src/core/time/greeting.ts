@@ -23,16 +23,3 @@ export function greetingKey(date: Date = new Date()): GreetingKey {
   if (m < 23 * MIN) return 'rest';
   return 'night';
 }
-
-/** 给文案用的时段说明，设置页/说明页可以引用 */
-export const GREETING_WINDOWS: { key: GreetingKey; from: string; to: string; zh: string; en: string }[] = [
-  { key: 'dawn', from: '05:00', to: '07:00', zh: '天刚亮', en: 'Early dawn' },
-  { key: 'breakfast', from: '07:00', to: '09:00', zh: '早饭时间', en: 'Breakfast' },
-  { key: 'forenoon', from: '09:00', to: '11:00', zh: '上午', en: 'Late morning' },
-  { key: 'lunch', from: '11:00', to: '13:30', zh: '午饭时间', en: 'Lunch' },
-  { key: 'afternoon', from: '13:30', to: '17:00', zh: '下午', en: 'Afternoon' },
-  { key: 'supper', from: '17:00', to: '19:30', zh: '晚饭时间', en: 'Dinner' },
-  { key: 'evening', from: '19:30', to: '21:30', zh: '晚上', en: 'Evening' },
-  { key: 'rest', from: '21:30', to: '23:00', zh: '该准备休息', en: 'Wind down' },
-  { key: 'night', from: '23:00', to: '05:00', zh: '深夜', en: 'Late night' },
-];

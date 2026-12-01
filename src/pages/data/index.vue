@@ -9,6 +9,7 @@ import PageHead from '../../ui/components/page-head.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
 import UiDialog from '../../ui/components/ui-dialog.vue';
 import { withBrand } from '../../ui/brand';
+import { APP_VERSION } from '../../ui/app-meta';
 import {
   backupFileName,
   createBackup,
@@ -30,7 +31,7 @@ const fileInput = ref<HTMLInputElement | null>(null);
 const confirmOpen = ref(false);
 
 async function doExport() {
-  const payload = createBackup(exportAllData());
+  const payload = createBackup(exportAllData(), APP_VERSION);
   const text = stringifyBackup(payload);
   try {
     const path = await saveTextFile(backupFileName(), text);
