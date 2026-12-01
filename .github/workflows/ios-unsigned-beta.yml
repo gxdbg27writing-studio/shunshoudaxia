@@ -110,6 +110,7 @@ jobs:
           name: 顺手大匣 ${{ env.VERSION }} iOS 未签名公测
           prerelease: true
           make_latest: false
+          overwrite_files: true
           body: |
             **这是未签名 IPA，不能直接双击安装，也不是 App Store / TestFlight 包。**
 
