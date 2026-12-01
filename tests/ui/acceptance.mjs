@@ -500,6 +500,7 @@ async function main() {
   await page.waitForTimeout(80);
   const prodTime = page.locator('.date-field input[type="time"]');
   ok(await prodTime.isVisible(), '选小时单位后出现生产时间输入');
+  ok(await page.locator('.date-field .time-label').isVisible(), '生产时间有可见标签');
   ok((await prodTime.inputValue()) === '00:00', '生产时间默认 00:00');
   await page.locator('.form input[type="text"]').first().fill('小时奶');
   await page.locator('.date-field .text').first().fill('2026-11-20');
@@ -551,6 +552,13 @@ async function main() {
   await n.page.locator('.shelf-life select').selectOption('hour');
   await n.page.waitForTimeout(80);
   ok(await n.page.locator('.date-field input[type="time"]').isVisible(), '320 选小时后显示生产时间');
+  const date320 = await n.page
+    .locator('.date-field .text')
+    .first()
+    .evaluate((el) => ({
+      width: el.clientWidth,
+    }));
+  ok(date320.width >= 176, `320 日期输入仍有足够宽度（${date320.width}px）`);
   await noHorizontalOverflow(n.page, '320 商品日期小时制');
 
   await go(n.page, '/convert?cat=number');

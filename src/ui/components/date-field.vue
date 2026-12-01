@@ -71,15 +71,17 @@ function onTime(e: Event) {
       :aria-label="ariaLabel"
       @input="onInput"
     />
-    <input
-      v-if="withTime"
-      class="time"
-      type="time"
-      step="60"
-      :value="timeValue"
-      :aria-label="timeAriaLabel"
-      @input="onTime"
-    />
+    <div v-if="withTime" class="time-wrap">
+      <span class="time-label">{{ timeAriaLabel }}</span>
+      <input
+        class="time"
+        type="time"
+        step="60"
+        :value="timeValue"
+        :aria-label="timeAriaLabel"
+        @input="onTime"
+      />
+    </div>
     <button class="pick" type="button" :aria-label="ariaLabel" @click="pick">
       <UiIcon name="calendar" size="1rem" />
     </button>
@@ -128,13 +130,23 @@ function onTime(e: Event) {
 .date-field.has-time .text {
   flex: 1 1 6rem;
 }
+.time-wrap {
+  display: flex;
+  flex: 0 0 7.3rem;
+  align-items: center;
+  min-width: 0;
+  border-left: 1px solid var(--c-line);
+}
+.time-label {
+  display: none;
+}
 .time {
-  flex: 0 0 6.2rem;
+  flex: 1 1 auto;
+  width: 100%;
   min-width: 0;
   min-height: 2.75rem;
   padding: 0 0.3rem;
   border: 0;
-  border-left: 1px solid var(--c-line);
   background: transparent;
   color: var(--c-ink);
   font-size: 0.88rem;
@@ -176,5 +188,39 @@ function onTime(e: Event) {
   height: 1px;
   opacity: 0;
   pointer-events: none;
+}
+
+/* 手机窄屏：日期单独一行，生产时间带标签独占下一行，避免日期被时分挤掉 */
+@media (max-width: 25rem) {
+  .date-field.has-time {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2.75rem;
+    grid-template-rows: auto auto;
+  }
+  .date-field.has-time .text {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .date-field.has-time .pick {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .date-field.has-time .time-wrap {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    border-left: 0;
+    border-top: 1px solid var(--c-line);
+  }
+  .date-field.has-time .time-label {
+    display: inline;
+    flex: none;
+    padding-left: var(--space-3);
+    color: var(--c-ink-soft);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .date-field.has-time .time {
+    min-height: 2.4rem;
+  }
 }
 </style>
