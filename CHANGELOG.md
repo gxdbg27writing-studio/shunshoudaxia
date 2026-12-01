@@ -24,7 +24,7 @@
 
 ### 说明
 
-- 应用版本仍为 `1.0.4`；1.0.4.5 只重部署 GitHub Pages（run `46637990430`，`head_sha 6bb3a08`），不重出 APK / MSI / iOS，不新建 GitHub Release。
+- 应用版本仍为 `1.0.4`；1.0.4.5 只重部署 GitHub Pages（run `46637990430`，`head_sha 6bb3a08`），不重出对外 APK / MSI / iOS，不新建 GitHub Release。
 - 同版本补丁用 `public/sw.js` 的 `BUILD` 换缓存名（本补丁 `BUILD=5`），避免旧 CSS 被缓存优先命中。
 
 ## [PWA 1.0.4.4] - 2026-12-01 · 平板与单位控件修补
