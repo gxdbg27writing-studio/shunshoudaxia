@@ -1,10 +1,10 @@
 # 发布前同步检查：版本、文档、PWA 缓存、交付说明与发布边界必须全部同源。
 # 用法：
 #   npm run check:release
-#   npm run check:release -- -ReleaseKind full
+#   npm run check:release -- -ReleaseKind pwa   # 仅明确指定的 PWA 热修
 #   npm run check:release:post -- -RunId 46637990430
 param(
-  [ValidateSet('pwa', 'full')][string]$ReleaseKind = 'pwa',
+  [ValidateSet('pwa', 'full')][string]$ReleaseKind = 'full',
   [string]$Root = (Split-Path -Parent $PSScriptRoot),
   [switch]$PostDeploy,
   [string]$RunId

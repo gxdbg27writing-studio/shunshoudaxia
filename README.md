@@ -21,7 +21,7 @@
 
 > 不注册、不登录、不联网也能用。打开即用，关掉即走；数据默认留在你自己的设备里。
 >
-> 当前应用版本 **1.0.4**，2026-12-01 首个正式发布版。PWA 已热修到 `1.0.4.5`（`BUILD=5`，平板桌面壳、返回/主页按钮组、保质期单位下拉与小时制生产时间）；Android APK、Windows 安装包与 iOS 未签名公测包同步提供。
+> 当前应用版本 **1.0.4**，2026-12-01 首个正式发布版。PWA 已热修到 `1.0.4.5`（`BUILD=5`，平板桌面壳、返回/主页按钮组、保质期单位下拉与小时制生产时间）；完整 Release `v1.0.4.5` 已发布，Android / Windows / 离线包 / 手册资产同步更新，iOS 未签名公测包单独提供。
 
 ## 截图
 
@@ -56,14 +56,14 @@
 
 **安装包、校验和与更新说明只通过 GitHub Releases 发布，不上架任何应用商店或第三方下载站。**
 
-| 平台           | 文件                                                                                                                                                                                                                                                | 说明                                                       |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| **网页 / PWA** | [在线打开](https://gxdbg27writing-studio.github.io/shunshoudaxia/)                                                                                                                                                                                  | iPhone Safari / Android Chrome「添加到主屏幕」，不需要签名 |
-| **Android**    | [`APK`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/download/v1.0.4/ShunshouDaxia-1.0.4.apk)                                                                                                                                    | Android 6.0+；首次安装需允许「安装未知来源应用」           |
-| **Windows**    | [`MSI`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/download/v1.0.4/ShunshouDaxia_1.0.4_x64.msi) / [`便携版`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/download/v1.0.4/ShunshouDaxia-1.0.4-portable.exe) | Windows 10/11 x64；MSI 安装，便携版解压即用                |
-| **iOS**        | [未签名公测包](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/tag/v1.0.4-ios-unsigned-beta)                                                                                                                                        | 需 Sideloadly 自签，7 天有效；不是首发主包                 |
-| **用户手册**   | [`PDF`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/download/v1.0.4/ShunshouDaxia-manual-1.0.4.pdf)                                                                                                                             | 18 页 A4 横向图文手册，含安装、更新、清缓存与自诊附录      |
-| **校验**       | [`SHA256SUMS.txt`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/download/v1.0.4/SHA256SUMS.txt)                                                                                                                                  | 下载后先核对哈希，再安装                                   |
+| 平台           | 文件                                                                                                                                                                                                                                                    | 说明                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **网页 / PWA** | [在线打开](https://gxdbg27writing-studio.github.io/shunshoudaxia/)                                                                                                                                                                                      | iPhone Safari / Android Chrome「添加到主屏幕」，不需要签名 |
+| **Android**    | [`APK`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/download/v1.0.4.5/ShunshouDaxia-1.0.4.apk)                                                                                                                                      | Android 6.0+；首次安装需允许「安装未知来源应用」           |
+| **Windows**    | [`MSI`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/download/v1.0.4.5/ShunshouDaxia_1.0.4_x64.msi) / [`便携版`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/download/v1.0.4.5/ShunshouDaxia-1.0.4-portable.exe) | Windows 10/11 x64；MSI 安装，便携版解压即用                |
+| **iOS**        | [未签名公测包](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/tag/v1.0.4-ios-unsigned-beta)                                                                                                                                            | 需 Sideloadly 自签，7 天有效；不是首发主包                 |
+| **用户手册**   | [`PDF`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/download/v1.0.4.5/ShunshouDaxia-manual-1.0.4.pdf)                                                                                                                               | 18 页 A4 横向图文手册，含安装、更新、清缓存与自诊附录      |
+| **校验**       | [`SHA256SUMS.txt`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/download/v1.0.4.5/SHA256SUMS.txt)                                                                                                                                    | 下载后先核对哈希，再安装                                   |
 
 > 网盘、应用市场、第三方下载站里的「顺手大匣」都不是官方版本。官方入口只有本仓库的 Releases 和上面的 PWA 地址。
 
