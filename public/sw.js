@@ -9,7 +9,7 @@
  */
 const VERSION = '1.0.4.5';
 // 同一缓存版本内的补丁构建号：只改样式/布局时也换缓存名，避免旧 CSS 被缓存优先命中
-const BUILD = '2';
+const BUILD = '3';
 const BASE = new URL('./', self.location.href).href;
 const SHELL = `ssdx-shell-${VERSION}-${BUILD}`;
 const RUNTIME = `ssdx-runtime-${VERSION}-${BUILD}`;

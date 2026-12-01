@@ -502,6 +502,8 @@ async function main() {
   ok(await prodTime.isVisible(), '选小时单位后出现生产时间输入');
   ok(await page.locator('.date-field .time-label').isVisible(), '生产时间有可见标签');
   ok((await prodTime.inputValue()) === '00:00', '生产时间默认 00:00');
+  const timePad = await prodTime.evaluate((el) => parseFloat(getComputedStyle(el).paddingRight));
+  ok(timePad >= 12, `生产时间右侧留白 ≥ 12px（${timePad}px）`);
   await page.locator('.form input[type="text"]').first().fill('小时奶');
   await page.locator('.date-field .text').first().fill('2026-11-20');
   await page.locator('.shelf-life input').fill('12');

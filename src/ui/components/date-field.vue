@@ -145,7 +145,7 @@ function onTime(e: Event) {
   width: 100%;
   min-width: 0;
   min-height: 2.75rem;
-  padding: 0 0.3rem;
+  padding: 0 0.8rem 0 0.35rem;
   border: 0;
   background: transparent;
   color: var(--c-ink);
@@ -156,6 +156,7 @@ function onTime(e: Event) {
   outline: none;
 }
 .time::-webkit-calendar-picker-indicator {
+  margin-inline-end: 0.2rem;
   opacity: 0.55;
 }
 
