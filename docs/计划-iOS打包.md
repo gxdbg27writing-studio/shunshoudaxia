@@ -1,7 +1,7 @@
 # iOS 安装包（IPA）打包计划
 
 日期：2026-12-01
-状态：打包与发布已完成（GitHub Actions run 46585879344，构建提交 `47fddc3`，GitHub Pre-release `v1.0.4-ios-unsigned-beta`）；iOS 工程、资产、构建与安装说明均已落地，真机侧载安装与功能验证待做
+状态：打包与发布已完成（GitHub Actions run 46585879344，构建提交 `47fddc3`，GitHub Pre-release `v1.0.4-ios-unsigned-beta`）；iOS 工程、资产、构建与安装说明均已落地，真机侧载安装与功能验证待做。1.0.4 首发主 Release 不包含 iOS 未签名包，iOS 仍单独走 Pre-release。
 目标：在不上架 App Store / TestFlight 的前提下，产出一个可从 GitHub Releases 下载的 iOS 安装包。
 
 ## 一、先说结论
@@ -95,7 +95,7 @@ GitHub Actions `macos-15` 任务，工作流 `.github/workflows/ios-unsigned-bet
 - **未签名包不是一键安装**：用户必须自己用 Apple ID 重签；免费签名 7 天过期，最多 3 个 App。
 - **iOS 16+ 开发者模式**：Development 签名安装可能需要在设置里打开开发者模式；Ad Hoc 不需要。
 - **Capacitor 7 的 iOS 最低版本**：以生成工程的 Deployment Target 为准，不能照搬 Android 的 minSdk。
-- **不上架商店**：不提交 App Store 审核、不走 TestFlight；GitHub Releases 是唯一官方渠道。
+- **不上架商店**：不提交 App Store 审核、不走 TestFlight；iOS 未签名包仍只走 GitHub Releases 的独立 Pre-release，不并入首发主 Release。
 - **签名材料不入库**：`.p12`、描述文件、密码只放本机或 GitHub Secrets，`.gitignore` 继续排除。
 
 ## 七、已确认

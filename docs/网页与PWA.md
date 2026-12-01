@@ -1,6 +1,16 @@
 # 网页 / PWA 说明
 
-首版的手机端不是一个原生安装包，而是一个**可安装的网页（PWA）**。用户点开链接就能用，在浏览器菜单里「添加到主屏幕」之后，图标、启动画面、全屏打开都跟 App 一样，还能离线用。
+1.0.4 是首个正式发布版，PWA 已部署到 GitHub Pages：**https://gxdbg27writing-studio.github.io/shunshoudaxia/**
+
+它是可安装的网页，不需要签名、不会 7 天过期。iPhone 用 Safari 打开后「分享 → 添加到主屏幕」；Android Chrome 用「安装应用 / 添加到主屏幕」。
+
+## 在线地址与部署
+
+- 地址：`https://gxdbg27writing-studio.github.io/shunshoudaxia/`
+- 部署工作流：`.github/workflows/pwa-pages.yml`
+- 触发：推送到 `dev` 且改动 `src/`、`public/`、`index.html`、依赖或工作流；也可手动 `workflow_dispatch`
+- 构建：`npm ci` + `npm run build`，把 `dist/` 作为 Pages artifact 发布
+- 仓库 Pages 构建类型：GitHub Actions（`build_type: workflow`）
 
 ## 一、涉及的文件
 
@@ -31,9 +41,10 @@
 
 ## 三、发版流程
 
-1. 改 `public/sw.js` 顶部的 `VERSION`（例如 `0.1.0.1` → `0.1.1`）
+1. 改 `public/sw.js` 顶部的 `VERSION`（例如 `1.0.4.1` → `1.0.5.1`）
 2. `npm run build`
-3. 上传 `dist/` 到托管（GitHub Pages 或任意静态托管）
+3. 提交并推送 `dev`；`.github/workflows/pwa-pages.yml` 自动构建并部署 `dist/`
+4. 打开 `https://gxdbg27writing-studio.github.io/shunshoudaxia/`，确认首页、静态资源和 `manifest.webmanifest` 都是新版本
 
 `VERSION` 不变的话，老用户会一直用旧缓存，**这是最容易忘的一步**。activate 阶段会删掉所有非当前版本号的缓存，所以改版本号就是干净的强制更新。
 
@@ -60,6 +71,7 @@ npm run preview -- --host
 - 安装成功后没有做「已安装」状态持久化提示，只是把提示条隐藏
 - 没有做后台同步、推送（首版不做提醒功能）
 - 没有做版本更新后的「有新版本，刷新」提示条；当前靠导航网络优先自动拿到新版
+- GitHub Pages 只托管 PWA；APK / MSI / 便携版 / 手册仍只从 GitHub Releases 下载
 
 ---
 
@@ -73,7 +85,7 @@ npm run build
 交付时把这个文件夹原样打包：
 
 ```
-Compress-Archive -Path dist\* -DestinationPath 顺手大匣-手机端-通用版-0.1.0.zip
+Compress-Archive -Path dist\* -DestinationPath 顺手大匣-手机端-通用版-1.0.4.zip
 ```
 
 打包里补一份《安装说明.txt》，写清三种托管方式和安装步骤。
