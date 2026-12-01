@@ -9,7 +9,9 @@ import {
   diffDays,
   evaluateRow,
   fmtDate,
+  fmtDateTime,
   nearThreshold,
+  normalizeTime,
   parseDate,
   parseShelf,
   shelfToExpiry,
@@ -66,6 +68,21 @@ describe('差值', () => {
   it('平年 2 月 28 天', () => expect(diffDays({ y: 2026, m: 2, d: 1 }, { y: 2026, m: 3, d: 1 })).toBe(28));
   it('addDays 负数跨月', () =>
     expect(addDays({ y: 2026, m: 12, d: 1 }, -1)).toEqual({ y: 2026, m: 11, d: 30 }));
+});
+
+describe('生产时间', () => {
+  it('时间默认 00:00', () => expect(normalizeTime('')).toBe('00:00'));
+  it('空值默认 00:00', () => expect(normalizeTime(undefined)).toBe('00:00'));
+  it('接受 08:30', () => expect(normalizeTime('08:30')).toBe('08:30'));
+  it('接受 23:59', () => expect(normalizeTime('23:59')).toBe('23:59'));
+  it('拒绝 24:00 / 8:30 / 乱写', () => {
+    expect(normalizeTime('24:00')).toBe('00:00');
+    expect(normalizeTime('8:30')).toBe('00:00');
+    expect(normalizeTime('abc')).toBe('00:00');
+  });
+  it('日期时间展示到时分', () =>
+    expect(fmtDateTime({ y: 2026, m: 11, d: 20 }, '08:30')).toBe('2026-11-20 08:30'));
+  it('无时间时只显示日期', () => expect(fmtDateTime({ y: 2026, m: 11, d: 20 })).toBe('2026-11-20'));
 });
 
 describe('保质期解析', () => {

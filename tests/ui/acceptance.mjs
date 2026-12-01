@@ -492,6 +492,28 @@ async function main() {
     '单位下拉收起后恢复向下箭头',
   );
 
+  const seededProd = page.locator('.tr').filter({ hasText: '牛奶' }).first().locator('.prod-mobile');
+  ok(await seededProd.isVisible(), '手机商品记录显示生产日期');
+  ok((await seededProd.innerText()).includes('2026-11-20'), '手机商品记录生产日期值与数据一致');
+
+  await unitSelect.selectOption('hour');
+  await page.waitForTimeout(80);
+  const prodTime = page.locator('.date-field input[type="time"]');
+  ok(await prodTime.isVisible(), '选小时单位后出现生产时间输入');
+  ok((await prodTime.inputValue()) === '00:00', '生产时间默认 00:00');
+  await page.locator('.form input[type="text"]').first().fill('小时奶');
+  await page.locator('.date-field .text').first().fill('2026-11-20');
+  await page.locator('.shelf-life input').fill('12');
+  await prodTime.fill('08:30');
+  await page.locator('.actions .is-primary').click();
+  await page.waitForTimeout(120);
+  const hourRow = page.locator('.tr').filter({ hasText: '小时奶' }).first();
+  const hourProd = await hourRow.locator('.prod-mobile').innerText();
+  ok(hourProd.includes('2026-11-20 08:30'), `小时商品生产日期显示到时分（${hourProd}）`);
+  await unitSelect.selectOption('day');
+  await page.waitForTimeout(80);
+  ok(!(await prodTime.isVisible()), '切回天后隐藏生产时间输入');
+
   await go(page, '/convert?cat=weight');
 
   const inputCheck = await page.locator('.amount input').evaluate((el) => {
@@ -526,6 +548,10 @@ async function main() {
     client: el.clientWidth,
   }));
   ok(thresholdText.scroll <= thresholdText.client + 1, '320 三位数临期值不裁切');
+  await n.page.locator('.shelf-life select').selectOption('hour');
+  await n.page.waitForTimeout(80);
+  ok(await n.page.locator('.date-field input[type="time"]').isVisible(), '320 选小时后显示生产时间');
+  await noHorizontalOverflow(n.page, '320 商品日期小时制');
 
   await go(n.page, '/convert?cat=number');
   await noHorizontalOverflow(n.page, '320 数字');
@@ -569,6 +595,10 @@ async function main() {
     .locator('.result')
     .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(/\s+/).filter(Boolean).length);
   ok(gridCols >= 2, '1280 结果表两列');
+
+  await go(d.page, '/shelf');
+  ok(await d.page.locator('.col-prod').first().isVisible(), '桌面列表显示生产日期列');
+  ok(!(await d.page.locator('.prod-mobile').first().isVisible()), '桌面列表不重复显示手机生产日期行');
 
   // 标签栏：标签上沿要和顶栏分隔线留出间距，不能贴边。
   const tabTrack = await d.page.locator('.tabs .track').evaluate((el) => {

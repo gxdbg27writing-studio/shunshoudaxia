@@ -13,9 +13,16 @@ const props = defineProps<{
   modelValue: string;
   placeholder?: string;
   ariaLabel?: string;
+  /** 生产日期选小时制时，在同一行补一个时分输入 */
+  withTime?: boolean;
+  timeValue?: string;
+  timeAriaLabel?: string;
 }>();
 
-const emit = defineEmits<{ 'update:modelValue': [string] }>();
+const emit = defineEmits<{
+  'update:modelValue': [string];
+  'update:time': [string];
+}>();
 
 const native = ref<HTMLInputElement | null>(null);
 
@@ -47,10 +54,14 @@ function onNative(e: Event) {
   const v = (e.target as HTMLInputElement).value;
   if (v) emit('update:modelValue', v);
 }
+
+function onTime(e: Event) {
+  emit('update:time', (e.target as HTMLInputElement).value);
+}
 </script>
 
 <template>
-  <div class="date-field">
+  <div class="date-field" :class="{ 'has-time': withTime }">
     <input
       class="text"
       type="text"
@@ -59,6 +70,15 @@ function onNative(e: Event) {
       :placeholder="placeholder"
       :aria-label="ariaLabel"
       @input="onInput"
+    />
+    <input
+      v-if="withTime"
+      class="time"
+      type="time"
+      step="60"
+      :value="timeValue"
+      :aria-label="timeAriaLabel"
+      @input="onTime"
     />
     <button class="pick" type="button" :aria-label="ariaLabel" @click="pick">
       <UiIcon name="calendar" size="1rem" />
@@ -102,6 +122,29 @@ function onNative(e: Event) {
 }
 .text:focus {
   outline: none;
+}
+
+/* 小时制：日期与时分共用一个外框，日期仍占主要宽度 */
+.date-field.has-time .text {
+  flex: 1 1 6rem;
+}
+.time {
+  flex: 0 0 6.2rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 0.3rem;
+  border: 0;
+  border-left: 1px solid var(--c-line);
+  background: transparent;
+  color: var(--c-ink);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.time:focus {
+  outline: none;
+}
+.time::-webkit-calendar-picker-indicator {
+  opacity: 0.55;
 }
 
 .pick {

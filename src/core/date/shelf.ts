@@ -178,3 +178,15 @@ export function fmtDate(p: YMD): string {
   const pad = (n: number) => (n < 10 ? '0' + n : String(n));
   return p.y + '-' + pad(p.m) + '-' + pad(p.d);
 }
+
+/** 生产时间归一化：只接受 24 小时制 HH:mm，缺省/非法值回 00:00 */
+export function normalizeTime(input: unknown): string {
+  const s = String(input ?? '').trim();
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(s) ? s : '00:00';
+}
+
+/** 商品记录展示：有时间到时分，无时间只到日 */
+export function fmtDateTime(p: YMD, time?: string): string {
+  const date = fmtDate(p);
+  return time ? date + ' ' + normalizeTime(time) : date;
+}

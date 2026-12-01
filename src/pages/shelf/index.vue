@@ -2,7 +2,14 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHead from '../../ui/components/page-head.vue';
-import { evaluateRow, fmtDate, todayParts } from '../../core/date/shelf';
+import {
+  evaluateRow,
+  fmtDate,
+  fmtDateTime,
+  normalizeTime,
+  parseShelf,
+  todayParts,
+} from '../../core/date/shelf';
 import { parseBatch, type BatchResult } from '../../core/date/batch';
 import type { EvalOptions, RawRow, YMD } from '../../core/date/types';
 import { kv, StorageKeys } from '../../platform/storage/kv';
@@ -22,6 +29,8 @@ interface Item {
   name: string;
   mode: 'prod' | 'exp';
   prod: string;
+  /** 小时制生产时间，HH:mm；其他单位不存 */
+  prodTime?: string;
   shelf?: string;
   exp?: string;
   createdAt: number;
@@ -40,6 +49,7 @@ const threshold = ref<string>(kv.get<string>(StorageKeys.shelfOptions, '').toStr
 const form = ref({
   name: '',
   prod: '',
+  prodTime: '00:00',
   shelf: '',
   exp: '',
   mode: 'prod' as 'prod' | 'exp',
@@ -54,6 +64,10 @@ function openUnit() {
 function closeUnit() {
   unitOpen.value = false;
 }
+watch(shelfUnit, (u) => {
+  // 只有小时制需要生产时分；切到其他单位时清掉，避免把时间带到按天记录里
+  form.value.prodTime = u === 'hour' ? normalizeTime(form.value.prodTime) : '';
+});
 const SHELF_UNIT_TEXT: Record<'hour' | 'day' | 'week' | 'month' | 'year', string> = {
   hour: '小时',
   day: '天',
@@ -145,6 +159,7 @@ function addBatch() {
     name: r.name,
     mode: r.mode,
     prod: r.prod,
+    prodTime: r.shelf && parseShelf(r.shelf)?.unit === 'hour' ? '00:00' : undefined,
     shelf: r.shelf,
     exp: r.exp,
     createdAt: now,
@@ -166,7 +181,7 @@ const rows = computed<Row[]>(() => {
       ...item,
       status: r.status,
       remain: r.remain,
-      prodText: fmtDate(r.prod),
+      prodText: fmtDateTime(r.prod, item.prodTime),
       expText: fmtDate(r.exp),
     });
   }
@@ -191,11 +206,14 @@ function add() {
   form.value.shelf = String(shelfNum.value).trim()
     ? String(shelfNum.value).trim() + SHELF_UNIT_TEXT[shelfUnit.value]
     : '';
+  const hourMode = form.value.mode === 'prod' && shelfUnit.value === 'hour';
+  const prodTime = hourMode ? normalizeTime(form.value.prodTime) : undefined;
   const draft: Item = {
     id: String(Date.now()) + Math.random().toString(16).slice(2, 6),
     name,
     mode: form.value.mode,
     prod: form.value.prod,
+    prodTime,
     shelf: form.value.shelf,
     exp: form.value.exp,
     createdAt: Date.now(),
@@ -216,6 +234,7 @@ function add() {
   form.value.shelf = '';
   shelfNum.value = '';
   form.value.exp = '';
+  form.value.prodTime = shelfUnit.value === 'hour' ? '00:00' : '';
 
   pushRecord(`${name} · ${fmtDate(check.exp)}`, 'shelf');
 }
@@ -295,6 +314,10 @@ function remainText(r: Row): string {
         v-model="form.prod"
         :placeholder="t('shelf.prod') + ' 2026-11-20'"
         :aria-label="t('shelf.prod')"
+        :with-time="form.mode === 'prod' && shelfUnit === 'hour'"
+        :time-value="form.prodTime"
+        :time-aria-label="t('shelf.prodTime')"
+        @update:time="form.prodTime = $event"
       />
       <div v-if="form.mode === 'prod'" class="shelf-life">
         <input
@@ -433,13 +456,16 @@ function remainText(r: Row): string {
         @touchmove.passive="onTouchMove($event, r.id)"
         @click="closeRow(r.id)"
       >
-        <span class="col-name name">{{ r.name }}</span>
+        <span class="col-name name">
+          <span class="name-main">{{ r.name }}</span>
+        </span>
         <span class="col-prod exp">{{ r.prodText }}</span>
         <span class="col-exp exp">{{ r.expText }}</span>
         <span class="col-remain remain">{{ remainText(r) }}</span>
         <span class="col-badge badge">
           <StatusDot :status="r.status" :label="t('shelf.status.' + r.status)" />
         </span>
+        <span class="prod-mobile">{{ t('shelf.prod') }} {{ r.prodText }}</span>
         <button class="del" type="button" :aria-label="t('common.remove')" @click.stop="askRemove(r)">
           <UiIcon name="trash" size="1rem" />
         </button>
@@ -838,10 +864,26 @@ function remainText(r: Row): string {
 }
 
 .col-name {
+  min-width: 0;
   font-size: 0.92rem;
+}
+.name-main {
+  display: block;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+/* 手机端把生产日期补在记录下方；桌面端仍用独立列 */
+.prod-mobile {
+  display: block;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.7rem;
+  line-height: 1.35;
+  color: var(--c-ink-faint);
+  font-variant-numeric: tabular-nums;
 }
 .col-prod,
 .col-exp,
@@ -941,11 +983,14 @@ function remainText(r: Row): string {
 
   .thead,
   .tr {
-    grid-template-columns: minmax(0, 1fr) 6rem 6rem 4.6rem 4.2rem;
+    grid-template-columns: minmax(0, 1fr) 9rem 6rem 4.6rem 4.2rem;
   }
   .thead .col-prod,
   .tr .col-prod {
     display: inline;
+  }
+  .prod-mobile {
+    display: none;
   }
   .col-prod,
   .col-exp,
