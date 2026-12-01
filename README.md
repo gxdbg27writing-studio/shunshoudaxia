@@ -3,7 +3,7 @@
 > 一个用起来顺手的工具匣：日常生活、工作与轻娱乐，一匣全装下。免费、开源、无广告；当前分发安卓 APK、Windows 安装包、网页/PWA 与 iOS 未签名公测包。PWA 在线版：`https://gxdbg27writing-studio.github.io/shunshoudaxia/`；iOS 未签名公测方案见 `docs/计划-iOS打包.md`，安装见 `docs/iOS安装与签名.md`。
 
 - 当前状态：**1.0.4 首个正式发布版（2026-12-01）**——护眼、深色、随系统、浅色四套主题，Logo 随主题换色；商品日期汇总条重做，删除/清空统一危险色图标与应用内二次确认；PWA 已部署到 GitHub Pages，安装包已发布到 GitHub Release。
-- 1.0.4 首发资产：`顺手大匣-1.0.4.apk`、`ShunshouDaxia_1.0.4_x64.msi`、`顺手大匣-1.0.4-便携版.exe`、`顺手大匣-手机端-通用版-1.0.4.zip`、`用户使用手册-1.0.4.pdf`、`SHA256SUMS.txt`
+- 1.0.4 首发资产（Release 用 ASCII 名）：`ShunshouDaxia-1.0.4.apk`、`ShunshouDaxia_1.0.4_x64.msi`、`ShunshouDaxia-1.0.4-portable.exe`、`ShunshouDaxia-mobile-1.0.4.zip`、`ShunshouDaxia-manual-1.0.4.pdf`、`SHA256SUMS.txt`
 - 本地留存：1.0.4 当前交付 + 1.0.3 最终构建回滚；旧版本目录已于 2026-12-01 清理，明细见 `docs/交付记录.md`
 - 版本线：v0.10 设计稿 → 0.1.0 实现验证 → **1.0.0 首个完整版（内部）** → **1.0.1 发布前收口** → **1.0.2 功能完善 + 复查修正** → **1.0.3 发布冻结起点** → **1.0.4 首个正式发布版**
 - 版本变化见 `CHANGELOG.md`，设计原因见 `docs/设计日志.md`，日志边界见 `docs/日志设计.md`
