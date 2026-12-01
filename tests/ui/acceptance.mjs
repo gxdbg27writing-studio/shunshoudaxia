@@ -203,12 +203,17 @@ async function main() {
       bg: el ? getComputedStyle(el).backgroundColor : '',
       logoLoaded: Boolean(img && img.naturalWidth > 0),
       text: (el?.textContent || '').replace(/\s+/g, ''),
+      role: el?.getAttribute('role'),
+      live: el?.getAttribute('aria-live'),
+      label: el?.getAttribute('aria-label'),
     };
   });
   ok(boot.theme === 'dark', '首屏按已保存深色主题上屏');
   ok(boot.bg === 'rgb(20, 18, 16)', `首屏深色底正确（${boot.bg}）`);
   ok(boot.logoLoaded, '首屏使用真实应用图标');
   ok(boot.text.includes('顺手大匣') && boot.text.includes('科技改变生活'), '首屏有品牌名与标语');
+  ok(boot.role === 'status' && boot.live === 'polite', '首屏占位可被读屏识别');
+  ok(boot.label === '正在打开顺手大匣', '首屏占位有明确中文标签');
   await splash.waitFor({ state: 'detached', timeout: 5000 });
   ok(true, 'Vue 挂载后首屏占位自动移除');
   await bootCtx.close();
@@ -226,6 +231,7 @@ async function main() {
   const skeleton = routeProbe.page.locator('.route-skeleton');
   ok(await skeleton.isVisible(), '路由超过 300ms 显示骨架');
   ok((await skeleton.getAttribute('role')) === 'status', '骨架带 role=status');
+  ok((await skeleton.getAttribute('aria-live')) === 'polite', '骨架带 aria-live=polite');
   ok((await routeProbe.page.locator('.route-skeleton__card').count()) === 3, '骨架为三组卡片');
   await routeProbe.page.waitForTimeout(900);
   ok(!(await skeleton.isVisible().catch(() => false)), '路由完成后骨架消失');
@@ -245,6 +251,8 @@ async function main() {
   await networkLoading.waitFor({ state: 'visible', timeout: 2000 });
   ok(await updateButton.isDisabled(), '联网更新中按钮禁用');
   ok((await networkLoading.getAttribute('role')) === 'status', '联网加载态 role=status');
+  ok((await networkLoading.getAttribute('aria-live')) === 'polite', '联网加载态 aria-live=polite');
+  ok((await updateButton.getAttribute('aria-busy')) === 'true', '联网更新中按钮 aria-busy=true');
   await networkProbe.page.waitForTimeout(900);
   ok(await networkProbe.page.locator('.notice.warn').isVisible(), '联网失败提示可见');
   ok(await networkProbe.page.locator('.notice.warn .ui-button').isVisible(), '联网失败可重试');
@@ -263,6 +271,8 @@ async function main() {
   await aboutLoading.waitFor({ state: 'visible', timeout: 2000 });
   ok(await checkButton.isDisabled(), '检查更新中按钮禁用');
   ok((await aboutLoading.getAttribute('role')) === 'status', '检查更新加载态 role=status');
+  ok((await aboutLoading.getAttribute('aria-live')) === 'polite', '检查更新加载态 aria-live=polite');
+  ok((await checkButton.getAttribute('aria-busy')) === 'true', '检查更新中按钮 aria-busy=true');
   await aboutProbe.page.waitForTimeout(900);
   ok(await aboutProbe.page.locator('.bad').isVisible(), '检查更新失败提示可见');
   ok(await aboutProbe.page.locator('.bad .btn.is-retry').isVisible(), '检查更新失败可重试');
