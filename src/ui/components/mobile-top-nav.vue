@@ -147,7 +147,7 @@ const { t } = useI18n();
   color: var(--c-accent);
 }
 .mtop-cell:active {
-  background: #eed8bf;
+  background: var(--c-surface-2);
 }
 
 /* 搜索框吃掉中间剩余宽度 */

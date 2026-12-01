@@ -10,14 +10,10 @@ import PageHead from '../../ui/components/page-head.vue';
 import SettingRow from '../../ui/components/setting-row.vue';
 import UiList from '../../ui/components/ui-list.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
-import { setTheme, theme, themes, type ThemeMode } from '../../ui/theme/theme';
+import ThemePicker from '../../ui/components/theme-picker.vue';
 
 const { t } = useI18n();
 const router = useRouter();
-
-function pickTheme(key: ThemeMode) {
-  setTheme(key);
-}
 
 interface Entry {
   name: string;
@@ -72,18 +68,8 @@ if (import.meta.env.DEV) {
     <section class="theme-card">
       <div class="row">
         <span class="rl"><UiIcon name="sliders-horizontal" size="1rem" />{{ t('settings.theme') }}</span>
-        <div class="seg" role="group" :aria-label="t('settings.theme')">
-          <button
-            v-for="th in themes"
-            :key="th.key"
-            type="button"
-            :class="{ on: theme.mode === th.key }"
-            @click="pickTheme(th.key)"
-          >
-            {{ th.key === 'colorblind' ? t('settings.themeColorblind') : t('settings.themeNormal') }}
-          </button>
-        </div>
       </div>
+      <ThemePicker />
       <p class="hint">{{ t('settings.themeHint') }}</p>
     </section>
 
@@ -149,29 +135,6 @@ if (import.meta.env.DEV) {
   gap: 0.42rem;
   font-size: 0.9rem;
   color: var(--c-ink-soft);
-}
-.seg {
-  display: flex;
-  border: 1px solid var(--c-line-strong);
-  border-radius: var(--radius-s);
-  overflow: hidden;
-}
-.seg button {
-  min-width: 2.4rem;
-  min-height: 2.35rem;
-  padding: 0 0.55rem;
-  border: 0;
-  background: var(--c-bg);
-  color: var(--c-ink-soft);
-  font-size: 0.82rem;
-  cursor: pointer;
-}
-.seg button + button {
-  border-left: 1px solid var(--c-line-strong);
-}
-.seg button.on {
-  background: var(--c-accent);
-  color: var(--c-surface);
 }
 .hint {
   margin: 0;

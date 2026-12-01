@@ -14,17 +14,21 @@ registerServiceWorker();
 async function boot() {
   await initStorage();
 
-  const [{ applyTheme, readTheme }, { default: App }, { router }, { i18n }] = await Promise.all([
-    import('./ui/theme/theme'),
-    import('./app.vue'),
-    import('./ui/router'),
-    import('./i18n'),
-  ]);
+  const [{ applyTheme, initSystemTheme, readTheme }, { default: App }, { router }, { i18n }] =
+    await Promise.all([
+      import('./ui/theme/theme'),
+      import('./app.vue'),
+      import('./ui/router'),
+      import('./i18n'),
+    ]);
 
-  // 先落主题再挂载，避免首屏从标准主题闪一下
+  // 先用已保存主题上屏，绝不等待原生桥；随后在后台校正「随系统」
   applyTheme(readTheme());
-
   createApp(App).use(createPinia()).use(router).use(i18n).mount('#app');
+
+  void initSystemTheme().then(() => {
+    if (readTheme() === 'system') applyTheme('system');
+  });
 }
 
 boot();

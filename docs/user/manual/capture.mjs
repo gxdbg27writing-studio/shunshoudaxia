@@ -1,5 +1,5 @@
 /**
- * 1.0.3 用户手册截图：550×891 手机视图 + 1280×900 桌面视图。
+ * 1.0.4 用户手册截图：550×891 手机视图 + 1280×900 桌面视图。
  * 数据只存在浏览器上下文，不污染本机真实数据。
  * 用法：node docs/user/manual/capture.mjs [baseUrl]
  */
@@ -24,7 +24,7 @@ const seed = `
 (() => {
   const put = (k, v) => localStorage.setItem('ssdx.' + k, JSON.stringify(v));
   put('ui.consent', '1');
-  put('ui.theme', 'normal');
+  put('ui.theme', 'eye');
   put('shelf.options', '15');
   put('shelf.items', [
     { id: 'm1', name: '牛奶', mode: 'prod', prod: '2026-11-20', shelf: '21天', createdAt: ${now} },
@@ -107,12 +107,12 @@ await shot(m.page, '11-手机-记事本');
 await go(m.page, '/settings');
 await shot(m.page, '12-手机-设置');
 
-await m.page.getByRole('button', { name: '色盲关怀' }).first().click();
+await m.page.getByRole('radio', { name: /^深色/ }).click();
 await m.page.waitForTimeout(300);
-await shot(m.page, '13-手机-设置-色盲');
+await shot(m.page, '13-手机-设置-深色');
 
 await go(m.page, '/settings/appearance');
-await shot(m.page, '14-手机-外观-色盲');
+await shot(m.page, '14-手机-外观-深色');
 
 await go(m.page, '/about');
 await shot(m.page, '15-手机-关于');

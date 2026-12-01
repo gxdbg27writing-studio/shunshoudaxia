@@ -111,7 +111,7 @@ function close() {
   border: 1px solid var(--c-accent);
   border-radius: var(--radius-s);
   background: var(--c-accent);
-  color: #fff;
+  color: var(--c-on-accent);
   font-size: 0.85rem;
   cursor: pointer;
 }

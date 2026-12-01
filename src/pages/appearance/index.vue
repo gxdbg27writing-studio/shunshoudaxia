@@ -4,9 +4,9 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHead from '../../ui/components/page-head.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
+import ThemePicker from '../../ui/components/theme-picker.vue';
 import { toggleLocale } from '../../i18n';
 import { SCALES, readScale, setScale, type Scale } from '../../ui/theme/scale';
-import { setTheme, theme, themes, type ThemeMode } from '../../ui/theme/theme';
 import { prefs, setGreeting } from '../../ui/theme/prefs';
 
 const { t, locale } = useI18n();
@@ -19,10 +19,6 @@ const langSwitch = computed(() => (isZh.value ? t('settings.langSwitchToEn') : t
 function pick(key: Scale) {
   scale.value = key;
   setScale(key);
-}
-
-function pickTheme(key: ThemeMode) {
-  setTheme(key);
 }
 </script>
 
@@ -49,18 +45,8 @@ function pickTheme(key: ThemeMode) {
 
       <div class="row">
         <span class="rl"><UiIcon name="sliders-horizontal" size="1rem" />{{ t('settings.theme') }}</span>
-        <div class="seg" role="group" :aria-label="t('settings.theme')">
-          <button
-            v-for="th in themes"
-            :key="th.key"
-            type="button"
-            :class="{ on: theme.mode === th.key }"
-            @click="pickTheme(th.key)"
-          >
-            {{ th.key === 'colorblind' ? t('settings.themeColorblind') : t('settings.themeNormal') }}
-          </button>
-        </div>
       </div>
+      <ThemePicker />
       <p class="hint">{{ t('settings.themeHint') }}</p>
 
       <div class="row">
@@ -143,7 +129,7 @@ function pickTheme(key: ThemeMode) {
 }
 .seg button.on {
   background: var(--c-accent);
-  color: var(--c-surface);
+  color: var(--c-on-accent);
 }
 
 .now {

@@ -220,7 +220,7 @@ h3 :deep(.ui-icon) {
 .btn.is-accent {
   border-color: var(--c-accent);
   background: var(--c-accent);
-  color: #fffdf6;
+  color: var(--c-on-accent);
 }
 
 .thanks {

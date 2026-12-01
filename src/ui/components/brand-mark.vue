@@ -19,7 +19,7 @@ const html = raw.replace(/notch/g, uid);
 .brand-mark {
   display: inline-block;
   flex: 0 0 auto;
-  color: var(--c-accent);
+  color: var(--c-logo);
   line-height: 0;
 }
 .brand-mark :deep(svg) {

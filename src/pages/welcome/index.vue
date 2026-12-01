@@ -184,7 +184,7 @@ h1 {
   border: 1px solid var(--c-line-strong);
   border-radius: 4px;
   background: var(--c-bg);
-  color: var(--c-surface);
+  color: var(--c-on-accent);
 }
 .agree.on .box {
   background: var(--c-accent);
@@ -229,7 +229,7 @@ h1 {
   border: 1px solid var(--c-accent);
   border-radius: var(--radius-s);
   background: var(--c-accent);
-  color: var(--c-surface);
+  color: var(--c-on-accent);
   font-size: 1rem;
   letter-spacing: 0.06em;
   cursor: pointer;

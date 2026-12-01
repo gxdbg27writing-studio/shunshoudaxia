@@ -21,12 +21,12 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| `用户使用手册-1.0.3.pdf` | 当前版用户手册，A4 横向 16 页，随安装包放在交付目录 |
+| `用户使用手册-1.0.4.pdf` | 当前版用户手册，A4 横向 16 页，随安装包放在交付目录 |
 | `manual/用户使用手册.html` | 手册源文件，两栏排版，图片与字体均在仓库内 |
-| `manual/capture.mjs` | 按 550×891 手机 / 1280×900 桌面视口重拍 1.0.3 截图 |
+| `manual/capture.mjs` | 按 550×891 手机 / 1280×900 桌面视口重拍 1.0.4 截图 |
 | `manual/build-manual.ps1` | 用本机 Chrome headless 生成 PDF |
 
-手册改动后依次跑 `capture.mjs`、`build-manual.ps1`，再用 `scripts/check-pdf.ps1` 检查页数、A4 横向和体积。旧 1.0.1/1.0.2 手册不再作为当前版入口。
+手册改动后依次跑 `capture.mjs`、`build-manual.ps1`，再用 `scripts/check-pdf.ps1` 检查页数、A4 横向和体积。旧 1.0.1/1.0.2/1.0.3 手册不再作为当前版入口。
 
 ## 哪些不放这里
 

@@ -1,6 +1,6 @@
 # 校验用户手册 PDF：存在、非空、页数、A4 横向
 param(
-  [string]$Pdf = (Join-Path $PSScriptRoot '..\docs\user\用户使用手册-1.0.3.pdf'),
+  [string]$Pdf = (Join-Path $PSScriptRoot '..\docs\user\用户使用手册-1.0.4.pdf'),
   [int]$MinPages = 14,
   [int]$MaxPages = 20
 )

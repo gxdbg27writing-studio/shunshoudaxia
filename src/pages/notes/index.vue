@@ -6,9 +6,10 @@ import { useI18n } from 'vue-i18n';
 import PageHead from '../../ui/components/page-head.vue';
 import { kv } from '../../platform/storage/kv';
 import { pushRecord } from '../../platform/storage/records';
-import iconTrash from '../../assets/icons/trash-2.svg';
 import SearchField from '../../ui/components/search-field.vue';
 import EmptyState from '../../ui/components/empty-state.vue';
+import UiIcon from '../../ui/components/ui-icon.vue';
+import UiDialog from '../../ui/components/ui-dialog.vue';
 
 interface Note {
   id: string;
@@ -50,8 +51,18 @@ function add() {
   editing.value = note.id;
 }
 
+const pendingDelete = ref<Note | null>(null);
+
+function askRemove(note: Note) {
+  pendingDelete.value = note;
+}
+
+function confirmRemove() {
+  if (pendingDelete.value) remove(pendingDelete.value.id);
+  pendingDelete.value = null;
+}
+
 function remove(id: string) {
-  if (!window.confirm(t('notes.deleteHint'))) return;
   notes.value = notes.value.filter((n) => n.id !== id);
   if (editing.value === id) editing.value = null;
 }
@@ -93,8 +104,8 @@ function stamp(n: Note): string {
             <strong>{{ n.title }}</strong>
             <span class="nmeta">{{ stamp(n) }} · {{ t('notes.chars', { n: n.body.length }) }}</span>
           </div>
-          <button class="del" type="button" :aria-label="t('common.remove')" @click.stop="remove(n.id)">
-            <img :src="iconTrash" alt="" />
+          <button class="del" type="button" :aria-label="t('common.remove')" @click.stop="askRemove(n)">
+            <UiIcon name="trash" size="1rem" />
           </button>
         </div>
 
@@ -109,6 +120,19 @@ function stamp(n: Note): string {
       :kind="keyword ? 'search' : 'empty'"
       :text="keyword ? t('notes.notFound') : t('notes.empty')"
     />
+
+    <UiDialog
+      :open="Boolean(pendingDelete)"
+      :title="t('notes.deleteTitle')"
+      :ok-label="t('common.remove')"
+      :cancel-label="t('common.cancel')"
+      danger
+      @ok="confirmRemove"
+      @cancel="pendingDelete = null"
+      @close="pendingDelete = null"
+    >
+      <p class="del-note">{{ t('notes.deleteHint') }}</p>
+    </UiDialog>
   </section>
 </template>
 
@@ -161,7 +185,7 @@ function stamp(n: Note): string {
   border: 1px solid var(--c-accent);
   border-radius: var(--radius-s);
   background: var(--c-accent);
-  color: #fff;
+  color: var(--c-on-accent);
   font-size: 0.9rem;
   cursor: pointer;
 }
@@ -239,20 +263,19 @@ function stamp(n: Note): string {
   width: 2.5rem;
   height: 2.5rem;
   border: 0;
+  border-radius: var(--radius-s);
   background: none;
   display: grid;
   place-items: center;
-  color: var(--c-ink-faint);
+  color: var(--c-danger);
   cursor: pointer;
   padding: 0.3rem;
 }
-.del img {
-  width: 0.9rem;
-  height: 0.9rem;
-  display: block;
-  opacity: 0.55;
+.del:hover,
+.del:focus-visible {
+  background: var(--c-danger-soft);
 }
-.del:hover img {
-  opacity: 1;
+.del-note {
+  margin: 0;
 }
 </style>

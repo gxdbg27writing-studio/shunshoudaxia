@@ -36,7 +36,7 @@ const { t } = useI18n();
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: 0.1em;
-  color: var(--c-accent);
+  color: var(--c-logo);
   white-space: nowrap;
 }
 </style>

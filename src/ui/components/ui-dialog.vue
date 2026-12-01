@@ -11,19 +11,27 @@ const props = defineProps<{
   okLabel: string;
   /** 可选的第二按钮；给了才显示，用于“返回修改”这类需要明确拒绝的操作 */
   cancelLabel?: string;
+  /** 危险操作：确认按钮用危险色，默认焦点落在取消，避免误确认 */
+  danger?: boolean;
 }>();
-const emit = defineEmits<{ close: []; cancel: [] }>();
+const emit = defineEmits<{ close: []; cancel: []; ok: [] }>();
 
 const okRef = ref<HTMLButtonElement | null>(null);
+const cancelRef = ref<HTMLButtonElement | null>(null);
 
 watch(
   () => props.open,
   (v) => {
-    if (v) nextTick(() => okRef.value?.focus());
+    if (v) nextTick(() => (props.danger && props.cancelLabel ? cancelRef.value : okRef.value)?.focus());
   },
 );
 
 function close() {
+  emit('close');
+}
+
+function confirm() {
+  emit('ok');
   emit('close');
 }
 </script>
@@ -35,10 +43,12 @@ function close() {
         <h2 class="title">{{ title }}</h2>
         <div class="body"><slot /></div>
         <div class="actions">
-          <button v-if="cancelLabel" class="cancel" type="button" @click="emit('cancel')">
+          <button v-if="cancelLabel" ref="cancelRef" class="cancel" type="button" @click="emit('cancel')">
             {{ cancelLabel }}
           </button>
-          <button ref="okRef" class="ok" type="button" @click="close">{{ okLabel }}</button>
+          <button ref="okRef" class="ok" :class="{ danger }" type="button" @click="confirm">
+            {{ okLabel }}
+          </button>
         </div>
       </div>
     </div>
@@ -53,7 +63,7 @@ function close() {
   display: grid;
   place-items: center;
   padding: var(--space-4);
-  background: rgba(50, 42, 34, 0.28);
+  background: var(--c-overlay);
 }
 
 .box {
@@ -93,10 +103,14 @@ function close() {
   border: 1px solid var(--c-accent);
   border-radius: var(--radius-s);
   background: var(--c-accent);
-  color: #fffdf6;
+  color: var(--c-on-accent);
   font-size: 0.9rem;
   letter-spacing: 0.06em;
   cursor: pointer;
+}
+.ok.danger {
+  border-color: var(--c-danger);
+  background: var(--c-danger);
 }
 .cancel {
   display: block;

@@ -219,10 +219,10 @@ const types = [
 .btn--primary {
   background: var(--c-accent);
   border-color: var(--c-accent);
-  color: #fffdf6;
+  color: var(--c-on-accent);
 }
 .btn--primary:hover {
-  color: #fffdf6;
+  color: var(--c-on-accent);
   filter: brightness(1.06);
 }
 .btn--ghost {
