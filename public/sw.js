@@ -8,10 +8,11 @@
  * 发版只需改 VERSION，旧缓存会在 activate 时清掉。
  */
 const VERSION = '1.0.4.5';
-
+// 同一缓存版本内的补丁构建号：只改样式/布局时也换缓存名，避免旧 CSS 被缓存优先命中
+const BUILD = '2';
 const BASE = new URL('./', self.location.href).href;
-const SHELL = `ssdx-shell-${VERSION}`;
-const RUNTIME = `ssdx-runtime-${VERSION}`;
+const SHELL = `ssdx-shell-${VERSION}-${BUILD}`;
+const RUNTIME = `ssdx-runtime-${VERSION}-${BUILD}`;
 
 const SHELL_PATHS = [
   'index.html',
