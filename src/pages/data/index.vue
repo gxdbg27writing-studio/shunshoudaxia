@@ -6,6 +6,8 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHead from '../../ui/components/page-head.vue';
+import UiIcon from '../../ui/components/ui-icon.vue';
+import UiDialog from '../../ui/components/ui-dialog.vue';
 import { withBrand } from '../../ui/brand';
 import {
   backupFileName,
@@ -25,6 +27,7 @@ const notice = ref('');
 const pending = ref<{ data: Record<string, unknown>; items: number; at: string } | null>(null);
 const mode = ref<'replace' | 'merge'>('replace');
 const fileInput = ref<HTMLInputElement | null>(null);
+const confirmOpen = ref(false);
 
 async function doExport() {
   const payload = createBackup(exportAllData());
@@ -72,9 +75,8 @@ async function confirmImport() {
   setTimeout(() => location.reload(), 400);
 }
 
-async function clearAll() {
-  const ok = window.confirm(t('data.clearHint'));
-  if (!ok) return;
+async function clearConfirmed() {
+  confirmOpen.value = false;
   await clearAllData();
   notice.value = t('data.cleared');
   setTimeout(() => location.reload(), 400);
@@ -130,8 +132,23 @@ async function clearAll() {
         <span>{{ t('data.danger') }}</span>
       </div>
       <p class="hint">{{ t('data.clearHint') }}</p>
-      <button class="destructive" type="button" @click="clearAll">{{ t('data.clearAll') }}</button>
+      <button class="destructive" type="button" @click="confirmOpen = true">
+        <UiIcon name="trash" size="1rem" />{{ t('data.clearAll') }}
+      </button>
     </div>
+
+    <UiDialog
+      :open="confirmOpen"
+      :title="t('data.clearTitle')"
+      :ok-label="t('data.clearAll')"
+      :cancel-label="t('common.cancel')"
+      danger
+      @ok="clearConfirmed"
+      @cancel="confirmOpen = false"
+      @close="confirmOpen = false"
+    >
+      <p class="clear-note">{{ t('data.clearHint') }}</p>
+    </UiDialog>
   </section>
 </template>
 
@@ -183,7 +200,7 @@ async function clearAll() {
 .primary {
   border: 1px solid var(--c-accent);
   background: var(--c-accent);
-  color: var(--c-surface);
+  color: var(--c-on-accent);
 }
 .ghost {
   border: 1px solid var(--c-line-strong);
@@ -191,9 +208,16 @@ async function clearAll() {
   color: var(--c-ink);
 }
 .destructive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
   border: 1px solid var(--c-danger);
   background: transparent;
   color: var(--c-danger);
+}
+.clear-note {
+  margin: 0;
 }
 
 .preview {

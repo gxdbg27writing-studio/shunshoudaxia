@@ -121,7 +121,7 @@ function onNative(e: Event) {
 }
 .pick:active {
   background: var(--c-accent);
-  color: #fffdf6;
+  color: var(--c-on-accent);
 }
 
 /* 原生日历只用来弹选择器，不参与布局 */

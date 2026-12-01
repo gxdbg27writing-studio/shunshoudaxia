@@ -1,6 +1,6 @@
 # 生成 A4 横向用户手册 PDF（Chrome headless）
 param(
-  [string]$Output = (Join-Path $PSScriptRoot '..\..\user\用户使用手册-1.0.3.pdf'),
+  [string]$Output = (Join-Path $PSScriptRoot '..\..\user\用户使用手册-1.0.4.pdf'),
   [string]$Chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 )
 

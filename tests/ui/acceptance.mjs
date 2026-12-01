@@ -1,5 +1,5 @@
 /**
- * 1.0.3 自动化 UI 回归：多尺寸、单位符号、裸 key、主题、输入宽度、图标内边距。
+ * 1.0.4 自动化 UI 回归：多尺寸、单位符号、裸 key、四套主题、输入宽度、图标内边距。
  * 依赖：playwright-core + 本机 Chrome；默认自动启动 vite preview。
  * 用法：npm run test:ui
  * 可选环境变量：SSXD_UI_BASE（复用已有服务），SSXD_UI_SHOT_DIR（失败截图目录）。
@@ -267,7 +267,7 @@ async function main() {
   }
 
   await go(page, '/about');
-  ok((await bodyText(page)).includes('1.0.3'), '关于页版本号 1.0.3');
+  ok((await bodyText(page)).includes('1.0.4'), '关于页版本号 1.0.4');
   const brand = await page.locator('.brand-lockup').evaluate((el) => {
     const cs = getComputedStyle(el);
     const logo = el.querySelector('svg, img');
@@ -297,22 +297,94 @@ async function main() {
   ok(head.visibleParagraphs === 0, '页面头部不再显示副标题');
   ok(head.h2W <= 2 && head.h2H <= 2, '页面标题只保留 sr-only 隐藏 h2');
 
+  await go(page, '/shelf');
+  const summary = (await page.locator('.summary').innerText()).replace(/\s+/g, '');
+  ok(summary.includes('共3件'), '汇总条先给总数，不再只摆裸数字');
+  ok(summary.includes('临期1'), '有阈值时汇总条统计临期');
+  ok(!summary.includes('—'), '汇总条不再用破折号占位');
+
+  await page.locator('.threshold input').fill('');
+  await page.waitForTimeout(80);
+  const noThreshold = (await page.locator('.summary').innerText()).replace(/\s+/g, '');
+  ok(!noThreshold.includes('临期'), '未设阈值时隐藏临期 chip');
+  ok(await page.locator('.summary-note').isVisible(), '未设阈值时给出说明');
+  await page.locator('.threshold input').fill('15');
+
+  const firstRow = page.locator('.tr').first();
+  await firstRow.hover();
+  await firstRow.locator('.del').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.waitFor({ state: 'visible' });
+  ok(
+    await dialog.getByRole('button', { name: '取消' }).evaluate((el) => el === document.activeElement),
+    '删除确认默认焦点在取消',
+  );
+  await dialog.getByRole('button', { name: '取消' }).click();
+  ok((await page.locator('.tr').count()) === 3, '取消删除后商品还在');
+
   await go(page, '/settings');
-  await page.getByRole('button', { name: '色盲关怀' }).first().click();
+
+  async function snapshotTheme() {
+    return page.evaluate(() => ({
+      attr: document.documentElement.dataset.theme,
+      preference: document.documentElement.dataset.themePreference,
+      accent: getComputedStyle(document.documentElement).getPropertyValue('--c-accent').trim(),
+      logo: getComputedStyle(document.documentElement).getPropertyValue('--c-logo').trim(),
+      stored: localStorage.getItem('ssdx.ui.theme'),
+    }));
+  }
+
+  // 1.0.3 的 normal 旧值要自动迁到护眼，不能把旧用户留在已作废主题里
+  let theme = await snapshotTheme();
+  ok(theme.attr === 'eye', '旧 normal 自动迁移到护眼主题');
+  ok(theme.accent === '#9f4c19', '护眼主题强调色为赭石');
+  ok(theme.logo === '#a9551f', '护眼主题 Logo 为暖色');
+  ok(theme.stored === '"eye"', '迁移后的护眼主题持久化');
+
+  await page.getByRole('radio', { name: /^深色/ }).click();
   await page.waitForTimeout(200);
-  const theme = await page.evaluate(() => ({
-    attr: document.documentElement.dataset.theme,
-    accent: getComputedStyle(document.documentElement).getPropertyValue('--c-accent').trim(),
-    stored: localStorage.getItem('ssdx.ui.theme'),
-  }));
-  ok(theme.attr === 'colorblind', '色盲主题写入 html[data-theme]');
-  ok(theme.accent === '#1d4ed8', '色盲主题强调色切到蓝色');
-  ok(theme.stored === '"colorblind"', '色盲主题持久化');
+  theme = await snapshotTheme();
+  ok(theme.attr === 'dark', '深色主题写入 html[data-theme]');
+  ok(theme.accent === '#e0a46c', '深色主题强调色切到暖金');
+  ok(theme.logo === '#fffdf6', '深色主题 Logo 切到白色');
+  ok(theme.stored === '"dark"', '深色主题持久化');
+
+  await go(page, '/convert?cat=weight');
+  await noHorizontalOverflow(page, '390 深色主题换算');
+  await go(page, '/settings');
+
+  await page.getByRole('radio', { name: /^随系统/ }).click();
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.waitForTimeout(120);
+  theme = await snapshotTheme();
+  ok(theme.attr === 'light', '随系统浅色解析为 light');
+  ok(theme.preference === 'system', '保留随系统偏好，不写成 light');
+  ok(theme.logo === '#315b7d', '随系统浅色 Logo 为冷色');
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.waitForTimeout(120);
+  theme = await snapshotTheme();
+  ok(theme.attr === 'dark', '系统切深色时页面跟随');
+  ok(theme.logo === '#fffdf6', '随系统深色 Logo 为白色');
+  ok(theme.stored === '"system"', '随系统偏好持久化');
+
+  await page.getByRole('radio', { name: /^浅色/ }).click();
+  await page.waitForTimeout(200);
+  theme = await snapshotTheme();
+  ok(theme.attr === 'light', '浅色主题写入 html[data-theme]');
+  ok(theme.accent === '#111' || theme.accent === '#111111', '浅色主题强调色为黑');
+  ok(theme.logo === '#171717', '浅色主题 Logo 为黑色');
+  ok(theme.stored === '"light"', '浅色主题持久化');
+
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForTimeout(200);
-  ok((await page.locator('html').getAttribute('data-theme')) === 'colorblind', '重载后保留色盲主题');
+  ok((await page.locator('html').getAttribute('data-theme')) === 'light', '重载后保留浅色主题');
   await go(page, '/convert?cat=weight');
-  await noHorizontalOverflow(page, '390 色盲主题换算');
+  await noHorizontalOverflow(page, '390 浅色主题换算');
+
+  await go(page, '/settings/appearance');
+  const appearanceThemeRadios = page.getByRole('radio');
+  ok((await appearanceThemeRadios.count()) === 4, '外观页也有四套主题可选');
 
   for (const [route, label] of [
     ['/', '首页'],
@@ -410,7 +482,7 @@ async function main() {
     .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(/\s+/).filter(Boolean).length);
   ok(gridCols >= 2, '1280 结果表两列');
   await go(d.page, '/about');
-  ok((await bodyText(d.page)).includes('1.0.3'), '1280 关于页版本 1.0.3');
+  ok((await bodyText(d.page)).includes('1.0.4'), '1280 关于页版本 1.0.4');
   await noHorizontalOverflow(d.page, '1280 关于');
   await d.ctx.close();
   ok(d.errors.length === 0, `1280 控制台无 error（${d.errors.join(' | ')}）`);

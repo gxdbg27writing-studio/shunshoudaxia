@@ -360,7 +360,7 @@ const rateTimeText = computed(() =>
 .tabs button.on {
   border-color: var(--c-accent);
   background: var(--c-accent);
-  color: #fff;
+  color: var(--c-on-accent);
 }
 /* 分类数为奇数时最后一张撑满一行，不留半格 */
 .tabs button:last-child:nth-child(odd) {
@@ -529,7 +529,7 @@ const rateTimeText = computed(() =>
 .range-actions .range-ok {
   border-color: var(--c-accent);
   background: var(--c-accent);
-  color: #fff;
+  color: var(--c-on-accent);
 }
 
 .rate-bar {

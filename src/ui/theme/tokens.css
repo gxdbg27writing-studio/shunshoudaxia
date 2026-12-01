@@ -46,12 +46,16 @@
   /* 强调色：赭石（暖橙褐），替代原来的靛蓝冷色 */
   --c-accent: #9f4c19;
   --c-accent-soft: #f7e6d4;
+  --c-on-accent: #fffdf6;
+  --c-logo: #a9551f;
+  --c-overlay: rgba(50, 42, 34, 0.28);
   --c-ok: #4c6b42;
   --c-ok-soft: #eef3ea;
   --c-warn: #8a5c0f;
   --c-warn-soft: #fbf0dc;
   --c-warn-deep: #7a520f;
   --c-danger: #a03a2a;
+  --c-danger-soft: #f7e4e0;
   --c-due: #a84a12;
 
   --radius-s: 6px;
@@ -75,30 +79,71 @@ html {
   color-scheme: light;
 }
 
-/* 色盲关怀：不用红绿表达状态，蓝=主操作、青=正常、橙=提醒、紫红=危险。
-   底色仍偏纸感，避免切换时像换了一个应用。 */
-html[data-theme='colorblind'] {
-  --c-bg: #f6f3ea;
-  --c-surface: #fffdf7;
-  --c-surface-2: #e9e5d9;
-  --c-ink: #1f2937;
-  --c-ink-soft: #475569;
-  --c-ink-faint: #5d6675;
-  --c-line: #d6d1c3;
-  --c-line-strong: #b9b2a0;
+/* 深色：近黑底、暖白字，强调色改浅金；状态色全部提亮，保证暗底可读。
+   原生滚动条 / 输入控件由 color-scheme: dark 接管。 */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --c-bg: #141210;
+  --c-surface: #1f1b18;
+  --c-surface-2: #2a2520;
+  --c-ink: #f4ede3;
+  --c-ink-soft: #cdbfb0;
+  --c-ink-faint: #a39485;
+  --c-line: #3b342e;
+  --c-line-strong: #5a4d43;
 
-  --c-accent: #1d4ed8;
-  --c-accent-soft: #dbeafe;
-  --c-ok: #0e7490;
-  --c-ok-soft: #e0f2fe;
-  --c-warn: #b45309;
-  --c-warn-soft: #fef3c7;
-  --c-warn-deep: #92400e;
-  --c-danger: #9d174d;
-  --c-due: #c2410c;
+  --c-accent: #e0a46c;
+  --c-accent-soft: #2d2318;
+  --c-on-accent: #1a120c;
+  --c-logo: #fffdf6;
+  --c-overlay: rgba(0, 0, 0, 0.58);
+  --c-ok: #8acb97;
+  --c-ok-soft: #1c2d21;
+  --c-warn: #f0c46a;
+  --c-warn-soft: #2e2517;
+  --c-warn-deep: #f3cd83;
+  --c-danger: #ff8178;
+  --c-danger-soft: #321b1a;
+  --c-due: #ffb07a;
 
-  --shadow-1: 0 1px 2px rgba(31, 41, 55, 0.08);
-  --shadow-2: 0 4px 14px rgba(31, 41, 55, 0.12);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-2: 0 4px 14px rgba(0, 0, 0, 0.38);
+}
+
+/* 浅色（白底黑字）：不用暖纸色，强调色直接走黑；状态色仍保留文字标签，不只靠颜色 */
+html[data-theme='light'] {
+  color-scheme: light;
+  --c-bg: #ffffff;
+  --c-surface: #ffffff;
+  --c-surface-2: #f3f3f3;
+  --c-ink: #111111;
+  --c-ink-soft: #4b4b4b;
+  --c-ink-faint: #6b6b6b;
+  --c-line: #dadada;
+  --c-line-strong: #b5b5b5;
+
+  --c-accent: #111111;
+  --c-accent-soft: #ececec;
+  --c-on-accent: #ffffff;
+  --c-logo: #171717;
+  --c-overlay: rgba(0, 0, 0, 0.26);
+  --c-ok: #2e6b3e;
+  --c-ok-soft: #eaf3ec;
+  --c-warn: #8a5a12;
+  --c-warn-soft: #fbf3e2;
+  --c-warn-deep: #6d470e;
+  --c-danger: #b02a1e;
+  --c-danger-soft: #fbebe9;
+  --c-due: #a8480f;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-2: 0 4px 14px rgba(0, 0, 0, 0.09);
+}
+
+/* 随系统：体系跟浅色/深色走，只把浅色下的 Logo 换成冷色版本，
+   深色下仍用白色，保证与侧栏/纸底都有对比。 */
+html[data-theme='light'][data-theme-preference='system'] {
+  --c-logo: #315b7d;
 }
 
 * {

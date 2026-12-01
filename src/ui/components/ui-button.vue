@@ -62,11 +62,11 @@ withDefaults(
 .is-primary {
   background: var(--c-accent);
   border-color: var(--c-accent);
-  color: #fffdf6;
+  color: var(--c-on-accent);
 }
 
 .is-primary:hover:not(:disabled) {
-  color: #fffdf6;
+  color: var(--c-on-accent);
   filter: brightness(1.06);
 }
 

@@ -7,12 +7,13 @@ import { parseBatch, type BatchResult } from '../../core/date/batch';
 import type { EvalOptions, RawRow, YMD } from '../../core/date/types';
 import { kv, StorageKeys } from '../../platform/storage/kv';
 import { pushRecord } from '../../platform/storage/records';
-import iconTrash from '../../assets/icons/trash-2.svg';
 import iconPaste from '../../assets/icons/clipboard-paste.svg';
 import EmptyState from '../../ui/components/empty-state.vue';
 import StepField from '../../ui/components/step-field.vue';
 import DateField from '../../ui/components/date-field.vue';
 import UiButton from '../../ui/components/ui-button.vue';
+import UiIcon from '../../ui/components/ui-icon.vue';
+import UiDialog from '../../ui/components/ui-dialog.vue';
 import StatusDot from '../../ui/components/status-dot.vue';
 import iconMinus from '../../assets/icons/minus.svg';
 
@@ -242,6 +243,19 @@ function remove(id: string) {
   items.value = items.value.filter((i) => i.id !== id);
 }
 
+const pendingRemove = ref<Row | null>(null);
+
+/** 点删除先弹确认，确认后才真删；手机右滑误触也能退回来 */
+function askRemove(row: Row) {
+  openId.value = null;
+  pendingRemove.value = row;
+}
+
+function confirmRemove() {
+  if (pendingRemove.value) remove(pendingRemove.value.id);
+  pendingRemove.value = null;
+}
+
 function remainText(r: Row): string {
   if (r.remain === 0) return t('shelf.daysLeft', { n: 0 });
   if (r.remain < 0) return t('shelf.daysOver', { n: Math.abs(r.remain) });
@@ -317,7 +331,9 @@ function remainText(r: Row): string {
           :aria-label="t('batch.toggle')"
         />
         <div class="batch-ops">
-          <button class="rx" type="button" @click="clearBatch">{{ t('batch.clear') }}</button>
+          <button class="rx batch-clear" type="button" @click="clearBatch">
+            <UiIcon name="x" size="0.9rem" />{{ t('batch.clear') }}
+          </button>
           <button class="rx primary" type="button" :disabled="!batchText.trim()" @click="runParse">
             {{ t('batch.parse') }}
           </button>
@@ -360,11 +376,22 @@ function remainText(r: Row): string {
 
     <p v-if="notice" class="notice">{{ notice }}</p>
 
-    <p class="summary">
-      {{ summary.total }} · {{ t('shelf.status.safe') }} {{ summary.safe }} · {{ t('shelf.status.near') }}
-      {{ threshold === '' ? '—' : summary.near }} · {{ t('shelf.status.due') }} {{ summary.due }} ·
-      {{ t('shelf.status.over') }} {{ summary.over }}
-    </p>
+    <div v-if="rows.length" class="summary" role="status">
+      <span class="sum-total">{{ t('shelf.summaryTotal', { n: summary.total }) }}</span>
+      <span class="sum-part safe"
+        ><i aria-hidden="true" />{{ t('shelf.status.safe') }} <b>{{ summary.safe }}</b></span
+      >
+      <span v-if="threshold !== ''" class="sum-part near"
+        ><i aria-hidden="true" />{{ t('shelf.status.near') }} <b>{{ summary.near }}</b></span
+      >
+      <span class="sum-part due"
+        ><i aria-hidden="true" />{{ t('shelf.status.due') }} <b>{{ summary.due }}</b></span
+      >
+      <span class="sum-part over"
+        ><i aria-hidden="true" />{{ t('shelf.status.over') }} <b>{{ summary.over }}</b></span
+      >
+    </div>
+    <p v-if="rows.length && threshold === ''" class="summary-note">{{ t('shelf.summaryNoThreshold') }}</p>
 
     <div v-if="rows.length" class="table">
       <div class="thead" aria-hidden="true">
@@ -390,13 +417,26 @@ function remainText(r: Row): string {
         <span class="col-badge badge">
           <StatusDot :status="r.status" :label="t('shelf.status.' + r.status)" />
         </span>
-        <button class="del" type="button" :aria-label="t('common.remove')" @click.stop="remove(r.id)">
-          <img :src="iconTrash" alt="" />
+        <button class="del" type="button" :aria-label="t('common.remove')" @click.stop="askRemove(r)">
+          <UiIcon name="trash" size="1rem" />
         </button>
       </div>
     </div>
 
     <EmptyState v-else :text="t('shelf.empty')" />
+
+    <UiDialog
+      :open="Boolean(pendingRemove)"
+      :title="t('shelf.deleteTitle')"
+      :ok-label="t('common.remove')"
+      :cancel-label="t('common.cancel')"
+      danger
+      @ok="confirmRemove"
+      @cancel="pendingRemove = null"
+      @close="pendingRemove = null"
+    >
+      <p class="del-note">{{ t('shelf.deleteHint', { name: pendingRemove?.name ?? '' }) }}</p>
+    </UiDialog>
   </section>
 </template>
 
@@ -540,6 +580,11 @@ function remainText(r: Row): string {
   gap: var(--space-2);
   justify-content: flex-end;
 }
+.batch-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
 .rx {
   min-height: 2.25rem;
   padding: 0 var(--space-3);
@@ -642,9 +687,61 @@ function remainText(r: Row): string {
 }
 
 .summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
   margin: 0;
   font-size: 0.78rem;
   color: var(--c-ink-soft);
+}
+.sum-total {
+  margin-right: 0.15rem;
+  font-weight: 600;
+  color: var(--c-ink);
+}
+.sum-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  min-height: 1.55rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  background: var(--c-surface);
+  line-height: 1.2;
+}
+.sum-part i {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--c-ink-faint);
+}
+.sum-part b {
+  font-weight: 600;
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+}
+.sum-part.safe i {
+  background: var(--c-ok);
+}
+.sum-part.near i {
+  background: var(--c-warn);
+}
+.sum-part.due i {
+  background: var(--c-due);
+}
+.sum-part.over i {
+  background: var(--c-danger);
+}
+.summary-note {
+  margin: 0;
+  font-size: 0.73rem;
+  line-height: 1.55;
+  color: var(--c-ink-faint);
+}
+.del-note {
+  margin: 0;
 }
 
 /* 商品记录表：一行一条，五列（-25）。窄屏隐藏「生产日期」，其余列都保留 */
@@ -735,10 +832,10 @@ function remainText(r: Row): string {
   width: 3.1rem;
   border: 0;
   border-left: 1px solid var(--c-line);
-  background: var(--c-surface);
+  background: var(--c-danger-soft);
   display: grid;
   place-items: center;
-  color: var(--c-ink-faint);
+  color: var(--c-danger);
   cursor: pointer;
   padding: 0;
   transform: translateX(100%);
@@ -746,20 +843,15 @@ function remainText(r: Row): string {
   visibility: hidden;
   transition:
     transform 180ms ease,
-    visibility 0s linear 180ms;
+    visibility 0s linear 180ms,
+    background 140ms ease,
+    color 140ms ease;
   box-shadow: -10px 0 14px -12px rgba(50, 42, 34, 0.45);
 }
-.del img {
-  width: 0.9rem;
-  height: 0.9rem;
-  display: block;
-  opacity: 0.6;
-}
-.del:hover img {
-  opacity: 1;
-}
-.del:focus-visible img {
-  opacity: 1;
+.del:hover,
+.del:focus-visible {
+  background: var(--c-danger);
+  color: var(--c-on-accent);
 }
 
 .tr.is-open .del {

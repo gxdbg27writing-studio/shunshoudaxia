@@ -89,7 +89,7 @@ function onInput(e: Event) {
 }
 .btn:active:not(:disabled) {
   background: var(--c-accent);
-  color: #fffdf6;
+  color: var(--c-on-accent);
 }
 .btn:disabled {
   cursor: default;
@@ -116,6 +116,6 @@ input::-webkit-inner-spin-button {
 }
 input:focus {
   outline: none;
-  background: #fff;
+  background: var(--c-surface-2);
 }
 </style>

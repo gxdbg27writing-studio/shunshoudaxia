@@ -4,6 +4,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import UiIcon from '../../ui/components/ui-icon.vue';
+import UiDialog from '../../ui/components/ui-dialog.vue';
 import EmptyState from '../../ui/components/empty-state.vue';
 import {
   loadRecords,
@@ -16,16 +17,21 @@ import {
 const { t } = useI18n();
 const router = useRouter();
 const list = ref<ActionRecord[]>(loadRecords());
+const confirmOpen = ref(false);
 
 function open(r: ActionRecord) {
   router.push({ name: r.route });
 }
 
-function reset() {
+function askClear() {
   if (!list.value.length) return;
-  if (!window.confirm(t('records.clearHint'))) return;
+  confirmOpen.value = true;
+}
+
+function clearConfirmed() {
   clearRecords();
   list.value = [];
+  confirmOpen.value = false;
 }
 </script>
 
@@ -33,8 +39,14 @@ function reset() {
   <section class="page">
     <header class="list-head">
       <p class="lede">{{ t('records.lede', { n: RECORD_LIMIT }) }}</p>
-      <button v-if="list.length" class="clear" type="button" @click="reset">
-        {{ t('records.clear') }}
+      <button
+        v-if="list.length"
+        class="clear"
+        type="button"
+        :aria-label="t('records.clear')"
+        @click="askClear"
+      >
+        <UiIcon name="trash" size="1rem" />
       </button>
     </header>
 
@@ -50,6 +62,19 @@ function reset() {
         </button>
       </li>
     </ul>
+
+    <UiDialog
+      :open="confirmOpen"
+      :title="t('records.clearTitle')"
+      :ok-label="t('records.clear')"
+      :cancel-label="t('common.cancel')"
+      danger
+      @ok="clearConfirmed"
+      @cancel="confirmOpen = false"
+      @close="confirmOpen = false"
+    >
+      <p class="clear-note">{{ t('records.clearHint') }}</p>
+    </UiDialog>
   </section>
 </template>
 
@@ -80,13 +105,24 @@ function reset() {
 }
 .clear {
   flex: 0 0 auto;
-  padding: 0.3rem 0.6rem;
-  border: 1px solid var(--c-line-strong);
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--c-danger);
   border-radius: var(--radius-s);
-  background: var(--c-surface);
-  color: var(--c-ink-soft);
-  font-size: 0.75rem;
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
   cursor: pointer;
+  padding: 0;
+}
+.clear:hover,
+.clear:focus-visible {
+  background: var(--c-danger);
+  color: var(--c-on-accent);
+}
+.clear-note {
+  margin: 0;
 }
 
 .list {
