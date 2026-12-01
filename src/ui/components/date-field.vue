@@ -81,6 +81,7 @@ function onTime(e: Event) {
         :aria-label="timeAriaLabel"
         @input="onTime"
       />
+      <UiIcon class="time-icon" name="calendar-clock" size="1rem" aria-hidden="true" />
     </div>
     <button class="pick" type="button" :aria-label="ariaLabel" @click="pick">
       <UiIcon name="calendar" size="1rem" />
@@ -131,6 +132,7 @@ function onTime(e: Event) {
   flex: 1 1 6rem;
 }
 .time-wrap {
+  position: relative;
   display: flex;
   flex: 0 0 7.3rem;
   align-items: center;
@@ -145,7 +147,7 @@ function onTime(e: Event) {
   width: 100%;
   min-width: 0;
   min-height: 2.75rem;
-  padding: 0 0.8rem 0 0.35rem;
+  padding: 0 2.05rem 0 0.35rem;
   border: 0;
   background: transparent;
   color: var(--c-ink);
@@ -155,9 +157,17 @@ function onTime(e: Event) {
 .time:focus {
   outline: none;
 }
+/* 原生时间控件的右侧箭头在不同 WebView 里贴边不一致，隐藏后统一用自绘图标 */
 .time::-webkit-calendar-picker-indicator {
-  margin-inline-end: 0.2rem;
-  opacity: 0.55;
+  display: none;
+}
+.time-icon {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  color: var(--c-ink-soft);
+  pointer-events: none;
 }
 
 .pick {

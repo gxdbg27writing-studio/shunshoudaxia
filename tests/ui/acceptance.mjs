@@ -504,6 +504,10 @@ async function main() {
   ok((await prodTime.inputValue()) === '00:00', '生产时间默认 00:00');
   const timePad = await prodTime.evaluate((el) => parseFloat(getComputedStyle(el).paddingRight));
   ok(timePad >= 12, `生产时间右侧留白 ≥ 12px（${timePad}px）`);
+  const timeIcon = page.locator('.date-field .time-icon');
+  ok(await timeIcon.isVisible(), '生产时间有自绘图标');
+  const timeIconGap = await timeIcon.evaluate((el) => parseFloat(getComputedStyle(el).right));
+  ok(timeIconGap >= 12, `生产时间图标距右边框 ≥ 12px（${timeIconGap}px）`);
   await page.locator('.form input[type="text"]').first().fill('小时奶');
   await page.locator('.date-field .text').first().fill('2026-11-20');
   await page.locator('.shelf-life input').fill('12');
