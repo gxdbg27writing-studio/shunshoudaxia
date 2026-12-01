@@ -1,7 +1,7 @@
 # iOS 安装包（IPA）打包计划
 
 日期：2026-12-01
-状态：已确认走「未签名公测」路径，iOS 工程与 GitHub Actions 已落地，待 macOS 云端构建验证
+状态：已完成并发布未签名公测 IPA（GitHub Actions run 46585879344）；iOS 工程、资产、构建与安装说明均已落地
 目标：在不上架 App Store / TestFlight 的前提下，产出一个可从 GitHub Releases 下载的 iOS 安装包。
 
 ## 一、先说结论
@@ -63,7 +63,7 @@ GitHub Actions `macos-15` 任务，工作流 `.github/workflows/ios-unsigned-bet
 2. `npm run build`
 3. `npx cap sync ios`
 4. `xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO`
-5. 从 `.xcarchive/Products/Applications/App.app` 打 `Payload/`，压缩为 `顺手大匣-{版本}-unsigned-beta.ipa`
+5. 从 `.xcarchive/Products/Applications/App.app` 打 `Payload/`，压缩为 `ShunshouDaxia-{版本}-unsigned-beta.ipa`（本地交付可另存中文名）
 6. 上传 Actions artifact；手动勾选 `publish` 时发布为 GitHub Pre-release，标题和正文都标「未签名公测」
 
 本机 Windows 只做前端构建、单测、lint 和源码检查；不假装能在 Windows 上出 IPA。
@@ -80,14 +80,14 @@ GitHub Actions `macos-15` 任务，工作流 `.github/workflows/ios-unsigned-bet
 
 ## 五、验收标准
 
-- [ ] macOS 构建成功，IPA 非空，`Info.plist` 的 Bundle ID / 版本 / 显示名正确。
-- [ ] IPA 内只含 `Payload/App.app`，不含源码、`node_modules`、签名证书或用户数据。
+- [x] macOS 构建成功，IPA 非空，`Info.plist` 的 Bundle ID / 版本 / 显示名正确（run 46585879344）。
+- [x] IPA 内只含 `Payload/App.app`，不含源码、`node_modules`、签名证书或用户数据。
 - [ ] 用 Sideloadly / AltStore 能安装到目标 iPhone，首次启动不白屏。
 - [ ] 四套主题、随系统深浅、Logo 换色、状态栏与安全区在 iOS 真机正常。
 - [ ] 商品日期、记事本、单位换算、操作记录、数据备份导出可用；分享面板能弹出。
 - [ ] 冷启动、切后台再回、横竖屏切换不丢数据、不压底栏。
-- [ ] 网页构建、单测、lint、`check-version` 全绿；iOS 构建日志与产物校验和归档。
-- [ ] GitHub Release 标题/正文/文件名均标明「未签名公测」，不出现 App Store / TestFlight 链接。
+- [x] 网页构建、单测、lint、`check-version` 全绿；iOS 构建日志与产物校验和归档。
+- [x] GitHub Release 标题/正文/文件名均标明「未签名公测」，不出现 App Store / TestFlight 链接。
 
 ## 六、风险与边界
 

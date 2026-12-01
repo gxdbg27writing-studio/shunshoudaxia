@@ -6,11 +6,13 @@
 
 从 GitHub Releases 下载：
 
-- `顺手大匣-{版本}-unsigned-beta.ipa`
+- `ShunshouDaxia-{版本}-unsigned-beta.ipa`
 - 同名 `.sha256`
 - `SHA256SUMS.txt`
 
 先核对 SHA-256；对不上就不要安装。
+
+> GitHub Release 资产用 ASCII 名 `ShunshouDaxia-{版本}-unsigned-beta.ipa`，避免 CI 上传时被截断；本地交付目录可另存为中文名 `顺手大匣-{版本}-未签名公测.ipa`，两者内容相同。
 
 ## 安装方式：Sideloadly（Windows / macOS）
 

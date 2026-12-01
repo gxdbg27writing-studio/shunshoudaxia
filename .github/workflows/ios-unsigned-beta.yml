@@ -44,7 +44,7 @@ jobs:
         run: |
           VERSION="$(node -p "require('./package.json').version")"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          echo "IPA_NAME=顺手大匣-${VERSION}-unsigned-beta.ipa" >> "$GITHUB_ENV"
+          echo "IPA_NAME=ShunshouDaxia-${VERSION}-unsigned-beta.ipa" >> "$GITHUB_ENV"
 
       - name: 安装依赖
         run: npm ci
@@ -111,13 +111,16 @@ jobs:
           prerelease: true
           make_latest: false
           body: |
-            **这是未签名 IPA，不能直接双击安装。**
+            **这是未签名 IPA，不能直接双击安装，也不是 App Store / TestFlight 包。**
 
+            - 资产：`ShunshouDaxia-${{ env.VERSION }}-unsigned-beta.ipa` + `.sha256`
             - 适用：愿意用 Sideloadly / AltStore 自行签名的测试者。
             - 安装：用 Apple ID 重签后装到自己的 iPhone；免费签名 7 天有效。
+            - 系统：iOS 14.0+，arm64 设备。
             - 不适用：普通用户一键安装、App Store、TestFlight。
             - 数据：应用数据只留在本机；IPA 本身不含用户数据。
             - 校验：下载 `.sha256` 后核对 SHA-256。
+            - 说明：`docs/iOS安装与签名.md`。
           files: |
             ${{ runner.temp }}/${{ env.IPA_NAME }}
             ${{ runner.temp }}/${{ env.IPA_NAME }}.sha256
