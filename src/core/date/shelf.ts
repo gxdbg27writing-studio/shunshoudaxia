@@ -81,18 +81,21 @@ export function diffDays(a: YMD, b: YMD): number {
   return Math.round((Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / 86400000);
 }
 
-/** "21天" / "6个月" / "1年" / "2周" / "21 days" / "7d" */
+/** "21天" / "6个月" / "1年" / "2周" / "12小时" / "21 days" / "7d" */
 export function parseShelf(input: unknown): ShelfLife | null {
   if (!input) return null;
   const s = String(input).trim().toLowerCase().replace(/\s+/g, ' ');
-  const m = s.match(/^(\d+(?:\.\d+)?)\s*(个月|月|天|日|年|周|星期|days?|months?|years?|weeks?|d|w)$/);
+  const m = s.match(
+    /^(\d+(?:\.\d+)?)\s*(个小时|小时|个月|月|天|日|年|周|星期|hours?|days?|months?|years?|weeks?|h|d|w)$/,
+  );
   if (!m) return null;
   const n = parseFloat(m[1]);
   if (!isFinite(n) || n <= 0) return null;
 
   const u = m[2];
   let unit: ShelfUnit = 'day';
-  if (/^(个月|月|months?)$/.test(u)) unit = 'month';
+  if (/^(小时|个小时|hours?|h)$/.test(u)) unit = 'hour';
+  else if (/^(个月|月|months?)$/.test(u)) unit = 'month';
   else if (/^(年|years?)$/.test(u)) unit = 'year';
   else if (/^(周|星期|weeks?|w)$/.test(u)) unit = 'week';
   return { n, unit };
@@ -101,7 +104,9 @@ export function parseShelf(input: unknown): ShelfLife | null {
 /** 由生产日 + 保质期推到期日；includeFirst=true 表示把生产当天算进去 */
 export function shelfToExpiry(prod: YMD, shelf: ShelfLife, includeFirst: boolean): YMD {
   let exp: YMD;
-  if (shelf.unit === 'day') exp = addDays(prod, Math.round(shelf.n));
+  // 本应用按“日期”展示到期，小时数向上取整到天；24 小时 = 1 天。
+  if (shelf.unit === 'hour') exp = addDays(prod, Math.max(1, Math.ceil(shelf.n / 24)));
+  else if (shelf.unit === 'day') exp = addDays(prod, Math.round(shelf.n));
   else if (shelf.unit === 'week') exp = addDays(prod, Math.round(shelf.n * 7));
   else if (shelf.unit === 'year') exp = addMonths(prod, Math.round(shelf.n * 12));
   else exp = addMonths(prod, Math.round(shelf.n));

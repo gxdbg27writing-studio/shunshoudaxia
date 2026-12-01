@@ -188,7 +188,27 @@ async function main() {
   const desktop = await open(1280, 800);
   ok((await desktop.page.locator('aside.side').count()) === 1, '1280 桌面有桌面侧栏');
   ok(!(await desktop.page.locator('nav.mtab').isVisible()), '1280 桌面手机底栏不可见');
+  ok((await desktop.page.locator('.tabs').count()) === 1, '1280 桌面显示页面标签栏');
   await desktop.ctx.close();
+
+  /* ---------- 平板：桌面壳，不显示标签栏，只留返回/主页胶囊 ---------- */
+  const ipadUA =
+    'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+  const tablet = await open(820, 1180, 1, {
+    userAgent: ipadUA,
+    hasTouch: true,
+    isMobile: true,
+    screen: { width: 820, height: 1180 },
+  });
+  await go(tablet.page, '/shelf');
+  ok((await tablet.page.locator('aside.side').count()) === 1, '平板保留桌面侧栏');
+  ok(!(await tablet.page.locator('nav.mtab').isVisible()), '平板不显示手机底栏');
+  ok((await tablet.page.locator('.tabs').count()) === 0, '平板不显示页面标签栏');
+  ok(await tablet.page.locator('.tablet-routebar .route-actions').isVisible(), '平板子页显示路由按钮组');
+  ok((await tablet.page.locator('.tablet-routebar .route-cell').count()) === 2, '平板路由组有返回和主页两颗');
+  await go(tablet.page, '/');
+  ok((await tablet.page.locator('.tablet-routebar').count()) === 0, '平板首页不显示空的路由条');
+  await tablet.ctx.close();
 
   /* ---------- 设置页：点击底栏 3 秒内出内容，不再无限等待 ---------- */
   const settingsProbe = await open(390, 844);
@@ -433,6 +453,44 @@ async function main() {
     await go(page, route);
     await auditIconButtons(page, `390 ${label}`);
   }
+
+  /* ---------- 商品日期单位下拉：图标留白 + 展开/收起箭头 ---------- */
+  await go(page, '/shelf');
+  const unitSelect = page.locator('.shelf-life select');
+  const unitIcon = page.locator('.unit-select__icon');
+  const unitStyle = await unitSelect.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { appearance: cs.appearance, paddingRight: parseFloat(cs.paddingRight) };
+  });
+  ok(unitStyle.appearance === 'none', '单位下拉已移除系统贴边箭头');
+  ok(unitStyle.paddingRight >= 32, `单位下拉右侧留白 ≥ 32px（${unitStyle.paddingRight}px）`);
+  const unitOptions = await unitSelect.locator('option').allTextContents();
+  ok(
+    unitOptions.includes('小时') && unitOptions.includes('天') && unitOptions.includes('年'),
+    `单位下拉含小时/天/年（${unitOptions.join('、')}）`,
+  );
+  const selectBox = await unitSelect.boundingBox();
+  const iconBox = await unitIcon.boundingBox();
+  const iconGap = selectBox.x + selectBox.width - (iconBox.x + iconBox.width);
+  ok(iconGap >= 10, `单位图标距右边框 ≥ 10px（${iconGap.toFixed(1)}px）`);
+  ok(
+    (await unitIcon.locator('svg path').getAttribute('d')).includes('m6 9 6 6 6-6'),
+    '单位下拉收起时是向下箭头',
+  );
+  await unitSelect.click();
+  await page.waitForTimeout(80);
+  ok((await page.locator('.unit-select').getAttribute('data-open')) === 'true', '单位下拉点击时进入展开态');
+  ok(
+    (await unitIcon.locator('svg path').getAttribute('d')).includes('m18 15-6-6-6 6'),
+    '单位下拉展开时是向上箭头',
+  );
+  await page.locator('.shelf-life input').focus();
+  await page.waitForTimeout(80);
+  ok((await page.locator('.unit-select').getAttribute('data-open')) === 'false', '单位下拉失焦后恢复收起态');
+  ok(
+    (await unitIcon.locator('svg path').getAttribute('d')).includes('m6 9 6 6 6-6'),
+    '单位下拉收起后恢复向下箭头',
+  );
 
   await go(page, '/convert?cat=weight');
 

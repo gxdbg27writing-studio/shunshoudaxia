@@ -10,8 +10,10 @@ import bell from '../../assets/icons/bell.svg?raw';
 import calendar from '../../assets/icons/calendar.svg?raw';
 import calendarDays from '../../assets/icons/calendar-days.svg?raw';
 import check from '../../assets/icons/check.svg?raw';
+import chevronDown from '../../assets/icons/chevron-down.svg?raw';
 import chevronLeft from '../../assets/icons/chevron-left.svg?raw';
 import chevronRight from '../../assets/icons/chevron-right.svg?raw';
+import chevronUp from '../../assets/icons/chevron-up.svg?raw';
 import house from '../../assets/icons/house.svg?raw';
 import image from '../../assets/icons/image.svg?raw';
 import languages from '../../assets/icons/languages.svg?raw';
@@ -50,8 +52,10 @@ const REGISTRY: Record<string, string> = {
   calendar,
   'calendar-days': calendarDays,
   check,
+  'chevron-down': chevronDown,
   'chevron-left': chevronLeft,
   'chevron-right': chevronRight,
+  'chevron-up': chevronUp,
   house,
   image,
   languages,

@@ -48,6 +48,12 @@ describe('parseLine 基本形态', () => {
     if (r.ok) expect(r.row.row.shelf).toBe('7d');
   });
 
+  it('小时保质期也能批量解析', () => {
+    const r = one('鲜奶 2026-11-20 12小时');
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.row.row.shelf).toBe('12小时');
+  });
+
   it('保质期写在日期前面', () => {
     const r = one('90天 苏打饼干 2026-11-20');
     expect(r.ok).toBe(true);

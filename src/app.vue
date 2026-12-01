@@ -12,8 +12,9 @@ import AppTopbar from './ui/components/app-topbar.vue';
 import PageTabs from './ui/components/page-tabs.vue';
 import MobileTopNav from './ui/components/mobile-top-nav.vue';
 import MobileTabbar from './ui/components/mobile-tabbar.vue';
+import RouteActions from './ui/components/route-actions.vue';
 import { keyword } from './ui/search';
-import { shouldUsePhoneLayout } from './ui/layout';
+import { isTabletDevice, shouldUsePhoneLayout } from './ui/layout';
 
 const router = useRouter();
 const route = useRoute();
@@ -28,12 +29,22 @@ const phoneLayout = shouldUsePhoneLayout({
   screenHeight: window.screen.height,
   viewportWidth: window.innerWidth,
   viewportHeight: window.innerHeight,
+  maxTouchPoints: navigator.maxTouchPoints,
+});
+/** 平板：桌面壳 + 返回/主页按钮组；不再显示页面标签栏 */
+const isTablet = isTabletDevice({
+  userAgent: navigator.userAgent,
+  screenWidth: window.screen.width,
+  screenHeight: window.screen.height,
+  viewportWidth: window.innerWidth,
+  viewportHeight: window.innerHeight,
+  maxTouchPoints: navigator.maxTouchPoints,
 });
 const isDesktop = ref(false);
 const mq = window.matchMedia('(min-width: 44rem)');
-isDesktop.value = phoneLayout ? false : mq.matches;
+isDesktop.value = phoneLayout ? false : isTablet || mq.matches;
 mq.addEventListener('change', (e) => {
-  if (!phoneLayout) isDesktop.value = e.matches;
+  if (!phoneLayout) isDesktop.value = isTablet || e.matches;
 });
 
 /** 懒加载页面在弱网下可能等待很久；路由一开始就给出可见反馈 */
@@ -163,7 +174,7 @@ function go(name: string) {
 </script>
 
 <template>
-  <div class="app" :class="{ 'is-bare': bare, 'is-phone': !isDesktop }">
+  <div class="app" :class="{ 'is-bare': bare, 'is-phone': !isDesktop, 'is-tablet': isTablet }">
     <!-- 桌面：左侧菜单栏（logo + 名称横排，菜单也横排） -->
     <AppSidebar v-if="!bare && isDesktop" :active="routeName" @nav="go" />
 
@@ -171,7 +182,18 @@ function go(name: string) {
       <!-- 桌面：顶部栏（找功能 + 问候语 + 设置）+ 页面历史标签栏 -->
       <div v-if="!bare && isDesktop" class="desk-head">
         <AppTopbar :keyword="keyword" @update:keyword="onSearch" @settings="go('settings')" />
-        <PageTabs :tabs="tabs" :active-path="route.path" @select="selectTab" @close="closeTab" />
+        <PageTabs
+          v-if="!isTablet"
+          :tabs="tabs"
+          :active-path="route.path"
+          @select="selectTab"
+          @close="closeTab"
+        />
+      </div>
+
+      <!-- 平板：桌面壳不要标签栏，改用手机同款的返回 / 主页胶囊 -->
+      <div v-if="!bare && isTablet && !isTopLevel" class="tablet-routebar">
+        <RouteActions :show-back="canBack" :show-home="!isTopLevel" @back="goBack" @home="go('home')" />
       </div>
 
       <div v-if="!bare" class="only-mobile">
@@ -247,6 +269,16 @@ function go(name: string) {
 
 .desk-head {
   flex: 0 0 auto;
+}
+
+/* 平板：桌面顶栏下只留返回 / 主页，不显示页面标签栏 */
+.tablet-routebar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-4) 0;
+  border-bottom: 1px solid var(--c-line);
+  background: var(--c-bg);
 }
 
 .main {
@@ -354,5 +386,10 @@ function go(name: string) {
 }
 .app.is-phone .main-inner {
   padding: var(--space-3);
+}
+
+/* 平板强制桌面边距，不因宽度小于 44rem 退回手机紧凑边距 */
+.app.is-tablet .main-inner {
+  padding: var(--space-4) var(--space-5) var(--space-5);
 }
 </style>

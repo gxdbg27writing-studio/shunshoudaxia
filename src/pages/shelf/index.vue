@@ -46,14 +46,22 @@ const form = ref({
 });
 /** 保质期拆成「数字 + 单位」，内部仍拼成 “21天” 存，兼容旧数据与批量导入 */
 const shelfNum = ref('');
-const shelfUnit = ref<'day' | 'week' | 'month' | 'year'>('day');
-const SHELF_UNIT_TEXT: Record<'day' | 'week' | 'month' | 'year', string> = {
+const shelfUnit = ref<'hour' | 'day' | 'week' | 'month' | 'year'>('day');
+const unitOpen = ref(false);
+function openUnit() {
+  unitOpen.value = true;
+}
+function closeUnit() {
+  unitOpen.value = false;
+}
+const SHELF_UNIT_TEXT: Record<'hour' | 'day' | 'week' | 'month' | 'year', string> = {
+  hour: '小时',
   day: '天',
   week: '周',
   month: '个月',
   year: '年',
 };
-const SHELF_UNITS = Object.keys(SHELF_UNIT_TEXT) as ('day' | 'week' | 'month' | 'year')[];
+const SHELF_UNITS = Object.keys(SHELF_UNIT_TEXT) as ('hour' | 'day' | 'week' | 'month' | 'year')[];
 const error = ref('');
 const notice = ref('');
 
@@ -298,9 +306,24 @@ function remainText(r: Row): string {
           :placeholder="t('shelf.shelfLifePlaceholder')"
           :aria-label="t('shelf.shelfLife')"
         />
-        <select v-model="shelfUnit" :aria-label="t('shelf.shelfUnit')">
-          <option v-for="u in SHELF_UNITS" :key="u" :value="u">{{ t(`shelf.shelfUnits.${u}`) }}</option>
-        </select>
+        <div class="unit-select" :class="{ 'is-open': unitOpen }" :data-open="unitOpen">
+          <select
+            v-model="shelfUnit"
+            :aria-label="t('shelf.shelfUnit')"
+            @pointerdown="openUnit"
+            @focus="openUnit"
+            @blur="closeUnit"
+            @change="closeUnit"
+          >
+            <option v-for="u in SHELF_UNITS" :key="u" :value="u">{{ t(`shelf.shelfUnits.${u}`) }}</option>
+          </select>
+          <UiIcon
+            class="unit-select__icon"
+            :name="unitOpen ? 'chevron-up' : 'chevron-down'"
+            size="1rem"
+            aria-hidden="true"
+          />
+        </div>
       </div>
       <DateField
         v-else
@@ -496,16 +519,38 @@ function remainText(r: Row): string {
   gap: var(--space-2);
   min-width: 0;
 }
+/* 单位下拉：去掉系统贴边箭头，右侧留 12px 给自定义 chevron */
+.unit-select {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
 .shelf-life select {
   width: 100%;
   min-width: 0;
   min-height: 2.75rem;
-  padding: 0 var(--space-3);
+  padding: 0 2.25rem 0 var(--space-3);
   border: 1px solid var(--c-line);
   border-radius: var(--radius-s);
   background: var(--c-bg);
   color: var(--c-ink);
   font-size: 0.95rem;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.unit-select__icon {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  z-index: 1;
+  transform: translateY(-50%);
+  color: var(--c-ink-soft);
+  pointer-events: none;
+  transition: color 140ms ease;
+}
+.unit-select.is-open .unit-select__icon {
+  color: var(--c-accent);
 }
 .actions {
   display: flex;

@@ -43,7 +43,8 @@ export function normalizeLine(input: string): string {
 }
 
 const DATE_RE = /\d{4}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2}\s*日?/g;
-const SHELF_RE = /(\d+(?:\.\d+)?)\s*(个月|月|天|日|星期|周|年|days?|months?|years?|weeks?|d\b|w\b)/i;
+const SHELF_RE =
+  /(\d+(?:\.\d+)?)\s*(个小时|小时|个月|月|天|日|星期|周|年|hours?|days?|months?|years?|weeks?|h\b|d\b|w\b)/i;
 const EXP_HINT_RE = /(到期|有效期至|保质期至|失效)/;
 
 function toYmd(raw: string): string | null {

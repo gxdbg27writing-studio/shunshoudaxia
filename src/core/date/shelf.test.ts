@@ -73,6 +73,8 @@ describe('保质期解析', () => {
   it('6个月', () => expect(parseShelf('6个月')).toEqual({ n: 6, unit: 'month' }));
   it('1年', () => expect(parseShelf('1年')).toEqual({ n: 1, unit: 'year' }));
   it('2周', () => expect(parseShelf('2周')).toEqual({ n: 2, unit: 'week' }));
+  it('12小时', () => expect(parseShelf('12小时')).toEqual({ n: 12, unit: 'hour' }));
+  it('24h', () => expect(parseShelf('24h')).toEqual({ n: 24, unit: 'hour' }));
   it('7d', () => expect(parseShelf('7d')).toEqual({ n: 7, unit: 'day' }));
   it('21 days', () => expect(parseShelf('21 days')).toEqual({ n: 21, unit: 'day' }));
   it('0天非法', () => expect(parseShelf('0天')).toBeNull());
@@ -91,6 +93,12 @@ describe('到期日推导', () => {
       y: 2026,
       m: 12,
       d: 10,
+    }));
+  it('小时按 24 小时折 1 天，向上取整', () =>
+    expect(shelfToExpiry({ y: 2026, m: 11, d: 20 }, { n: 1, unit: 'hour' }, false)).toEqual({
+      y: 2026,
+      m: 11,
+      d: 21,
     }));
   it('11-01 + 6个月', () =>
     expect(shelfToExpiry({ y: 2026, m: 11, d: 1 }, { n: 6, unit: 'month' }, false)).toEqual({

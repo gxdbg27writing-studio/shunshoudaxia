@@ -5,7 +5,7 @@ export interface YMD {
   d: number;
 }
 
-export type ShelfUnit = 'day' | 'month' | 'year' | 'week';
+export type ShelfUnit = 'hour' | 'day' | 'month' | 'year' | 'week';
 
 /** 保质期，"21天" / "6个月" / "1年" / "2周" */
 export interface ShelfLife {
