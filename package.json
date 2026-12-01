@@ -20,6 +20,8 @@
     "test:ui": "node tests/ui/acceptance.mjs",
     "check:version": "pwsh -NoProfile -File scripts/check-version.ps1",
     "check:docs": "pwsh -NoProfile -File scripts/check-doc-links.ps1",
+    "check:release": "pwsh -NoProfile -File scripts/check-release-sync.ps1",
+    "check:release:post": "pwsh -NoProfile -File scripts/check-release-sync.ps1 -PostDeploy",
     "check:pdf": "pwsh -NoProfile -File scripts/check-pdf.ps1",
     "ios:assets": "pwsh -NoProfile -File scripts/make-ios-assets.ps1",
     "ios:sync": "npx cap sync ios",

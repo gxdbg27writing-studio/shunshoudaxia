@@ -89,8 +89,8 @@ if ($PSBoundParameters.ContainsKey('Version') -and $Version -ne $pkgVersion) {
 if ($pkgVersion -ne $tauriVersion -or $pkgVersion -ne $gradleVersion) {
   throw "版本号不一致：package.json=$pkgVersion / tauri=$tauriVersion / android=$gradleVersion。三处必须先统一，否则产物对不上实际"
 }
-Invoke-Step "检查六处版本一致性（含 app-meta / Cargo / PWA）" {
-  & pwsh -NoProfile -File 'scripts\check-version.ps1' -Root $root
+Invoke-Step "发布前同步检查（版本/文档/PWA缓存/交付说明）" {
+  & pwsh -NoProfile -File 'scripts\check-release-sync.ps1' -ReleaseKind full -Root $root
 }
 $Version = $pkgVersion
 
