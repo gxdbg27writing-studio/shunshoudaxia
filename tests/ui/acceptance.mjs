@@ -504,6 +504,8 @@ async function main() {
   ok((await prodTime.inputValue()) === '00:00', '生产时间默认 00:00');
   const timePad = await prodTime.evaluate((el) => parseFloat(getComputedStyle(el).paddingRight));
   ok(timePad >= 12, `生产时间右侧留白 ≥ 12px（${timePad}px）`);
+  const timeAppearance = await prodTime.evaluate((el) => getComputedStyle(el).appearance);
+  ok(timeAppearance === 'none', `生产时间已关闭原生外观，避免华为 WebView 残留贴边箭头（${timeAppearance}）`);
   const timeIcon = page.locator('.date-field .time-icon');
   ok(await timeIcon.isVisible(), '生产时间有自绘图标');
   const timeIconGap = await timeIcon.evaluate((el) => parseFloat(getComputedStyle(el).right));

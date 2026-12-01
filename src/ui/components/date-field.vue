@@ -147,6 +147,9 @@ function onTime(e: Event) {
   width: 100%;
   min-width: 0;
   min-height: 2.75rem;
+  /* 华为 WebView 不认 ::-webkit-calendar-picker-indicator 的 display:none，原生 chevron 仍贴边；用 appearance:none 关闭原生外观 */
+  -webkit-appearance: none;
+  appearance: none;
   padding: 0 2.05rem 0 0.35rem;
   border: 0;
   background: transparent;
