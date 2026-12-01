@@ -1,7 +1,7 @@
 # iOS 安装包（IPA）打包计划
 
 日期：2026-12-01
-状态：方案确认中，未开始改代码
+状态：已确认走「未签名公测」路径，iOS 工程与 GitHub Actions 已落地，待 macOS 云端构建验证
 目标：在不上架 App Store / TestFlight 的前提下，产出一个可从 GitHub Releases 下载的 iOS 安装包。
 
 ## 一、先说结论
@@ -12,13 +12,13 @@
 2. **macOS 构建机**：用 GitHub Actions 的 macOS runner，或一台可用的 Mac。
 3. **Apple 签名**：决定是「未签名 IPA + 用户自己侧载签名」，还是「付费开发者账号 + Ad Hoc 已签名 IPA」。
 
-推荐顺序：**先用 GitHub Actions 出未签名 IPA 验证工程和界面，再按账号情况决定是否升级为 Ad Hoc 签名包。**
+已确认：**没有 Apple 开发者账号，先走 A（未签名 IPA），直接发布到 GitHub Releases，文件名和 Release 说明都标明「未签名公测」。** 构建机用 GitHub Actions macOS。
 
 ## 二、三种可行路径
 
 | 方案 | 产出 | 安装方式 | 成本 | 适合 |
 | --- | --- | --- | --- | --- |
-| A. 未签名 IPA | GitHub Actions macOS 构建，`CODE_SIGNING_ALLOWED=NO` | 用户用 Sideloadly / AltStore 以自己 Apple ID 重签后安装 | 0 美元；免费 Apple ID 签名 7 天有效，最多 3 个 App | 自己真机验证、内部临时测试 |
+| A. 未签名 IPA | GitHub Actions macOS 构建，`CODE_SIGNING_ALLOWED=NO` | 用户用 Sideloadly / AltStore 以自己 Apple ID 重签后安装 | 0 美元；免费 Apple ID 签名 7 天有效，最多 3 个 App | **本轮采用**：自己真机验证、GitHub 未签名公测 |
 | B. Ad Hoc 已签名 IPA | 付费 Apple Developer Program（99 美元/年）+ 设备 UDID + 证书/描述文件 | 直接把 IPA 装到已登记设备，或经 Apple Configurator / OTA 安装 | 年费 + 设备管理 | 少量固定测试机、正式对外下载 |
 | C. PWA | 现有网页包，Safari「添加到主屏幕」 | 无需签名 | 0 | 不想碰 Apple 签名时的兜底 |
 
@@ -30,8 +30,8 @@
 
 - 安装与 Android 同版本的 `@capacitor/ios@7.6.11`。
 - 生成 `ios/App` 工程，Bundle ID 保持 `io.github.shunshoudaxia.app`，显示名 `顺手大匣`。
-- Deployment Target 按 Capacitor 7 的 iOS 14+ 口径设置，构建机用 Xcode 16。
-- 保留 `ios/App/App.xcworkspace`、`Podfile`、`Podfile.lock` 入库；`Pods/`、`build/`、`DerivedData/` 不入库。
+- 用 SPM（`ios/App/CapApp-SPM`），不生成 Podfile；`ios/App/App.xcodeproj`、`CapApp-SPM/Package.swift` 入库，`public/`、`Pods/`、`build/`、`DerivedData/` 不入库。
+- Deployment Target 为 iOS 14.0，构建机用 Xcode 16。
 - `capacitor.config.ts` 只加 iOS 必要项，不复制 Android 的 `adjustMarginsForEdgeToEdge`。
 
 ### 3.2 启动与状态栏
@@ -55,22 +55,22 @@
 
 ## 四、构建链路
 
-### 4.1 未签名 IPA（先跑通）
+### 4.1 未签名 IPA（已落地）
 
-GitHub Actions `macos-15` 任务：
+GitHub Actions `macos-15` 任务，工作流 `.github/workflows/ios-unsigned-beta.yml`：
 
 1. `npm ci`
 2. `npm run build`
 3. `npx cap sync ios`
-4. `xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/App.xcarchive archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO`
-5. 从 `.xcarchive/Products/Applications/App.app` 打 `Payload/`，压缩为 `顺手大匣-1.0.4-unsigned.ipa`
-6. 上传 Actions artifact；验证通过后再挂 GitHub Release
+4. `xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO`
+5. 从 `.xcarchive/Products/Applications/App.app` 打 `Payload/`，压缩为 `顺手大匣-{版本}-unsigned-beta.ipa`
+6. 上传 Actions artifact；手动勾选 `publish` 时发布为 GitHub Pre-release，标题和正文都标「未签名公测」
 
 本机 Windows 只做前端构建、单测、lint 和源码检查；不假装能在 Windows 上出 IPA。
 
-### 4.2 已签名 Ad Hoc IPA（确认账号后）
+### 4.2 已签名 Ad Hoc IPA（暂不启用）
 
-在 4.1 基础上加：
+没有付费 Apple 账号，本轮不做。将来若要做，在 4.1 基础上加：
 
 - GitHub Secrets：`BUILD_CERTIFICATE_BASE64`、`P12_PASSWORD`、`PROVISIONING_PROFILE_BASE64`、`APPLE_TEAM_ID`、`KEYCHAIN_PASSWORD`
 - 导入证书到临时 keychain，安装描述文件
@@ -81,28 +81,27 @@ GitHub Actions `macos-15` 任务：
 ## 五、验收标准
 
 - [ ] macOS 构建成功，IPA 非空，`Info.plist` 的 Bundle ID / 版本 / 显示名正确。
-- [ ] 未签名 IPA 能用 Sideloadly 安装到目标 iPhone，首次启动不白屏。
+- [ ] IPA 内只含 `Payload/App.app`，不含源码、`node_modules`、签名证书或用户数据。
+- [ ] 用 Sideloadly / AltStore 能安装到目标 iPhone，首次启动不白屏。
 - [ ] 四套主题、随系统深浅、Logo 换色、状态栏与安全区在 iOS 真机正常。
 - [ ] 商品日期、记事本、单位换算、操作记录、数据备份导出可用；分享面板能弹出。
 - [ ] 冷启动、切后台再回、横竖屏切换不丢数据、不压底栏。
-- [ ] 已签名 Ad Hoc 包能直接装到登记设备；未登记设备拒绝安装。
 - [ ] 网页构建、单测、lint、`check-version` 全绿；iOS 构建日志与产物校验和归档。
-- [ ] GitHub Releases 只出现 IPA、现有 Android/Windows/Web 资产和校验和；不出现 App Store / TestFlight 链接。
+- [ ] GitHub Release 标题/正文/文件名均标明「未签名公测」，不出现 App Store / TestFlight 链接。
 
 ## 六、风险与边界
 
 - **没有 Mac 是硬约束**：Windows 不能跑 Xcode；必须用 macOS CI 或外部 Mac。
-- **免费签名 7 天过期**：不是长期可用安装包；每次到期要重签。
-- **Ad Hoc 设备上限**：Apple 每年每类设备有登记上限，换机要重新收集 UDID。
+- **未签名包不是一键安装**：用户必须自己用 Apple ID 重签；免费签名 7 天过期，最多 3 个 App。
 - **iOS 16+ 开发者模式**：Development 签名安装可能需要在设置里打开开发者模式；Ad Hoc 不需要。
 - **Capacitor 7 的 iOS 最低版本**：以生成工程的 Deployment Target 为准，不能照搬 Android 的 minSdk。
 - **不上架商店**：不提交 App Store 审核、不走 TestFlight；GitHub Releases 是唯一官方渠道。
 - **签名材料不入库**：`.p12`、描述文件、密码只放本机或 GitHub Secrets，`.gitignore` 继续排除。
 
-## 七、需要拍板
+## 七、已确认
 
-1. Apple 开发者账号：没有 / 只有免费 Apple ID / 有付费账号。
-2. 安装范围：只自己真机 / 少量固定测试机 / GitHub 公开下载。
-3. 构建机：GitHub Actions macOS / 已有 Mac 或远程 Mac / 先只出方案。
+1. Apple 开发者账号：**没有**，本轮只出未签名 IPA。
+2. 安装范围：**GitHub Releases 公开下载**，但文件名和 Release 说明明确标注「未签名公测」，不冒充可直接安装的正式包。
+3. 构建机：**GitHub Actions macOS**，不购买 Mac、不购买开发者账号。
 
-这三点决定是走 A 还是 B；未确认前不生成签名材料、不购买开发者账号。
+结论：走 A，不启用 Ad Hoc 签名，不提交 App Store / TestFlight。

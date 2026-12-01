@@ -1,0 +1,123 @@
+name: iOS 未签名公测 IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: '创建/更新 GitHub Pre-release（未签名公测）'
+        required: false
+        default: false
+        type: boolean
+  push:
+    branches:
+      - feat/ios-ipa
+    paths:
+      - 'ios/**'
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.ts'
+      - '.github/workflows/ios-unsigned-beta.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-unsigned-beta
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 读取版本
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "IPA_NAME=顺手大匣-${VERSION}-unsigned-beta.ipa" >> "$GITHUB_ENV"
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 构建前端
+        run: npm run build
+
+      - name: 同步 iOS 工程
+        run: npx cap sync ios
+
+      - name: 查看 Xcode 与 scheme
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -list
+
+      - name: 归档（无签名）
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM=""
+
+      - name: 打包 IPA
+        run: |
+          APP_PATH="$(find "$RUNNER_TEMP/App.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' -print -quit)"
+          if [ -z "$APP_PATH" ]; then
+            echo "没有找到 App.app" >&2
+            exit 1
+          fi
+          echo "APP_PATH=$APP_PATH"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP_PATH/Info.plist"
+
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/Payload/App.app"
+          cd "$RUNNER_TEMP"
+          zip -qry "$IPA_NAME" Payload
+          shasum -a 256 "$IPA_NAME" | tee "$IPA_NAME.sha256"
+          ls -lh "$IPA_NAME"
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-unsigned-beta
+          path: |
+            ${{ runner.temp }}/${{ env.IPA_NAME }}
+            ${{ runner.temp }}/${{ env.IPA_NAME }}.sha256
+          if-no-files-found: error
+
+      - name: 发布 GitHub Pre-release
+        if: ${{ inputs.publish }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}-ios-unsigned-beta
+          name: 顺手大匣 ${{ env.VERSION }} iOS 未签名公测
+          prerelease: true
+          make_latest: false
+          body: |
+            **这是未签名 IPA，不能直接双击安装。**
+
+            - 适用：愿意用 Sideloadly / AltStore 自行签名的测试者。
+            - 安装：用 Apple ID 重签后装到自己的 iPhone；免费签名 7 天有效。
+            - 不适用：普通用户一键安装、App Store、TestFlight。
+            - 数据：应用数据只留在本机；IPA 本身不含用户数据。
+            - 校验：下载 `.sha256` 后核对 SHA-256。
+          files: |
+            ${{ runner.temp }}/${{ env.IPA_NAME }}
+            ${{ runner.temp }}/${{ env.IPA_NAME }}.sha256
