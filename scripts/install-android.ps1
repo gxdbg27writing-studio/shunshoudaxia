@@ -13,8 +13,9 @@
 #   可选 -Serial 指定设备、-TimeoutSec 超时秒数、-KeepScreenOn 装完不自动息屏、-DryRun 只打印不安装
 #
 # 真机屏幕自动化：
-#   - 测试前：WAKEUP 开屏 → 尝试解除无密码上滑锁屏 → 测试期间保持常亮；
-#   - 测试后：恢复原来的充电常亮设置 → KEYCODE_SLEEP 息屏，减少待机耗电。
+#   - 测试前：WAKEUP 开屏 → 尝试解除无密码上滑锁屏 → 检查 USB 常亮是否已开启，
+#     未开启才设置，已开启则跳过；
+#   - 测试后：只恢复脚本自己改过的常亮设置 → KEYCODE_SLEEP 息屏，减少待机耗电。
 #   - 前提：手机已开 USB 调试并授权；当前是无密码的上滑锁屏。设了 PIN/图案锁时
 #     脚本无法解锁，请先手动解锁，或加 -KeepScreenOn 后自行处理。
 
@@ -110,24 +111,36 @@ function Unlock-TestDevice {
 function Start-TestScreen {
   Unlock-TestDevice
 
-  # 记录原来的「充电时保持常亮」设置，测试结束原样恢复。
+  # 记录原来的「充电时保持常亮」设置，测试结束只在脚本改动过时恢复。
   $oldStay = ((& $adb -s $Serial shell settings get global stay_on_while_plugged_in) -join '').Trim()
-  & $adb -s $Serial shell svc power stayon true | Out-Null
-  Write-Host '真机屏幕已点亮，测试期间保持常亮'
-  return @{ OldStay = $oldStay }
+  $oldMask = if ($oldStay -match '^\d+$') { [int]$oldStay } else { 0 }
+  $changed = $false
+
+  # bit 2 = USB 充电常亮。USB 调试场景下已经包含这一位就没必要再设一次。
+  if (($oldMask -band 2) -eq 0) {
+    & $adb -s $Serial shell svc power stayon true | Out-Null
+    $changed = $true
+    Write-Host '真机屏幕已点亮，已开启测试期间常亮'
+  } else {
+    Write-Host '真机屏幕已点亮，已设置 USB 充电常亮，跳过重复开启'
+  }
+
+  return @{ OldStay = $oldStay; Changed = $changed }
 }
 
 function Stop-TestScreen([hashtable]$Session) {
   if (-not $Session) { return }
 
-  # 先恢复用户原来的充电常亮策略，避免测试脚本永久改掉系统设置。
-  & $adb -s $Serial shell svc power stayon false 2>$null | Out-Null
-  if ($Session.OldStay -match '^\d+$') {
-    & $adb -s $Serial shell settings put global stay_on_while_plugged_in $Session.OldStay 2>$null | Out-Null
+  if ($Session.Changed) {
+    # 只恢复脚本自己改过的设置，避免把用户原本的常亮策略关掉。
+    & $adb -s $Serial shell svc power stayon false 2>$null | Out-Null
+    if ($Session.OldStay -match '^\d+$') {
+      & $adb -s $Serial shell settings put global stay_on_while_plugged_in $Session.OldStay 2>$null | Out-Null
+    }
   }
 
   if ($KeepScreenOn) {
-    Write-Host '已恢复原常亮设置，保留当前屏幕（-KeepScreenOn）；测试完请手动息屏'
+    Write-Host '已保留当前屏幕（-KeepScreenOn）；测试完请手动息屏'
     return
   }
 
