@@ -43,7 +43,7 @@ const emit = defineEmits<{ select: [path: string]; close: [path: string] }>();
   align-items: center;
   gap: 0.35rem;
   min-height: 2.5rem;
-  padding: 0 var(--space-3);
+  padding: var(--space-2) var(--space-3) 0;
   overflow-x: auto;
   /* 标签栏不需要滚动条显形，横向拖动足够 */
   scrollbar-width: none;

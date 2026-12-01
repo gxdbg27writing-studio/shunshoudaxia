@@ -511,6 +511,47 @@ async function main() {
     .locator('.result')
     .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(/\s+/).filter(Boolean).length);
   ok(gridCols >= 2, '1280 结果表两列');
+
+  // 标签栏：标签上沿要和顶栏分隔线留出间距，不能贴边。
+  const tabTrack = await d.page.locator('.tabs .track').evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const first = el.querySelector('.tab');
+    return {
+      paddingTop: parseFloat(cs.paddingTop),
+      trackTop: el.getBoundingClientRect().top,
+      tabTop: first ? first.getBoundingClientRect().top : 0,
+    };
+  });
+  ok(tabTrack.paddingTop >= 6, `标签栏上间距至少 6px（实际 ${tabTrack.paddingTop}px）`);
+  ok(tabTrack.tabTop >= tabTrack.trackTop + 4, '标签上沿不贴标签栏顶部');
+
+  // 安装提示：有安装事件时，操作必须是文字链接，不是实心按钮。
+  await go(d.page, '/');
+  await d.page.evaluate(() => {
+    const event = new Event('beforeinstallprompt', { cancelable: true });
+    event.prompt = async () => {};
+    event.userChoice = Promise.resolve({ outcome: 'dismissed' });
+    window.dispatchEvent(event);
+  });
+  const installLink = d.page.locator('.hint .act');
+  await installLink.waitFor({ state: 'visible', timeout: 2000 });
+  const installStyle = await installLink.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      background: cs.backgroundColor,
+      borderWidth: cs.borderTopWidth,
+      decoration: cs.textDecorationLine,
+      height: el.getBoundingClientRect().height,
+    };
+  });
+  ok(
+    installStyle.background === 'rgba(0, 0, 0, 0)' || installStyle.background === 'transparent',
+    '安装操作没有实心背景',
+  );
+  ok(installStyle.borderWidth === '0px', '安装操作没有边框');
+  ok(installStyle.decoration.includes('underline'), '安装操作是带下划线的文字链接');
+  ok(installStyle.height >= 24, '安装文字链接仍有可点击高度');
+
   await go(d.page, '/about');
   ok((await bodyText(d.page)).includes('1.0.4'), '1280 关于页版本 1.0.4');
   await noHorizontalOverflow(d.page, '1280 关于');

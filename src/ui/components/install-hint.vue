@@ -106,14 +106,26 @@ function close() {
   flex: 0 0 auto;
 }
 .act {
-  min-height: 2.25rem;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--c-accent);
-  border-radius: var(--radius-s);
-  background: var(--c-accent);
-  color: var(--c-on-accent);
+  min-height: 2rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--c-accent);
+  font: inherit;
   font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
   cursor: pointer;
+}
+.act:hover {
+  color: var(--c-ink);
+}
+.act:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-s);
 }
 .close {
   width: 2rem;
