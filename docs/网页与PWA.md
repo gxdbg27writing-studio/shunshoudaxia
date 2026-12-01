@@ -1,6 +1,6 @@
 # 网页 / PWA 说明
 
-1.0.4 是首个正式发布版，PWA 已部署到 GitHub Pages：**https://gxdbg27writing-studio.github.io/shunshoudaxia/**
+1.0.4 是首个正式发布版，PWA 已部署到 GitHub Pages：**[打开顺手大匣](https://gxdbg27writing-studio.github.io/shunshoudaxia/)**
 
 2026-12-01 PWA 热修 `1.0.4.2`：手机设备判定、设置页静态导入、导航反馈、SW 1.5 秒缓存兜底；只重部署 Pages，不重出 APK / MSI / iOS。部署 run `46602289879`，`head_sha 8232d8e`。
 2026-12-01 PWA 热修 `1.0.4.3`：标签栏上间距、安装提示按钮改文字链接；同步更新 18 页用户手册。只重部署 Pages，应用版本仍为 `1.0.4`。部署 run `46610400497`，`head_sha 067ad4a`；线上 `sw.js` 已为 `1.0.4.3`，标签栏上间距 8px，安装链接为透明背景、无边框、带下划线。
@@ -11,7 +11,7 @@
 
 ## 在线地址与部署
 
-- 地址：`https://gxdbg27writing-studio.github.io/shunshoudaxia/`
+- 地址：[打开顺手大匣](https://gxdbg27writing-studio.github.io/shunshoudaxia/)
 - 部署工作流：`.github/workflows/pwa-pages.yml`
 - 触发：推送到 `dev` 且改动 `src/`、`public/`、`index.html`、依赖或工作流；也可手动 `workflow_dispatch`
 - 构建：`npm ci` + `npm run build`，把 `dist/` 作为 Pages artifact 发布
