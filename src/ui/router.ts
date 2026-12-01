@@ -1,12 +1,12 @@
 import { createRouter, createWebHashHistory } from 'vue-router';
 import HomePage from '../pages/home/index.vue';
 import WelcomePage from '../pages/welcome/index.vue';
+import SettingsPage from '../pages/settings/index.vue';
 
-// 除首页与同意页外一律按需加载：首屏只带必要代码，工具页点开才拉（需求 -18）
+// 设置页是高频入口，改为静态打包：避免弱网下再等一个 settings 动态 chunk
 const ShelfPage = () => import('../pages/shelf/index.vue');
 const ConvertPage = () => import('../pages/convert/index.vue');
 const NotesPage = () => import('../pages/notes/index.vue');
-const SettingsPage = () => import('../pages/settings/index.vue');
 const AppearancePage = () => import('../pages/appearance/index.vue');
 const DataPage = () => import('../pages/data/index.vue');
 const NetworkPage = () => import('../pages/network/index.vue');

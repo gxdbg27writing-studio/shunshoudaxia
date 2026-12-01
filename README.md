@@ -1,151 +1,144 @@
-# 顺手大匣 / SHUNSHOU DAXIA
+<div align="center">
 
-> 一个用起来顺手的工具匣：日常生活、工作与轻娱乐，一匣全装下。免费、开源、无广告；当前分发安卓 APK、Windows 安装包、网页/PWA 与 iOS 未签名公测包。PWA 在线版：`https://gxdbg27writing-studio.github.io/shunshoudaxia/`；iOS 未签名公测方案见 `docs/计划-iOS打包.md`，安装见 `docs/iOS安装与签名.md`。
+<img src="./assets/app-icon.png" width="104" alt="顺手大匣" />
 
-- 当前状态：**1.0.4 首个正式发布版（2026-12-01）**——护眼、深色、随系统、浅色四套主题，Logo 随主题换色；商品日期汇总条重做，删除/清空统一危险色图标与应用内二次确认；PWA 已部署到 GitHub Pages，安装包已发布到 GitHub Release。
-- 1.0.4 首发资产（Release 用 ASCII 名）：`ShunshouDaxia-1.0.4.apk`、`ShunshouDaxia_1.0.4_x64.msi`、`ShunshouDaxia-1.0.4-portable.exe`、`ShunshouDaxia-mobile-1.0.4.zip`、`ShunshouDaxia-manual-1.0.4.pdf`、`SHA256SUMS.txt`
-- 本地留存：1.0.4 当前交付 + 1.0.3 最终构建回滚；旧版本目录已于 2026-12-01 清理，明细见 `docs/交付记录.md`
-- 版本线：v0.10 设计稿 → 0.1.0 实现验证 → **1.0.0 首个完整版（内部）** → **1.0.1 发布前收口** → **1.0.2 功能完善 + 复查修正** → **1.0.3 发布冻结起点** → **1.0.4 首个正式发布版**
-- 版本变化见 `CHANGELOG.md`，设计原因见 `docs/设计日志.md`，日志边界见 `docs/日志设计.md`
-- 许可：核心 GPL-3.0-or-later，插件 SDK 与工具模板 MIT
+# 顺手大匣
 
-## 下载与分发
+**一个用起来顺手的本地工具匣。**
+生活、工作、轻娱乐，一匣全装下。免费、开源、无广告、无捆绑。
 
-**官方安装包与手册：GitHub 仓库 [`gxdbg27writing-studio/shunshoudaxia`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases) 的 Releases。** 安装包、校验和、更新说明只随 GitHub Release 发布。
+[![GitHub Release](https://img.shields.io/github/v/release/gxdbg27writing-studio/shunshoudaxia?style=flat-square&color=9f4c19)](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases)
+[![PWA](https://img.shields.io/badge/PWA-在线使用-9f4c19?style=flat-square)](https://gxdbg27writing-studio.github.io/shunshoudaxia/)
+[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-322a22?style=flat-square)](./LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Web-6b5d4e?style=flat-square)](#下载)
 
-**PWA 在线版：** `https://gxdbg27writing-studio.github.io/shunshoudaxia/`（iPhone Safari / Android Chrome 添加到主屏幕，不需要签名）。
+**[在线使用](https://gxdbg27writing-studio.github.io/shunshoudaxia/)** ·
+**[下载最新版](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases)** ·
+**[用户手册](./docs/user/用户使用手册-1.0.4.pdf)** ·
+**[反馈问题](https://github.com/gxdbg27writing-studio/shunshoudaxia/issues)**
 
-本项目**不投放任何应用商店或第三方分发平台**：不上 Google Play、App Store、Microsoft Store、Mac App Store，也不上传国内应用市场、网盘或第三方下载站。上述官方渠道之外的「顺手大匣」安装包均不是官方版本。
+</div>
 
-## 一句话定位
+> 不注册、不登录、不联网也能用。打开即用，关掉即走；数据默认留在你自己的设备里。
+>
+> 当前版本 **1.0.4**，2026-12-01 首个正式发布版。PWA、Android APK、Windows 安装包与 iOS 未签名公测包同步提供。
 
-用户不缺工具，缺的是把一件事一次做完。差异不在工具数量，而在任务流串联。
+## 截图
 
-## 两个关键词
+|                                      手机首页                                       |                                        商品日期                                         |                                      设置                                       |
+| :---------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------: |
+| <img src="./docs/user/manual/images/01-手机-首页.png" width="240" alt="手机首页" /> | <img src="./docs/user/manual/images/02-手机-商品日期.png" width="240" alt="商品日期" /> | <img src="./docs/user/manual/images/12-手机-设置.png" width="240" alt="设置" /> |
 
-| 关键词     | 含义                   | 验收标准                                                                 |
-| ---------- | ---------------------- | ------------------------------------------------------------------------ |
-| **顺手**   | 手感：不用学、不用找   | 任一工具从打开到出结果 ≤3 步；无引导页、无强制弹窗；键鼠与触屏同一套流程 |
-| **自动化** | 一条龙：串起来一次跑完 | 能把多个工具串成任务链，一次点击跑完整条流水线；批量输入不必逐个点       |
+|                                      桌面首页                                       |                                      桌面换算                                       |
+| :---------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------: |
+| <img src="./docs/user/manual/images/16-桌面-首页.png" width="560" alt="桌面首页" /> | <img src="./docs/user/manual/images/17-桌面-长度.png" width="560" alt="桌面换算" /> |
 
-## 当前可用（1.0.4）
+## 为什么叫「顺手」
 
-三个已完成工具，加上一句按时段变化的问候：
+用户不缺工具，缺的是把一件事一次做完。
 
-| 模块         | 入口           | 解决的场景                                                                                                                                  |
-| ------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| 单位换算     | `/convert`     | 重量、长度、面积、体积/容量、日期与时间、速度、电量、单价、数字量级、货币共 10 类；单位同时显示中文名与符号，含担、吨水、碗/杯/勺等生活单位 |
-| 商品日期计算 | `/shelf`       | 理货 / 收货岗算保质期、判临期、出下架清单                                                                                                   |
-| 记事本       | `/notes`       | 随手记几笔，本地保存                                                                                                                        |
-| 时间问候语   | `app.greeting` | 纯本地按时段取值，可关，零成本                                                                                                              |
+- **顺手**：不用学、不用找。任一工具从打开到出结果 ≤ 3 步；无引导页、无强制弹窗；键鼠和触屏共用同一套流程。
+- **大匣**：不是单个小工具，而是一只装得下工作、生活、休息三类工具的匣子；「大匣」与「大侠」同音，口令好记。
 
-首页仍保留「图片压缩」「格式转换」两张未上线卡片，标「即将推出」；1.0.5 候选不提前上线。完整用法见 `docs/user/用户使用手册-1.0.4.pdf`。
+## 现在能用
 
-## 首发与后续排期
+| 模块         | 能做什么                                                                                                          | 入口            |
+| ------------ | ----------------------------------------------------------------------------------------------------------------- | --------------- |
+| **单位换算** | 重量、长度、面积、体积/容量、日期与时间、速度、电量、单价、数字量级、货币共 10 类；含担、吨水、碗/杯/勺等生活单位 | 首页 / 侧栏     |
+| **商品日期** | 保质期与临期计算，理货、收货、下架清单                                                                            | 首页 / 侧栏     |
+| **记事本**   | 随手记几笔，本地保存                                                                                              | 首页 / 侧栏     |
+| **四套主题** | 护眼、深色、随系统、浅色；Logo 随主题换色                                                                         | 设置            |
+| **数据备份** | 导出、导入、清空；桌面与网页同一套口径                                                                            | 设置 → 数据备份 |
 
-**1.0.3 不是首发，也不是正式发布版，只是发布冻结起点。** 1.0.4 是首个正式发布版，发布后发布冻结解除；清新主题、清新绿 Logo、程序诊断日志等新功能进入 1.0.5 候选，日志体系仍只做排期、暂不开发。
+图片压缩、格式转换、语言翻译、万年历、日期提醒等还在路上，首页标为「即将推出」，不提前放半成品。
 
-## 三条不可动摇的原则
+## 下载
 
-1. **本地优先**：文件与内容默认不出设备。联网只有两种：用户主动点「更新全部联网数据」拉汇率；后续智能识别/语音在用户明确触发并确认后才发送必要内容，凭证只存本机。
-2. **零负担**：免注册、零广告、零捆绑，装完 30 秒内可用。智能识别与语音为可选能力，不登录也能用全部本地工具。
+**安装包、校验和与更新说明只通过 GitHub Releases 发布，不上架任何应用商店或第三方下载站。**
+
+| 平台           | 文件                                                                                                                                                                                                                                                | 说明                                                       |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **网页 / PWA** | [在线打开](https://gxdbg27writing-studio.github.io/shunshoudaxia/)                                                                                                                                                                                  | iPhone Safari / Android Chrome「添加到主屏幕」，不需要签名 |
+| **Android**    | [`APK`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/download/v1.0.4/ShunshouDaxia-1.0.4.apk)                                                                                                                                    | Android 6.0+；首次安装需允许「安装未知来源应用」           |
+| **Windows**    | [`MSI`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/download/v1.0.4/ShunshouDaxia_1.0.4_x64.msi) / [`便携版`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/download/v1.0.4/ShunshouDaxia-1.0.4-portable.exe) | Windows 10/11 x64；MSI 安装，便携版解压即用                |
+| **iOS**        | [未签名公测包](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/tag/v1.0.4-ios-unsigned-beta)                                                                                                                                        | 需 Sideloadly 自签，7 天有效；不是首发主包                 |
+| **用户手册**   | [`PDF`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/download/v1.0.4/ShunshouDaxia-manual-1.0.4.pdf)                                                                                                                             | 16 页 A4 横向图文手册                                      |
+| **校验**       | [`SHA256SUMS.txt`](https://github.com/gxdbg27writing-studio/shunshoudaxia/releases/download/v1.0.4/SHA256SUMS.txt)                                                                                                                                  | 下载后先核对哈希，再安装                                   |
+
+> 网盘、应用市场、第三方下载站里的「顺手大匣」都不是官方版本。官方入口只有本仓库的 Releases 和上面的 PWA 地址。
+
+## 三条原则
+
+1. **本地优先**：文件与内容默认不出设备。联网只有两种：你主动点「更新联网数据」拉汇率；后续智能识别/语音在你明确触发并确认后才发送必要内容，凭证只存本机。
+2. **零负担**：免注册、零广告、零捆绑，装完 30 秒内可用。智能识别与语音是可选能力，不登录也能用全部本地工具。
 3. **自研识别度**：不复制任何现有产品的视觉，自建 Token 体系与图标。
 
-## 功能边界
+## 数据与隐私
 
-| 分类      | 内容                                                                                       |
-| --------- | ------------------------------------------------------------------------------------------ |
-| 工作 Work | 转换、压缩、PDF、批量处理、格式体检、票据、表格救急；**商品保质期 / 临期计算（零售一线）** |
-| 生活 Life | 换算、日期、贷款、个税、二维码、图片小修、音视频轻处理                                     |
-| 休息 Rest | 番茄钟、护眼提醒、白噪音、极简小游戏、休息统计                                             |
+**没有服务端数据库，也没有账号系统。**
 
-两次说清不做什么：
+- 桌面端：SQLite（`app.db` 非敏感 / `vault.db` 加密）+ 系统钥匙串。
+- 网页端：浏览器本地存储（localStorage）；清站点数据即清空，不做跨设备同步。
+- 卸载即删（你自己导出的备份文件除外）。
+- 联网接口逐个开关、逐个降级；默认只接无需 key 的公开接口。
 
-- **价值边界**：不做老板键、伪装工作界面、模拟活动状态、自动挂机、规避考勤。帮人休息可以，帮人欺骗不行。
-- **能力边界**：不做库存进销存、不对接 ERP、不做多店协同——保质期工具只算日期；不自建服务器，不接需要服务端 key 的接口；智能识别若接入豆包，只走用户本机凭证，不代管账号、不存业务数据。
+完整说明见 [隐私政策](./docs/user/隐私政策.md)、[用户协议](./docs/user/用户协议.md) 与 [第三方服务](./docs/user/第三方服务.md)。
+
+## 快速开始（开发）
+
+需要 **Node.js 20.19+ / 22.12+**（Vite 8 要求）。
+
+```bash
+git clone https://github.com/gxdbg27writing-studio/shunshoudaxia.git
+cd shunshoudaxia
+npm install
+npm run dev          # 浏览器开发预览
+npm run test         # 单元测试
+npm run build        # 类型检查 + 生产构建
+npm run test:ui      # 多尺寸 UI 回归（需本机 Chrome）
+```
+
+桌面壳用 Tauri 2；Android 用 Capacitor；PWA 由 GitHub Pages 从 `dev` 分支构建。打包与发版细节见 [构建与环境](./docs/构建与环境.md)、[安卓 APK 打包](./docs/安卓APK打包.md) 与 [版本与分支](./docs/版本与分支.md)。
 
 ## 技术基线
 
-| 层       | 选型                                                                                                                                                |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 桌面壳   | Tauri 2（Windows 首发，macOS / Linux 紧随）                                                                                                         |
-| 前端     | Vue 3.5.x + TypeScript + Vite                                                                                                                       |
-| 状态     | Pinia                                                                                                                                               |
-| 国际化   | vue-i18n，中英双语                                                                                                                                  |
-| 本地存储 | SQLite（`app.db` 非敏感 / `vault.db` 加密）+ OS 钥匙串                                                                                              |
-| 图像处理 | Rust `oxipng` + `imagequant`（Web 版编译成 WASM，同一套算法）                                                                                       |
-| 重活插件 | Python sidecar，仅桌面、可选、G2 起；不进核心运行时                                                                                                 |
-| 联网能力 | **零自有后端**；默认只接无需 key 的公开接口（汇率等），逐接口开关 + 逐接口降级；后续智能识别/语音如启用豆包，凭证只存本机、用户显式触发，不代管账号 |
-| UI       | 100% 自研组件，不引入成品组件库                                                                                                                     |
-| 分发     | **安装包只走 GitHub Releases；PWA 走 GitHub Pages；不上架任何应用商店** + tauri-plugin-updater                                                      |
+`Vue 3.5` · `TypeScript` · `Vite` · `Pinia` · `vue-i18n` · `Tauri 2` · `Capacitor 7` · `SQLite` · `Rust oxipng/imagequant`
 
-## 目录
+- 桌面：Tauri 2（Windows 首发，macOS / Linux 紧随）。
+- Android：Capacitor 生成原生壳。
+- 网页：同一套前端构建，GitHub Pages 托管，可离线安装。
+- UI：100% 自研组件，不引入成品组件库。
 
-```
-shunshoudaxia/
-├─ src/
-│  ├─ app.vue                     # 外壳：两套导航（侧栏 / 底部 tab）
-│  ├─ main.ts                     # 先读存储，再挂载
-│  ├─ pages/{home,shelf,convert,notes,settings,about,...}/index.vue
-│  ├─ core/                       # 纯函数：单位换算、日期计算、批量解析、备份、中文数字
-│  ├─ platform/                   # 存储后端、文件导出、PWA、汇率
-│  ├─ ui/                         # 路由、主题 token、品牌横排、提示组件
-│  └─ i18n/
-├─ src-tauri/                     # 桌面壳（Rust）
-├─ android/                       # 安卓壳（Capacitor 生成）
-├─ asset-library/                 # 素材库：图标、截图、音效
-│  ├─ icons/{app-icon,nav}/
-│  ├─ screenshots/0.1.0/
-│  └─ audio/
-├─ docs/                          # 设计、存储、构建、规范落实等文档
-│  └─ user/
-│     ├─ 用户使用手册-1.0.4.pdf
-│     └─ manual/                  # A4 横向手册源、字体与截图
-├─ scripts/                       # 图标、PWA、版本/PDF 校验、安全安装脚本
-├─ tests/ui/                      # Playwright 多尺寸 UI 回归
-└─ README.md
-```
+## 路线图
 
-> 命名口径见 `docs/代码规范落实.md`：源码与素材目录一律全小写 kebab，页面入口固定 `index.vue`。
+- **1.0.5 候选**：清新主题、清新绿 Logo、轻量程序诊断日志（只做排期，暂不开发）。
+- **更远**：图片压缩、格式转换、PDF、批量处理、二维码、番茄钟、护眼提醒、白噪音等。
+- **不做**：库存进销存、ERP、多店协同、需要自建服务端的功能，以及任何帮助欺骗考勤/伪装工作的功能。
 
-## 里程碑
+完整排期见 [docs/排期.md](./docs/排期.md)，设计决策见 [docs/设计日志.md](./docs/设计日志.md)。
 
-| 阶段          | 周期 | 交付                                           |
-| ------------- | ---- | ---------------------------------------------- |
-| M0 设计冻结   | 1 周 | 设计系统、首页规范、3 个工具线框               |
-| M1 G1 首发    | 3 周 | 三件套 + 问候语 + 三套主题，发 `0.1.0`         |
-| M2 0.2 日用周 | 4 周 | 日期换算、万年历（农历节气）、记事本、纯色主题 |
-| M3 0.3 文件周 | 4 周 | 图片格式转换、批量重命名、PDF、二维码          |
-| M4 0.4 提醒周 | 3 周 | 日期提醒（托盘 + 系统通知）、A4 清单           |
-| M5 0.5 氛围周 | 3 周 | 本地背景音乐、图片背景主题、问候语可改         |
-| M6 0.6 反馈周 | 2 周 | 反馈中心 → GitHub Issue                        |
-| M7 0.7 零售周 | 3 周 | 条码录入、多列表分组、门店规则导入导出         |
-| M8 1.0 休息周 | 3 周 | 番茄钟、护眼、白噪音、小游戏，发 `1.0`         |
+## 参与贡献
 
-## 命名
+- 发现 Bug 或有功能建议：先开 [Issue](https://github.com/gxdbg27writing-studio/shunshoudaxia/issues)，写清复现步骤、系统/版本、截图。
+- 提交代码：从 `dev` 切 `feat/*`、`fix/*` 或 `docs/*` 分支，开 PR 回 `dev`；提交信息遵循 [Git 提交规范](./docs/Git提交规范.md)。
+- 贡献前请阅读 [CLA](./docs/legal/CLA.md) 与 [功能准入清单](./docs/开发设计-v0.10.md)。
 
-「顺手大匣」2026-11-27 定稿。顺手是交互承诺；大匣是一个匣子装下三类工具，且与「大侠」同音，口令好记。四字自造词，商标撞车概率远低于二字常用词。
+如果这个项目对你有用，点一个 **Star** 就是最实在的支持：
 
-- 英文标识：`SHUNSHOU DAXIA`；仓库名 `shunshoudaxia`；包名 `io.github.<GitHub名>.shunshoudaxia`；npm scope `@shunshoudaxia/`
-- 已查：全网无同名主体；9 类存在「车大匣」「夜光宝匣」等三字在先商标，整体不近似
-- 待办：正式申请前完成中国商标网 9 类、42 类官方检索；尽早占位仓库名、npm scope、域名与商店应用名
+[![Star](https://img.shields.io/github/stars/gxdbg27writing-studio/shunshoudaxia?style=social)](https://github.com/gxdbg27writing-studio/shunshoudaxia/stargazers)
 
-详见 `docs/开发设计-v0.10.md` 第 14.3 节。
+## 赞助
 
-## 条款与数据
+顺手大匣所有功能免费，不打赏也完全不影响使用。如果它帮你省了时间，可以请作者喝杯茶。
 
-| 文件                      | 管什么                                                     |
-| ------------------------- | ---------------------------------------------------------- |
-| `docs/user/用户协议.md`   | 使用条款：许可范围、无担保、禁止用途、第三方服务、提醒边界 |
-| `docs/user/隐私政策.md`   | 存什么、存哪、留多久、联网清单、权限清单、导出与删除       |
-| `docs/user/第三方服务.md` | 每个开放接口的域名、免费额度、发出字段、署名义务、关闭方式 |
-
-一句话数据边界：**没有服务端数据库**。本地文件随应用生命周期存在，用户清掉就没了，卸载即删（自己导出的文件除外）。记事本与剪贴板进加密库，其余为明文件并建索引。
+|                                   微信赞赏                                    |                                     支付宝                                      |
+| :---------------------------------------------------------------------------: | :-----------------------------------------------------------------------------: |
+| <img src="./assets/sponsor/wechat-reward.jpg" width="220" alt="微信赞赏码" /> | <img src="./assets/sponsor/alipay-reward.jpg" width="220" alt="支付宝收款码" /> |
 
 ## 许可
 
-- 源代码：GPL-3.0-or-later（见 `LICENSE`）
-- 插件 SDK 与工具模板：MIT
-- 名称、Logo、图标与视觉资产：保留所有权利，不随代码许可授权（见 `docs/legal/TRADEMARK.md`）
+- 源代码：**GPL-3.0-or-later**，见 [LICENSE](./LICENSE)。
+- 插件 SDK 与工具模板：MIT。
+- 名称、Logo、图标与视觉资产：保留所有权利，不随代码许可授权，见 [TRADEMARK](./docs/legal/TRADEMARK.md)。
 
-贡献需签署 CLA 并遵循功能准入清单，详见设计文档第 12、13 章。
+© 2026 顺手大匣 · SHUNSHOU DAXIA

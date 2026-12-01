@@ -1,13 +1,13 @@
 /* 顺手大匣 · Service Worker
  *
  * 策略：
- * - 导航请求（打开页面）：先网络、失败再走缓存 → 升级后不会因为旧 index.html 引用已删除的旧资源而白屏
+ * - 导航请求（打开页面）：网络优先，1.5 秒未返回则用缓存并继续后台更新 → 弱网不白等
  * - 静态资源（带哈希文件名的 js/css/图标）：缓存优先 → 不可变文件，长期命中
  * - 跨域请求一律不拦，保持开放接口直连
  *
  * 发版只需改 VERSION，旧缓存会在 activate 时清掉。
  */
-const VERSION = '1.0.4.1';
+const VERSION = '1.0.4.2';
 
 const BASE = new URL('./', self.location.href).href;
 const SHELL = `ssdx-shell-${VERSION}`;
@@ -52,18 +52,26 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // 打开页面：网络优先，断网回落到缓存里的 index.html
+  // 打开页面：网络优先；已有缓存时最多等 1.5 秒，超时先上缓存，网络继续后台更新
   if (req.mode === 'navigate') {
+    const network = fetch(req)
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(SHELL).then((c) => c.put(INDEX_URL, copy));
+        }
+        return res;
+      })
+      .catch(() => null);
+    event.waitUntil(network.then(() => undefined));
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(SHELL).then((c) => c.put(INDEX_URL, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(INDEX_URL).then((hit) => hit || caches.match(BASE))),
+      caches.match(INDEX_URL).then((cached) => {
+        if (!cached) return network.then((res) => res || caches.match(BASE));
+        const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 1500));
+        return Promise.race([network, timeout]).then(
+          (res) => res || cached,
+        );
+      }),
     );
     return;
   }

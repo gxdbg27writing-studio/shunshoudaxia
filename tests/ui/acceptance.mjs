@@ -93,8 +93,15 @@ const seed = `
 })();
 `;
 
-async function open(width, height, scale = 1) {
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale });
+async function open(width, height, scale = 1, options = {}) {
+  const ctx = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: scale,
+    userAgent: options.userAgent,
+    screen: options.screen,
+    isMobile: options.isMobile,
+    hasTouch: options.hasTouch,
+  });
   await ctx.addInitScript(seed);
   await ctx.route('**/open.er-api.com/**', (r) => r.abort());
   const page = await ctx.newPage();
@@ -168,6 +175,29 @@ async function main() {
   await startServer();
   await rm(SHOT_DIR, { recursive: true, force: true });
   browser = await chromium.launch({ executablePath: CHROME, headless: true });
+
+  /* ---------- 设备判定：手机 UA + 宽视口仍走手机布局 ---------- */
+  const iphoneUA =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+  const phoneWide = await open(980, 980, 1, { userAgent: iphoneUA, hasTouch: true });
+  ok((await phoneWide.page.locator('aside.side').count()) === 0, 'iPhone 宽视口没有桌面侧栏');
+  ok((await phoneWide.page.locator('nav.mtab').count()) === 1, 'iPhone 宽视口出现手机底栏');
+  ok(await phoneWide.page.locator('.only-mobile').first().isVisible(), 'iPhone 宽视口手机导航可见');
+  await phoneWide.ctx.close();
+
+  const desktop = await open(1280, 800);
+  ok((await desktop.page.locator('aside.side').count()) === 1, '1280 桌面有桌面侧栏');
+  ok(!(await desktop.page.locator('nav.mtab').isVisible()), '1280 桌面手机底栏不可见');
+  await desktop.ctx.close();
+
+  /* ---------- 设置页：点击底栏 3 秒内出内容，不再无限等待 ---------- */
+  const settingsProbe = await open(390, 844);
+  const t0 = Date.now();
+  await settingsProbe.page.locator('nav.mtab .mtab-item').filter({ hasText: '设置' }).click();
+  await settingsProbe.page.locator('.theme-card').waitFor({ state: 'visible', timeout: 3000 });
+  ok(Date.now() - t0 < 3000, `390 点击设置 3 秒内进入设置页（${Date.now() - t0}ms）`);
+  ok(settingsProbe.page.url().includes('#/settings'), '点击设置后 URL 进入 #/settings');
+  await settingsProbe.ctx.close();
 
   /* ---------- 390：全页基础检查、单位、数字、日期、主题、品牌 ---------- */
   const m = await open(390, 844);

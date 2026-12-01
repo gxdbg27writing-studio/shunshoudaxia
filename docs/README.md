@@ -13,6 +13,7 @@
 - `docs/计划-iOS打包.md`：iOS IPA 的工程改造、macOS 构建、签名路径与验收
 - `docs/iOS安装与签名.md`：未签名公测包的下载、Sideloadly 安装与 7 天签名说明
 - `docs/网页与PWA.md`：PWA 在线地址、GitHub Pages 部署与离线策略
+- `docs/修复计划-PWA手机端与设置加载.md`：手机 UI 判定、设置页加载、缓存与 README 热修记录
 - `docs/需求文档.txt`：需求与验收口径，完成的条目在原文后标「（已完成）」
 - `CHANGELOG.md`：版本级变化
 - `docs/设计日志.md`：为什么这样设计，按决策编号追加

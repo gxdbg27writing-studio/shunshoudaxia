@@ -4,7 +4,7 @@
  */
 import { APP_VERSION, REPO_URL } from '../ui/app-meta';
 
-const API = 'https://api.github.com/repos/meng5536/shunshoudaxia';
+const API = 'https://api.github.com/repos/gxdbg27writing-studio/shunshoudaxia';
 
 export interface UpdateResult {
   ok: boolean;

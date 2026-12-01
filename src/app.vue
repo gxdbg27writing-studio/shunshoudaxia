@@ -13,6 +13,7 @@ import PageTabs from './ui/components/page-tabs.vue';
 import MobileTopNav from './ui/components/mobile-top-nav.vue';
 import MobileTabbar from './ui/components/mobile-tabbar.vue';
 import { keyword } from './ui/search';
+import { shouldUsePhoneLayout } from './ui/layout';
 
 const router = useRouter();
 const route = useRoute();
@@ -20,11 +21,40 @@ const { t } = useI18n();
 
 const year = computed(() => new Date().getFullYear());
 
-/** 桌面/手机由 CSS 断点决定，但结构块用 v-if 切，避免父子组件样式打架 */
+/** 手机 UA / 屏幕短边优先于宽度断点：桌面网站模式、横屏也走手机布局 */
+const phoneLayout = shouldUsePhoneLayout({
+  userAgent: navigator.userAgent,
+  screenWidth: window.screen.width,
+  screenHeight: window.screen.height,
+  viewportWidth: window.innerWidth,
+  viewportHeight: window.innerHeight,
+});
 const isDesktop = ref(false);
 const mq = window.matchMedia('(min-width: 44rem)');
-isDesktop.value = mq.matches;
-mq.addEventListener('change', (e) => (isDesktop.value = e.matches));
+isDesktop.value = phoneLayout ? false : mq.matches;
+mq.addEventListener('change', (e) => {
+  if (!phoneLayout) isDesktop.value = e.matches;
+});
+
+/** 懒加载页面在弱网下可能等待很久；路由一开始就给出可见反馈 */
+const navigating = ref(false);
+let navTimer: number | undefined;
+function clearNavTimer() {
+  if (navTimer !== undefined) window.clearTimeout(navTimer);
+  navTimer = undefined;
+}
+function stopNavigating() {
+  clearNavTimer();
+  navigating.value = false;
+}
+router.beforeEach((to, from) => {
+  if (to.fullPath === from.fullPath) return;
+  navigating.value = true;
+  clearNavTimer();
+  navTimer = window.setTimeout(stopNavigating, 12000);
+});
+router.afterEach(stopNavigating);
+router.onError(stopNavigating);
 
 /** 手机底栏固定两支：设置在设置页，其余（含各工具页）都算首页 */
 const active = computed(() => (route.path.startsWith('/settings') ? 'settings' : 'home'));
@@ -133,7 +163,7 @@ function go(name: string) {
 </script>
 
 <template>
-  <div class="app" :class="{ 'is-bare': bare }">
+  <div class="app" :class="{ 'is-bare': bare, 'is-phone': !isDesktop }">
     <!-- 桌面：左侧菜单栏（logo + 名称横排，菜单也横排） -->
     <AppSidebar v-if="!bare && isDesktop" :active="routeName" @nav="go" />
 
@@ -161,6 +191,10 @@ function go(name: string) {
 
       <main ref="mainEl" class="main">
         <div class="main-inner">
+          <div v-if="navigating" class="route-loading" role="status" aria-live="polite">
+            <span class="route-loading__dot" aria-hidden="true"></span>
+            {{ t('common.loading') }}
+          </div>
           <router-view />
         </div>
       </main>
@@ -231,6 +265,43 @@ function go(name: string) {
   min-width: 0;
 }
 
+.route-loading {
+  position: fixed;
+  z-index: 60;
+  top: calc(4.25rem + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.78rem;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  background: var(--c-surface);
+  box-shadow: 0 4px 14px rgba(50, 42, 34, 0.12);
+  color: var(--c-ink-soft);
+  font-size: 0.78rem;
+  pointer-events: none;
+}
+.route-loading__dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: var(--c-accent);
+  animation: route-pulse 0.9s ease-in-out infinite;
+}
+@keyframes route-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* 版权条：作为 .shell 的最后一员常驻底部，内容区自己滚，不会盖住正文 */
 .copyright {
   flex: 0 0 auto;
@@ -275,5 +346,13 @@ function go(name: string) {
   .main-inner {
     padding: var(--space-4) var(--space-5) var(--space-5);
   }
+}
+
+/* 设备判定优先于宽度断点：手机开桌面网站、横屏时仍隐藏桌面壳 */
+.app.is-phone .only-mobile {
+  display: block;
+}
+.app.is-phone .main-inner {
+  padding: var(--space-3);
 }
 </style>
