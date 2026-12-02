@@ -2,7 +2,7 @@
 
 版本：v1.0（2026-11-29）
 适用范围：`gxdbg27writing-studio/shunshoudaxia` 全部提交与推送。
-配套文件：`docs/代码规范.md`（代码怎么写）、`docs/版本与分支.md`（发版流程）。本文件只管「怎么分分支、怎么写提交、怎么推」。
+配套文件：`docs/dev/代码规范.md`（代码怎么写）、`docs/dev/版本与分支.md`（发版流程）。本文件只管「怎么分分支、怎么写提交、怎么推」。
 
 ---
 
@@ -56,7 +56,7 @@ PR 里要写清：改了什么、为什么、怎么验的（真机截图 / 测�
 
 ```bash
 git switch -c docs/代码规范          # 从 dev 切出
-git add docs/代码规范.md
+git add docs/dev/代码规范.md
 git commit -m "docs(规范): 新增代码规范 v1.0（分层/命名/组件/样式/i18n/存储/测试/分支）"
 git switch dev
 git merge --ff-only docs/代码规范      # 无分叉时快进，历史保持一条线

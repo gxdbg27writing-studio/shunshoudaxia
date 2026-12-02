@@ -1,6 +1,6 @@
 /**
  * 提交信息校验（需求 -17）
- * 格式：类型(范围): 说明，类型限定见 docs/Git提交规范.md
+ * 格式：类型(范围): 说明，类型限定见 docs/dev/Git提交规范.md
  */
 export default {
   extends: ['@commitlint/config-conventional'],

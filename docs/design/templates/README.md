@@ -1,7 +1,7 @@
 # 代码模板与写法约定（-17）
 
 版本：v1.0（2026-11-29）
-配套：`docs/代码规范.md`（v1.0）、`docs/Git提交规范.md`（v1.0）、`docs/spec/UI设计规范.md`。
+配套：`docs/dev/代码规范.md`（v1.0）、`docs/dev/Git提交规范.md`（v1.0）、`docs/design/spec/UI设计规范.md`。
 
 ## 一、目录职责
 
@@ -14,7 +14,7 @@
 | `src/platform/` | 平台适配（Tauri / Capacitor / Web、存储、外链、更新检查） | 业务规则 |
 | `src/i18n/` | 中英文案 | 逻辑 |
 | `docs/` | 规范、模板、用户文档 | 会被打包进 App 的资源 |
-| `docs/spec/` | 视觉规范与组件样本站 | 正式包可见的页面 |
+| `docs/design/spec/` | 视觉规范与组件样本站 | 正式包可见的页面 |
 
 ## 二、命名
 
@@ -39,8 +39,8 @@
 
 ## 五、模板文件
 
-- `docs/模板/页面模板.vue`：新页面的骨架（标题、卡片、表单、空状态、样式只用令牌）。
-- `docs/模板/组件模板.vue`：新组件的骨架（`modelValue` 双向绑定、`aria-label`、两种尺寸、图标走 `UiIcon`）。
+- `docs/design/templates/页面模板.vue`：新页面的骨架（标题、卡片、表单、空状态、样式只用令牌）。
+- `docs/design/templates/组件模板.vue`：新组件的骨架（`modelValue` 双向绑定、`aria-label`、两种尺寸、图标走 `UiIcon`）。
 - 复制后改名即可用，模板本身不参与构建、不参与 lint。
 
 ## 六、提交与校验

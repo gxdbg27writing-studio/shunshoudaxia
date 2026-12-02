@@ -121,7 +121,7 @@ jobs:
             - 不适用：普通用户一键安装、App Store、TestFlight。
             - 数据：应用数据只留在本机；IPA 本身不含用户数据。
             - 校验：下载 `.sha256` 后核对 SHA-256。
-            - 说明：`docs/iOS安装与签名.md`。
+            - 说明：`docs/dev/iOS安装与签名.md`。
           files: |
             ${{ runner.temp }}/${{ env.IPA_NAME }}
             ${{ runner.temp }}/${{ env.IPA_NAME }}.sha256

@@ -98,7 +98,7 @@ npm run build        # 类型检查 + 生产构建
 npm run test:ui      # 多尺寸 UI 回归（需本机 Chrome）
 ```
 
-桌面壳用 Tauri 2；Android 用 Capacitor；PWA 由 GitHub Pages 从 `dev` 分支构建。打包与发版细节见 [构建与环境](./docs/构建与环境.md)、[安卓 APK 打包](./docs/安卓APK打包.md) 与 [版本与分支](./docs/版本与分支.md)。
+桌面壳用 Tauri 2；Android 用 Capacitor；PWA 由 GitHub Pages 从 `dev` 分支构建。打包与发版细节见 [构建与环境](./docs/dev/构建与环境.md)、[安卓 APK 打包](./docs/dev/安卓APK打包.md) 与 [版本与分支](./docs/dev/版本与分支.md)。
 
 ## 技术基线
 
@@ -115,13 +115,13 @@ npm run test:ui      # 多尺寸 UI 回归（需本机 Chrome）
 - **更远**：图片压缩、格式转换、PDF、批量处理、二维码、番茄钟、护眼提醒、白噪音等。
 - **不做**：库存进销存、ERP、多店协同、需要自建服务端的功能，以及任何帮助欺骗考勤/伪装工作的功能。
 
-完整排期见 [docs/排期.md](./docs/排期.md)，设计决策见 [docs/设计日志.md](./docs/设计日志.md)。
+完整排期见 [排期](./docs/product/排期.md)，设计决策见 [设计日志](./docs/product/设计日志.md)，文档入口见 [docs/README](./docs/README.md)。
 
 ## 参与贡献
 
 - 发现 Bug 或有功能建议：先开 [Issue](https://github.com/gxdbg27writing-studio/shunshoudaxia/issues)，写清复现步骤、系统/版本、截图。
-- 提交代码：从 `dev` 切 `feat/*`、`fix/*` 或 `docs/*` 分支，开 PR 回 `dev`；提交信息遵循 [Git 提交规范](./docs/Git提交规范.md)。
-- 贡献前请阅读 [CLA](./docs/legal/CLA.md) 与 [功能准入清单](./docs/开发设计-v0.10.md)。
+- 提交代码：从 `dev` 切 `feat/*`、`fix/*` 或 `docs/*` 分支，开 PR 回 `dev`；提交信息遵循 [Git 提交规范](./docs/dev/Git提交规范.md)。
+- 贡献前请阅读 [CLA](./docs/legal/CLA.md) 与 [功能准入清单](./docs/dev/开发设计-v0.10.md)。
 
 如果这个项目对你有用，点一个 **Star** 就是最实在的支持：
 

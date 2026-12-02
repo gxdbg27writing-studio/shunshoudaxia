@@ -46,7 +46,7 @@
 ### D. 旧链接与旧文档
 
 - 代码：`src/ui/app-meta.ts`、`src/platform/update.ts` 的仓库地址改为 `gxdbg27writing-studio/shunshoudaxia`。
-- 文档：`docs/Git提交规范.md`、`docs/需求文档.txt` 与归档交付说明同步替换旧 `meng5536`；归档保留「发布时旧仓库名」备注。
+- 文档：`docs/dev/Git提交规范.md`、`docs/product/需求文档.txt` 与归档交付说明同步替换旧 `meng5536`；归档保留「发布时旧仓库名」备注。
 - 新增文档链接检查脚本，扫描 README / docs 中的本地相对链接，避免再次出现死链。
 
 ### E. README 重排

@@ -124,7 +124,7 @@
 
 ## 九、验收方式
 
-- 视觉：`docs/spec/index.html`（浏览器打开即可，样式直接读 tokens.css）。
+- 视觉：`docs/design/spec/index.html`（浏览器打开即可，样式直接读 tokens.css）。
 - App 内：开发态设置页多一项「组件规范对照」，进 `/spec` 页；`import.meta.env.DEV` 为假时该路由与入口都不注册，正式包看不到。
 - 每批改动都要在手机真机截一张、桌面上核一遍布局（桌面截图留到桌面安装包阶段统一补）。
 

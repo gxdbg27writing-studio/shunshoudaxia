@@ -2,7 +2,7 @@
 /**
  * 规范对照页（开发态可见，正式包不注册路由）。
  * 只做设计核对：颜色、字号、间距、按钮、输入、步进、日期、状态圆点。
- * 完整版样本站是 docs/spec/index.html，这里放常看的那几组。
+ * 完整版样本站是 docs/design/spec/index.html，这里放常看的那几组。
  */
 import { ref } from 'vue';
 import StepField from '../../ui/components/step-field.vue';
@@ -49,7 +49,7 @@ const types = [
   <section class="page">
     <header class="head">
       <h2>组件规范对照</h2>
-      <p>暖赭主题 · 自研组件。完整样本站见 docs/spec/index.html。</p>
+      <p>暖赭主题 · 自研组件。完整样本站见 docs/design/spec/index.html。</p>
     </header>
 
     <section class="card">
