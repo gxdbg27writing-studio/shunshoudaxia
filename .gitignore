@@ -51,3 +51,6 @@ android/keystore/
 
 # UI 回归失败截图
 tests/ui/.artifacts/
+
+# Android 真机验收截图与 JSON
+tests/android/.artifacts/
