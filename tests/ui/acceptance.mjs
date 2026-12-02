@@ -227,9 +227,87 @@ async function main() {
   ok(boot.hasSkip, '启动动画提供跳过入口');
   ok(boot.role === 'status' && boot.live === 'polite', '首屏占位可被读屏识别');
   ok(boot.label === '正在打开顺手大匣', '首屏占位有明确中文标签');
-  await splash.waitFor({ state: 'detached', timeout: 5000 });
+  await splash.waitFor({ state: 'detached', timeout: 6000 });
   ok(true, 'Vue 挂载后首屏占位自动移除');
+  const bootState = await bootPage.evaluate(() => window.__ssdxBootSplash?.state?.() ?? null);
+  ok(bootState?.animationDone, '启动动画时间轴走完才退场');
+  ok(bootState?.finalPainted, '末帧品牌名与文案已实际绘制');
+  ok(
+    bootState.finalPaintedAt - bootState.startedAt >= bootState.totalMs - 40,
+    `动画播满 ${bootState.totalMs}ms 才进入停留（实际 ${bootState.finalPaintedAt - bootState.startedAt}ms）`,
+  );
+  ok(
+    bootState.dismissedAt - bootState.finalPaintedAt >= 250,
+    `末帧停留 ${bootState.dismissedAt - bootState.finalPaintedAt}ms`,
+  );
+  ok(bootState.perf.frames >= 40, `启动动画实际出帧 ${bootState.perf.frames} 帧`);
+  ok(bootState.perf.particles > 0, '启动动画有粒子参与');
+  ok(
+    bootState.perf.quality === 'full' || bootState.perf.quality === 'lite',
+    `启动动画质量档位有效（${bootState.perf.quality}）`,
+  );
+  ok(bootState.perf.drawMs <= 8, `单帧 JS 绘制耗时 ${bootState.perf.drawMs}ms，未阻塞主线程`);
+  ok(bootState.perf.p95Ms <= 40, `帧间隔 P95 ${bootState.perf.p95Ms}ms`);
   await bootCtx.close();
+
+  /* ---------- 1.0.5 P1：逐帧渲染（导出与回归共用同一套时间轴） ---------- */
+  const captureCtx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+  await captureCtx.addInitScript(() => {
+    localStorage.setItem('ssdx.ui.consent', '1');
+    localStorage.setItem('ssdx.ui.theme', JSON.stringify('eye'));
+  });
+  const capturePage = await captureCtx.newPage();
+  await capturePage.goto(BASE + '/?splashCapture=1', { waitUntil: 'load' });
+  await capturePage.waitForFunction(() => typeof window.__ssdxBootSplash?.renderAt === 'function', null, {
+    timeout: 5000,
+  });
+  await capturePage.waitForTimeout(300);
+  const capture = await capturePage.evaluate(async () => {
+    const probe = async (t) => {
+      await window.__ssdxBootSplash.renderAt(t);
+      const canvas = document.querySelector('.boot-splash__particles');
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      let lit = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i] > 0) lit += 1;
+      const brand = document.querySelector('.boot-splash__brand');
+      const line = document.querySelector('.boot-splash__line');
+      const logo = document.querySelector('.boot-splash__logo');
+      return {
+        lit,
+        brand: Number.parseFloat(getComputedStyle(brand).opacity) || 0,
+        line: Number.parseFloat(getComputedStyle(line).opacity) || 0,
+        logo: Number.parseFloat(getComputedStyle(logo).opacity) || 0,
+      };
+    };
+    return {
+      start: await probe(0),
+      taiji: await probe(1200),
+      logo: await probe(2300),
+      final: await probe(3050),
+    };
+  });
+  ok(capture.start.lit === 0, '第 0ms 尚未落笔，画布为空');
+  ok(capture.taiji.lit > 300, `1200ms 太极段有实际像素（${capture.taiji.lit}）`);
+  ok(capture.taiji.brand < 0.05, '1200ms 品牌名尚未出现，分镜顺序正确');
+  ok(capture.logo.lit > 150, `2300ms Logo 段有实际像素（${capture.logo.lit}）`);
+  ok(capture.final.brand >= 0.95 && capture.final.line >= 0.65, '3050ms 品牌名与文案完整');
+  await capturePage.waitForTimeout(1200);
+  ok(
+    await capturePage.evaluate(() => Boolean(document.querySelector('#boot-splash'))),
+    '逐帧模式不会自动退场，素材可以稳定抓帧',
+  );
+  await capturePage.evaluate(() => window.__ssdxBootSplash.renderAt(1200));
+  await mkdir(SHOT_DIR, { recursive: true });
+  await capturePage.screenshot({ path: path.join(SHOT_DIR, 'splash-taiji.png') });
+  await capturePage.evaluate(() => window.__ssdxBootSplash.renderAt(3050));
+  await capturePage.screenshot({ path: path.join(SHOT_DIR, 'splash-final.png') });
+  ok(true, '启动动画截帧产物已留存');
+  await captureCtx.close();
 
   const skipCtx = await browser.newContext({
     viewport: { width: 390, height: 844 },

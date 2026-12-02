@@ -4,12 +4,19 @@
 # 还会夹带「推荐安装」卡片，按钮文案同样是「安装 / 打开 / 完成」。旧脚本按
 # 文案泛化点击，会把推荐软件一起装上。这里改成：
 #   1) 只接受系统安装器包名；
-#   2) 只点精确的「继续安装 / 仍要安装」；
+#   2) 只点精确的「继续安装 / 仍要安装」，或安装器专属的确认按钮 id；
 #   3) 安装前后对比第三方包列表，出现目标包之外的新包直接报错；
 #   4) 成功页只按返回键，不点「完成 / 打开」。
 #
+# 华为/荣耀会连续弹两页：系统安装器的「风险提示」→ 应用市场的「应用备案状态未知」，
+# 两页都要点「继续安装」，脚本会自动处理，无需人工。
+#
+# 实测范围：目前只在华为 KKG-AN00（Android 10 / API 29）上跑过。纯净模式拦截、
+# 未知来源被禁、其他 OEM 的按钮 id 兜底都只是预留分支，没有实机验证，不作为验收项。
+#
 # 用法：
 #   pwsh -File scripts\install-android.ps1 -Apk D:\下载\xxx.apk
+#   npm run android:install        # 默认装 debug 测试包 io.github.shunshoudaxia.app.p1test
 #   可选 -Serial 指定设备、-TimeoutSec 超时秒数、-KeepScreenOn 装完不自动息屏、-DryRun 只打印不安装
 #
 # 真机屏幕自动化：
@@ -35,6 +42,7 @@ $adb = $env:ADB
 if (-not $adb) {
   $candidates = @(
     'E:\leidian\LDPlayer9\adb.exe',
+    'E:\DevWorkspace\tools\android-sdk\platform-tools\adb.exe',
     "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
   )
   foreach ($c in $candidates) { if (Test-Path -LiteralPath $c) { $adb = $c; break } }
@@ -61,6 +69,21 @@ $INSTALLER_PACKAGES = @(
 
 # 只点这两句；「安装 / 完成 / 打开 / 确定」一律不点。
 $SAFE_CONFIRM = @('继续安装', '仍要安装')
+
+# 部分 ROM 把按钮文案放在子 TextView，按钮节点自身 text 为空，只靠文案会一直找不到。
+# 这里用安装器专属 id 兜底；这些 id 只存在于系统安装页，不会出现在推荐卡片上。
+$SAFE_CONFIRM_IDS = @(
+  'android:id/button1',
+  'com.android.packageinstaller:id/button1',
+  'com.huawei.appmarket:id/hidden_card_install_button_continue'
+)
+
+# 会把流程卡死、点多少次都过不去的拦截页；命中就直接给出处理办法，不空等到超时。
+$BLOCKERS = @(
+  @{ Pattern = '纯净模式'; Hint = '系统处于「纯净模式」，会拦截侧载安装：设置 → 系统和更新 → 纯净模式 → 退出纯净模式后重试。' },
+  @{ Pattern = '禁止安装|已禁止安装|安装被阻止|安装已被阻止|不允许安装|禁止安装未知应用'; Hint = '系统禁止了未知来源安装：设置 → 应用 → 特殊访问权限 → 安装未知应用 → 允许「文件管理」与「adb/系统服务」后重试。' },
+  @{ Pattern = '空间不足|存储空间不足'; Hint = '设备存储空间不足，清理后重试。' }
+)
 
 function Get-ScreenSize {
   $raw = (& $adb -s $Serial shell wm size) -join "`n"
@@ -163,18 +186,33 @@ function Get-ThirdPartyPackages {
   return @($raw -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -like 'package:*' } | ForEach-Object { $_.Substring(8) })
 }
 
-function Get-Nodes {
-  $xml = (& $adb -s $Serial shell 'uiautomator dump /sdcard/ssdx-ui.xml >/dev/null 2>&1; cat /sdcard/ssdx-ui.xml') -join "`n"
-  if (-not $xml -or $xml -notmatch '<hierarchy') { return $null }
-  return $xml
+function Get-UiDump {
+  # 先删旧文件：uiautomator 在页面转场时可能 dump 失败，若直接 cat 就会拿到上一页的 XML，
+  # 按旧坐标点击可能点到完全不同的按钮（应用市场安装页就夹带推荐卡片）。
+  $dumpPath = '/sdcard/ssdx-ui.xml'
+  $out = (& $adb -s $Serial shell "rm -f $dumpPath; uiautomator dump $dumpPath 2>&1") -join "`n"
+  if ($out -notmatch 'dumped to') { return @{ Ok = $false; Xml = ''; Raw = $out } }
+
+  $xml = (& $adb -s $Serial shell "cat $dumpPath") -join "`n"
+  if (-not $xml -or $xml -notmatch '<hierarchy') { return @{ Ok = $false; Xml = ''; Raw = $out } }
+
+  return @{ Ok = $true; Xml = $xml; Raw = $out }
+}
+
+function Get-BlockHint([string]$xml) {
+  foreach ($b in $BLOCKERS) {
+    if ($xml -match $b.Pattern) { return $b.Hint }
+  }
+  return $null
 }
 
 function Tap-SafeConfirm([string]$xml) {
-  if (-not $xml) { return $false }
+  if (-not $xml) { return $null }
   foreach ($node in [regex]::Matches($xml, '<node\b[^>]*/>')) {
     $tag = $node.Value
     $text = [regex]::Match($tag, 'text="([^"]*)"').Groups[1].Value
-    if ($SAFE_CONFIRM -notcontains $text) { continue }
+    $rid = [regex]::Match($tag, 'resource-id="([^"]*)"').Groups[1].Value
+    if (($SAFE_CONFIRM -notcontains $text) -and ($SAFE_CONFIRM_IDS -notcontains $rid)) { continue }
 
     $pkg = [regex]::Match($tag, 'package="([^"]*)"').Groups[1].Value
     if ($INSTALLER_PACKAGES -notcontains $pkg) { continue }
@@ -186,14 +224,40 @@ function Tap-SafeConfirm([string]$xml) {
 
     $m = [regex]::Match($tag, 'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"')
     if (-not $m.Success) { continue }
+    if ([regex]::Match($tag, 'enabled="false"').Success) { continue }
 
-    $x = ([int]$m.Groups[1].Value + [int]$m.Groups[3].Value) / 2
-    $y = ([int]$m.Groups[2].Value + [int]$m.Groups[4].Value) / 2
+    $x = [int](([int]$m.Groups[1].Value + [int]$m.Groups[3].Value) / 2)
+    $y = [int](([int]$m.Groups[2].Value + [int]$m.Groups[4].Value) / 2)
     & $adb -s $Serial shell input tap $x $y | Out-Null
-    Write-Host "已点击系统安装器「$text」($x,$y)，来源 $pkg"
-    return $true
+    $label = if ($text) { $text } else { $rid }
+    Write-Host "已点击系统安装器「$label」($x,$y)，来源 $pkg"
+    return $label
   }
-  return $false
+  return $null
+}
+
+function Save-InstallDiagnostics([string]$Reason) {
+  # 超时/拦截时把最后一屏留下来，事后能判断是弹窗没点、被别的窗口挡住，还是 ROM 拦截。
+  $dir = Join-Path $env:TEMP ('ssdx-install-diag-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+  New-Item -ItemType Directory -Path $dir -Force | Out-Null
+  $dump = Get-UiDump
+  if ($dump.Ok) { Set-Content -LiteralPath (Join-Path $dir 'ui.xml') -Value $dump.Xml -Encoding utf8 }
+  try {
+    # 二进制截图不能走 PowerShell 重定向，否则会被当文本写坏。
+    & cmd /c "`"$adb`" -s $Serial exec-out screencap -p > `"$dir\screen.png`"" 2>$null | Out-Null
+    if (-not (Test-Path -LiteralPath (Join-Path $dir 'screen.png'))) { Write-Warning '截图未生成' }
+  } catch {
+    Write-Warning "截图失败：$($_.Exception.Message)"
+  }
+  $focus = (& $adb -s $Serial shell 'dumpsys window | grep -E "mCurrentFocus"') -join "`n"
+  Set-Content -LiteralPath (Join-Path $dir 'focus.txt') -Value "$Reason`n$focus" -Encoding utf8
+  return $dir
+}
+
+function Close-InstallSession {
+  # 取消残留的安装会话：否则下一次 adb install 可能直接报 already in progress。
+  & $adb -s $Serial shell input keyevent 4 2>$null | Out-Null
+  Start-Sleep -Milliseconds 600
 }
 
 $screenSession = $null
@@ -211,20 +275,54 @@ try {
 
   $sw = [System.Diagnostics.Stopwatch]::StartNew()
   $tapped = 0
+  $blocked = $null
   while (-not $proc.HasExited -and $sw.Elapsed.TotalSeconds -lt $TimeoutSec) {
-    if (Tap-SafeConfirm (Get-Nodes)) { $tapped++ }
-    Start-Sleep -Seconds 2
+    $dump = Get-UiDump
+    if ($dump.Ok) {
+      $blocked = Get-BlockHint $dump.Xml
+      if ($blocked) { break }
+
+      if (Tap-SafeConfirm $dump.Xml) {
+        $tapped++
+        # 点完等系统换页，避免对着同一页连点。
+        Start-Sleep -Milliseconds 1500
+        continue
+      }
+    }
+    Start-Sleep -Milliseconds 800
   }
+
+  if ($blocked) {
+    $diag = Save-InstallDiagnostics $blocked
+    if ($proc -and -not $proc.HasExited) { $proc.Kill() }
+    Close-InstallSession
+    throw "安装被系统拦截：$blocked`n现场已留存：$diag"
+  }
+
   if (-not $proc.HasExited) {
+    $diag = Save-InstallDiagnostics '安装超时'
     $proc.Kill()
-    throw "安装超时（${TimeoutSec}s），可能被锁屏、另一个弹窗挡住，或安装器不在白名单。请手动看屏幕。"
+    Close-InstallSession
+    throw "安装超时（${TimeoutSec}s），已自动点了 $tapped 次确认。`n可能被锁屏、别的弹窗挡住，或这台机型的安装器不在白名单。`n现场已留存：$diag"
   }
 
   $out = ((Get-Content -LiteralPath $stdout -Raw -ErrorAction SilentlyContinue) + `
           (Get-Content -LiteralPath $stderr -Raw -ErrorAction SilentlyContinue))
   if ($out -notmatch 'Success') {
     Write-Host $out
-    throw 'adb install 没有返回 Success，看上面的原始输出'
+    if ($out -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE') {
+      throw '签名与已安装的同包名应用不一致：先 adb uninstall 旧的同名包，再重跑安装。'
+    }
+    if ($out -match 'INSTALL_FAILED_VERSION_DOWNGRADE') {
+      throw '目标版本低于已安装版本：加 -d 允许降级，或先卸载旧包。'
+    }
+    if ($out -match 'INSTALL_FAILED_INSUFFICIENT_STORAGE') {
+      throw '设备存储空间不足：清理后重试。'
+    }
+    if ($out -match 'INSTALL_FAILED_ABORTED|User rejected') {
+      throw '安装被判定为用户拒绝（通常是按了返回键或弹窗被关掉）。重新跑一次，期间不要动手机。'
+    }
+    throw 'adb install 没有返回 Success，看上面的原始输出。'
   }
 
   # 安装成功页只按返回键：不点「完成 / 打开」，更不点推荐卡片。

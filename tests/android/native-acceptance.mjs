@@ -446,6 +446,32 @@ function setupArtifacts() {
   return reportPath;
 }
 
+async function testBootSplash() {
+  const state = await waitFor(
+    `(() => {
+      const state = window.__ssdxBootSplash?.state?.();
+      return state?.dismissed ? state : false;
+    })()`,
+    15000,
+  );
+  assert(state.animationDone, '启动动画未走完就退场');
+  assert(state.finalPainted, '品牌名与文案尚未绘制就退场');
+  assert(state.finalPaintedAt >= 2500, `末帧出现过早：${state.finalPaintedAt}ms`);
+  assert(
+    state.dismissedAt - state.finalPaintedAt >= 250,
+    `末帧停留过短：${state.dismissedAt - state.finalPaintedAt}ms`,
+  );
+  const played = state.finalPaintedAt - state.startedAt;
+  assert(played >= state.totalMs - 40, `时间轴没播满：${played}ms / ${state.totalMs}ms`);
+  assert(state.perf.frames >= 12, `真机出帧过少：${state.perf.frames}`);
+  assert(state.perf.particles > 0, '真机没有粒子参与');
+  assert(state.perf.drawMs <= 20, `真机单帧绘制过重：${state.perf.drawMs}ms`);
+  pass(
+    '启动动画完整播放到品牌名与文案',
+    `播放 ${played}ms，${state.perf.frames} 帧 / 单帧 ${state.perf.drawMs}ms / P95 ${state.perf.p95Ms}ms / ${state.perf.quality}`,
+  );
+}
+
 async function testFirstRun() {
   await waitFor(`location.hash.includes('welcome')`, 12000);
   await waitText('开始之前');
@@ -614,12 +640,31 @@ function checkCrashLog() {
   pass('无崩溃日志');
 }
 
+async function wakeDevice() {
+  // 安装脚本跑完会主动息屏；屏幕熄灭时 WebView 的 requestAnimationFrame 会暂停，
+  // 启动动画用例会一直等不到 finalPainted 而挂到超时。
+  try {
+    sh('input keyevent 224');
+  } catch {
+    /* 部分机型熄屏时 keyevent 也可能失败，忽略 */
+  }
+  await sleep(600);
+  try {
+    sh('wm dismiss-keyguard');
+  } catch {
+    /* 没有锁屏时命令会报错，忽略 */
+  }
+  await sleep(600);
+}
+
 async function run() {
   selectDevice();
   const info = readDeviceInfo();
   log(`型号：${info.model} / Android ${info.release} (API ${info.sdk}) / ${info.size}`);
   log(`测试包：${APP_ID} ${info.versionName} (${info.versionCode})`);
   const reportPath = setupArtifacts();
+
+  await wakeDevice();
 
   if (!SKIP_RESET) {
     sh(`pm clear ${APP_ID}`);
@@ -634,6 +679,10 @@ async function run() {
   await connect();
   pass('安装包启动并连上 WebView DevTools');
 
+  // Android WebView 的 CDP 截图抓不到 canvas 图层（首屏会是空白底 + 跳过按钮），
+  // 首屏证据改用原生 screencap，跟用户实际看到的一致。
+  if (await cdp.eval(`!!document.querySelector('#boot-splash')`)) nativeCapture('boot-splash');
+  await testBootSplash();
   await testFirstRun();
   await testFarmFlow();
   const testNotification = await testTestNotification();

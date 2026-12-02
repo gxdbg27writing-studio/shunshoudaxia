@@ -1,6 +1,11 @@
 # Android 真机验收
 
-`native-acceptance.mjs` 用 ADB + Capacitor WebView CDP 驱动已安装的测试包，覆盖首次同意、农事建计划、完成节点、安全间隔、测试通知、精确闹钟、定时农事通知、语音原生桥、关于页版本、冷启动持久化和崩溃日志。
+`native-acceptance.mjs` 用 ADB + Capacitor WebView CDP 驱动已安装的测试包，覆盖启动动画完整播放、首次同意、农事建计划、完成节点、安全间隔、测试通知、精确闹钟、定时农事通知、语音原生桥、关于页版本、冷启动持久化和崩溃日志。
+
+## 当前测试口径
+
+- 手上只有一台真机：**华为 KKG-AN00（Android 10 / API 29，1080×2280）**，所有 Android 断言只按这台机器的数据和表现来验收。
+- 安装脚本里的纯净模式拦截、未知来源被禁、以及非华为 ROM 的按钮 id 兜底分支，都只是预留兜底，**没有实机跑过**，不作为验收项；等有新设备或新开发者接手时再补测。
 
 ## 前置
 
@@ -16,10 +21,22 @@ $env:ANDROID_HOME='E:\DevWorkspace\tools\android-sdk'
 npx cap sync android
 .\android\gradlew.bat -p android assembleDebug
 $env:ADB='E:\DevWorkspace\tools\android-sdk\platform-tools\adb.exe'
-& $env:ADB -s <serial> install -r .\android\app\build\outputs\apk\debug\app-debug.apk
+npm run android:install
 ```
 
-测试包 `applicationId` 为 `io.github.shunshoudaxia.app.p1test`，版本名 `1.0.4-p1test`；桌面名称在 debug 构建中显示为「顺手大匣 P1测试」。华为等厂商安装器可能要求两次「继续安装」确认。
+测试包 `applicationId` 为 `io.github.shunshoudaxia.app.p1test`，版本名 `1.0.4-p1test`；桌面名称在 debug 构建中显示为「顺手大匣 P1测试」。
+
+**不要用裸 `adb install -r`**：华为/荣耀会连着弹两页确认（系统安装器的「风险提示」→ 应用市场的「应用备案状态未知」），没人点就一直挂在那，看起来像卡死。`npm run android:install` 走 `scripts/install-android.ps1`，会自动点掉这两页的「继续安装」，同时校验页面必须是目标应用的系统安装页、安装前后比对第三方包列表，避免点到应用市场的推荐卡片。
+
+脚本点不动的三种情况会直接报出处理办法，而不是等超时：
+
+| 提示 | 处理 |
+| --- | --- |
+| 纯净模式拦截 | 设置 → 系统和更新 → 纯净模式 → 退出 |
+| 禁止未知来源安装 | 设置 → 应用 → 特殊访问权限 → 安装未知应用 → 允许文件管理与 adb |
+| 签名不一致（INSTALL_FAILED_UPDATE_INCOMPATIBLE） | 先 `adb uninstall` 同名包再装 |
+
+超时或拦截时会把最后一屏 UI 与截图留在 `%TEMP%\ssdx-install-diag-*`，便于判断是被锁屏、别的弹窗挡住还是 ROM 拦截。
 
 ## 运行
 
@@ -45,7 +62,7 @@ npm run test:android
 
 ## 产物
 
-- `native-acceptance.json`：设备、包名、版本、16 项检查结果、通知记录、定时目标时间。
+- `native-acceptance.json`：设备、包名、版本、17 项检查结果、通知记录、定时目标时间。
 - `NN-*.png`：关键步骤截图；失败时会额外留下 `failure-*.png`。
 
 ## 已知边界
