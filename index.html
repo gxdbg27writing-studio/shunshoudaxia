@@ -57,28 +57,53 @@
         color-scheme: light;
       }
       #boot-splash {
+        --boot-particle: #a9551f;
+        --boot-particle-alt: #fffaf0;
+        --boot-glow: rgba(169, 85, 31, 0.42);
         position: fixed;
         inset: 0;
         z-index: 9999;
         display: grid;
         place-items: center;
+        overflow: hidden;
         background: #faf3e6;
         color: #322a22;
-        pointer-events: none;
+        pointer-events: auto;
         transition: opacity 240ms ease;
       }
       html[data-theme='dark'] #boot-splash {
+        --boot-particle: #e0a46c;
+        --boot-particle-alt: #f6e7d2;
+        --boot-glow: rgba(224, 164, 108, 0.55);
         background: #141210;
         color: #f4ede3;
       }
       html[data-theme='light'] #boot-splash {
+        --boot-particle: #9f4c19;
+        --boot-particle-alt: #fffdf8;
+        --boot-glow: rgba(159, 76, 25, 0.35);
         background: #ffffff;
         color: #111111;
       }
       #boot-splash.is-out {
         opacity: 0;
+        pointer-events: none;
+      }
+      .boot-splash__particles {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        opacity: 1;
+        transition: opacity 360ms ease;
+      }
+      #boot-splash.is-final .boot-splash__particles {
+        opacity: 0;
       }
       .boot-splash__in {
+        position: relative;
+        z-index: 1;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -90,23 +115,97 @@
         width: 82px;
         height: 82px;
         border-radius: 20px;
-        box-shadow: 0 8px 24px rgba(50, 42, 34, 0.14);
+        opacity: 0;
+        transform: scale(0.9);
+        box-shadow:
+          0 8px 24px rgba(50, 42, 34, 0.14),
+          0 0 24px var(--boot-glow);
+        transition:
+          opacity 450ms ease,
+          transform 550ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      #boot-splash.is-logo .boot-splash__logo,
+      #boot-splash.is-static .boot-splash__logo {
+        opacity: 1;
+        transform: scale(1);
       }
       .boot-splash__brand {
         font-family: 'SSDX Xingshu', 'STKaiti', 'KaiTi', serif;
         font-size: 26px;
         letter-spacing: 0.08em;
         line-height: 1.2;
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+          opacity 450ms ease,
+          transform 550ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      #boot-splash.is-brand .boot-splash__brand,
+      #boot-splash.is-static .boot-splash__brand {
+        opacity: 1;
+        transform: none;
       }
       .boot-splash__line {
         font-family: 'STKaiti', 'KaiTi', serif;
         font-size: 12px;
         letter-spacing: 0.12em;
+        opacity: 0;
+        transform: translateY(12px);
+        transition:
+          opacity 500ms ease 50ms,
+          transform 550ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      #boot-splash.is-line .boot-splash__line,
+      #boot-splash.is-static .boot-splash__line {
         opacity: 0.72;
+        transform: none;
+      }
+      .boot-splash__skip {
+        position: absolute;
+        right: 16px;
+        bottom: max(22px, env(safe-area-inset-bottom, 0px) + 14px);
+        z-index: 2;
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        padding: 10px 18px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        color: inherit;
+        font:
+          12px/1.2 'STKaiti',
+          'KaiTi',
+          serif;
+        letter-spacing: 0.08em;
+        opacity: 0.72;
+        cursor: pointer;
+      }
+      .boot-splash__skip:hover {
+        opacity: 0.95;
+      }
+      .boot-splash__skip:focus-visible {
+        outline: 2px solid var(--boot-particle);
+        outline-offset: 2px;
       }
       @media (prefers-reduced-motion: reduce) {
         #boot-splash {
           transition: none;
+        }
+        #boot-splash .boot-splash__particles,
+        #boot-splash .boot-splash__skip {
+          display: none;
+        }
+        #boot-splash .boot-splash__logo,
+        #boot-splash .boot-splash__brand,
+        #boot-splash .boot-splash__line {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+        #boot-splash .boot-splash__line {
+          opacity: 0.72;
         }
       }
     </style>
@@ -114,12 +213,348 @@
 
   <body>
     <div id="boot-splash" role="status" aria-live="polite" aria-label="正在打开顺手大匣">
+      <canvas class="boot-splash__particles" aria-hidden="true"></canvas>
       <div class="boot-splash__in">
         <img class="boot-splash__logo" src="./icon-192.png" width="82" height="82" alt="顺手大匣" />
         <div class="boot-splash__brand">顺手大匣</div>
-        <div class="boot-splash__line">科技改变生活，更方便更高效</div>
+        <div class="boot-splash__line">科技改变生活，提高工作效率</div>
       </div>
+      <button class="boot-splash__skip" type="button" aria-label="跳过启动动画">跳过</button>
     </div>
+    <script>
+      // 1.0.5 P1 启动动画：品牌色发光粒子从屏幕左上/右上边缘向下汇聚，
+      // 先聚成圆盘并收成双色实心太极，旋转后再慢慢组成 Logo，露出品牌名与文案；可跳过、尊重减少动态。
+      (() => {
+        const splash = document.getElementById('boot-splash');
+        if (!splash) return;
+        const canvas = splash.querySelector('.boot-splash__particles');
+        const logo = splash.querySelector('.boot-splash__logo');
+        const skipBtn = splash.querySelector('.boot-splash__skip');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const total = 2950;
+        const enterEnd = 950;
+        const spinEnd = 1700;
+        const morphEnd = 2350;
+        const startedAt = performance.now();
+        let appReady = false;
+        let done = false;
+        let skipped = false;
+        let finishTimer = 0;
+        let animationFrame = 0;
+        const revealTimers = [];
+
+        function clearTimers() {
+          while (revealTimers.length) window.clearTimeout(revealTimers.pop());
+          if (finishTimer) {
+            window.clearTimeout(finishTimer);
+            finishTimer = 0;
+          }
+        }
+
+        function showFinal() {
+          splash.classList.add('is-final', 'is-logo', 'is-brand', 'is-line');
+          if (reduceMotion.matches) splash.classList.add('is-static');
+          if (skipBtn) skipBtn.hidden = true;
+        }
+
+        function dismiss() {
+          if (done) return;
+          done = true;
+          clearTimers();
+          if (animationFrame) window.cancelAnimationFrame(animationFrame);
+          splash.classList.add('is-out');
+          window.setTimeout(() => splash.remove(), 300);
+        }
+
+        function maybeDismiss() {
+          if (!appReady || done) return;
+          if (skipped || reduceMotion.matches) {
+            dismiss();
+            return;
+          }
+          const remaining = total - (performance.now() - startedAt);
+          if (remaining <= 0) {
+            dismiss();
+            return;
+          }
+          if (!finishTimer) finishTimer = window.setTimeout(maybeDismiss, remaining);
+        }
+
+        function ready() {
+          appReady = true;
+          maybeDismiss();
+        }
+
+        function skip() {
+          skipped = true;
+          showFinal();
+          maybeDismiss();
+        }
+
+        window.__ssdxBootSplash = { ready, skip };
+        skipBtn?.addEventListener('click', skip);
+
+        if (reduceMotion.matches) {
+          showFinal();
+          return;
+        }
+
+        if (!canvas || !logo || !canvas.getContext) {
+          showFinal();
+          return;
+        }
+
+        revealTimers.push(window.setTimeout(() => splash.classList.add('is-logo'), 2100));
+        revealTimers.push(window.setTimeout(() => splash.classList.add('is-brand'), 2250));
+        revealTimers.push(window.setTimeout(() => splash.classList.add('is-line'), 2450));
+        revealTimers.push(window.setTimeout(() => splash.classList.add('is-final'), 2350));
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          showFinal();
+          return;
+        }
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const particleColor =
+          getComputedStyle(splash).getPropertyValue('--boot-particle').trim() || '#a9551f';
+        const particleAlt =
+          getComputedStyle(splash).getPropertyValue('--boot-particle-alt').trim() || '#fffaf0';
+        const rect = logo.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        let particles = [];
+
+        function fallbackTargets() {
+          const points = [];
+          const count = 220;
+          for (let i = 0; i < count; i += 1) {
+            const angle = (Math.PI * 2 * i) / count;
+            points.push({
+              x: rect.left + rect.width / 2 + Math.cos(angle) * rect.width * 0.46,
+              y: rect.top + rect.height / 2 + Math.sin(angle) * rect.height * 0.46,
+            });
+          }
+          return points;
+        }
+
+        // 粒子先聚成一颗完整的圆盘，作为双色实心太极的发光底与转场载体。
+        function taijiTargets(count) {
+          const radius = rect.width * 0.5 - 1;
+          const points = [];
+          const spacing = Math.max(2.2, Math.sqrt((Math.PI * radius * radius * 0.96) / Math.max(1, count)));
+          for (let gy = -radius; gy <= radius; gy += spacing) {
+            for (let gx = -radius; gx <= radius; gx += spacing) {
+              const dx = gx + (Math.random() - 0.5) * spacing * 0.6;
+              const dy = gy + (Math.random() - 0.5) * spacing * 0.6;
+              if (dx * dx + dy * dy > radius * radius * 0.96) continue;
+              points.push({
+                x: centerX + dx,
+                y: centerY + dy,
+                a: 0.75 + Math.random() * 0.15,
+                r: 1.7 + Math.random() * 0.45,
+              });
+            }
+          }
+          return points.slice(0, count);
+        }
+
+        function buildParticles(targets) {
+          const taiji = taijiTargets(targets.length);
+          particles = targets.map((target, index) => {
+            const start = taiji[index % taiji.length];
+            const fromLeft = start.x < centerX;
+            return {
+              // 从屏幕左右边缘的上沿进入，向下并向纵轴汇拢，先聚成太极。
+              sx: width * (fromLeft ? 0.005 + Math.random() * 0.075 : 0.92 + Math.random() * 0.075),
+              sy: -height * 0.12 + Math.random() * height * 0.14,
+              tx: start.x,
+              ty: start.y,
+              lx: target.x,
+              ly: target.y,
+              r: start.r + Math.random() * 0.35,
+              rFinal: 1.15 + Math.random() * 1.35,
+              a: start.a,
+              aFinal: 0.55 + Math.random() * 0.4,
+              delay: Math.random() * 70,
+            };
+          });
+        }
+
+        function sampleTargets() {
+          const sample = 96;
+          const off = document.createElement('canvas');
+          off.width = sample;
+          off.height = sample;
+          const offCtx = off.getContext('2d', { willReadFrequently: true });
+          if (!offCtx) return fallbackTargets();
+          let data;
+          try {
+            offCtx.drawImage(logo, 0, 0, sample, sample);
+            data = offCtx.getImageData(0, 0, sample, sample).data;
+          } catch {
+            // file:// 直接打开时 canvas 可能被判为跨域，退化为轮廓粒子。
+            return fallbackTargets();
+          }
+          const targets = [];
+          for (let y = 0; y < sample; y += 1) {
+            for (let x = 0; x < sample; x += 1) {
+              const i = (y * sample + x) * 4;
+              const alpha = data[i + 3];
+              const brightness = (data[i] + data[i + 1] + data[i + 2]) / 3;
+              // 只取图标里浅色的「顺手」字与边框，让粒子先勾出 Logo 轮廓。
+              if (alpha > 80 && brightness > 165) {
+                targets.push({
+                  x: rect.left + ((x + 0.5) / sample) * rect.width,
+                  y: rect.top + ((y + 0.5) / sample) * rect.height,
+                });
+              }
+            }
+          }
+          if (!targets.length) return fallbackTargets();
+          if (targets.length > 480) {
+            const step = Math.ceil(targets.length / 480);
+            return targets.filter((_, index) => index % step === 0);
+          }
+          return targets;
+        }
+
+        function spinAngleAt(elapsed) {
+          if (elapsed <= enterEnd) return 0;
+          if (elapsed >= spinEnd) return Math.PI * 2;
+          const spin = (elapsed - enterEnd) / (spinEnd - enterEnd);
+          return spin * spin * (3 - 2 * spin) * Math.PI * 2;
+        }
+
+        // 在粒子圆盘上盖一层双色实心太极，保留粒子光晕、旋转与后续 Logo 重组。
+        function drawSolidTaiji(elapsed) {
+          const fadeIn = Math.max(0, Math.min(1, (elapsed - 900) / 60));
+          const fadeOut = Math.max(0, Math.min(1, (1800 - elapsed) / 100));
+          const alpha = Math.min(fadeIn, fadeOut);
+          if (alpha <= 0) return;
+
+          const radius = rect.width * 0.5 - 1;
+          const angle = Math.PI * 0.5 + spinAngleAt(elapsed);
+          ctx.save();
+          ctx.translate(centerX, centerY);
+          ctx.scale(-1, 1);
+          ctx.rotate(angle);
+          ctx.globalAlpha = alpha;
+
+          // 阴鱼整圆实心。
+          ctx.fillStyle = particleColor;
+          ctx.shadowColor = particleColor;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 阳鱼实心：右半外弧 + 上下两段 S 曲线。
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, -Math.PI * 0.5, Math.PI * 0.5, false);
+          ctx.arc(0, radius * 0.5, radius * 0.5, Math.PI * 0.5, Math.PI * 1.5, false);
+          ctx.arc(0, -radius * 0.5, radius * 0.5, Math.PI * 0.5, -Math.PI * 0.5, true);
+          ctx.closePath();
+          ctx.fillStyle = particleAlt;
+          ctx.fill();
+          ctx.restore();
+
+          // 阳鱼里的实心阴眼，阴鱼里的实心阳眼。
+          ctx.fillStyle = particleAlt;
+          ctx.beginPath();
+          ctx.arc(0, -radius * 0.5, radius * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = particleColor;
+          ctx.beginPath();
+          ctx.arc(0, radius * 0.5, radius * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 外圈收边，避免 82px 下双鱼边界发软。
+          ctx.shadowColor = particleColor;
+          ctx.shadowBlur = 6;
+          ctx.strokeStyle = particleColor;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.restore();
+          ctx.globalAlpha = 1;
+        }
+
+        function frame(now) {
+          if (skipped || done) return;
+          const elapsed = now - startedAt;
+          ctx.clearRect(0, 0, width, height);
+          ctx.fillStyle = particleColor;
+          ctx.shadowColor = particleColor;
+          ctx.shadowBlur = 7;
+          for (const particle of particles) {
+            const entry = Math.max(0, Math.min(1, (elapsed - particle.delay) / 880));
+            if (entry <= 0) continue;
+            let x;
+            let y;
+            let alpha;
+            let radius = particle.r;
+            if (elapsed < enterEnd) {
+              const eased = entry * entry * (3 - 2 * entry);
+              x = particle.sx + (particle.tx - particle.sx) * eased;
+              y = particle.sy + (particle.ty - particle.sy) * eased;
+              alpha = particle.a * Math.min(1, entry * 3);
+            } else if (elapsed < spinEnd) {
+              const spin = (elapsed - enterEnd) / (spinEnd - enterEnd);
+              const angle = spin * spin * (3 - 2 * spin) * Math.PI * 2;
+              const dx = particle.tx - centerX;
+              const dy = particle.ty - centerY;
+              x = centerX + dx * Math.cos(angle) - dy * Math.sin(angle);
+              y = centerY + dx * Math.sin(angle) + dy * Math.cos(angle);
+              alpha = particle.a;
+            } else {
+              const morph = Math.min(1, (elapsed - spinEnd) / (morphEnd - spinEnd));
+              const eased = morph * morph * (3 - 2 * morph);
+              const dx = particle.tx - centerX;
+              const dy = particle.ty - centerY;
+              const rx = centerX + dx;
+              const ry = centerY + dy;
+              x = rx + (particle.lx - rx) * eased;
+              y = ry + (particle.ly - ry) * eased;
+              alpha = particle.a + (particle.aFinal - particle.a) * eased;
+              radius = particle.r + (particle.rFinal - particle.r) * eased;
+            }
+            ctx.globalAlpha = alpha;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          drawSolidTaiji(elapsed);
+          ctx.globalAlpha = 1;
+          if (elapsed < morphEnd) animationFrame = window.requestAnimationFrame(frame);
+        }
+
+        const image = new Image();
+        image.onload = () => {
+          if (skipped || done) return;
+          buildParticles(sampleTargets());
+          animationFrame = window.requestAnimationFrame(frame);
+        };
+        image.onerror = () => {
+          if (skipped || done) return;
+          buildParticles(fallbackTargets());
+          animationFrame = window.requestAnimationFrame(frame);
+        };
+        image.src = './icon-192.png';
+      })();
+    </script>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

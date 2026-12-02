@@ -95,6 +95,13 @@ const seed = `
 })();
 `;
 
+async function dismissBoot(page) {
+  const splash = page.locator('#boot-splash');
+  if (!(await splash.count())) return;
+  await page.evaluate(() => window.__ssdxBootSplash?.skip?.());
+  await splash.waitFor({ state: 'detached', timeout: 3000 }).catch(() => {});
+}
+
 async function open(width, height, scale = 1, options = {}) {
   const ctx = await browser.newContext({
     viewport: { width, height },
@@ -116,12 +123,14 @@ async function open(width, height, scale = 1, options = {}) {
   page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   await page.waitForTimeout(250);
+  await dismissBoot(page);
   return { ctx, page, errors };
 }
 
 async function go(page, hash) {
   await page.goto(BASE + '/#' + hash, { waitUntil: 'networkidle' });
   await page.waitForTimeout(200);
+  await dismissBoot(page);
 }
 
 async function bodyText(page) {
@@ -203,6 +212,8 @@ async function main() {
       bg: el ? getComputedStyle(el).backgroundColor : '',
       logoLoaded: Boolean(img && img.naturalWidth > 0),
       text: (el?.textContent || '').replace(/\s+/g, ''),
+      line: (el?.querySelector('.boot-splash__line')?.textContent || '').trim(),
+      hasSkip: Boolean(el?.querySelector('.boot-splash__skip')),
       role: el?.getAttribute('role'),
       live: el?.getAttribute('aria-live'),
       label: el?.getAttribute('aria-label'),
@@ -212,11 +223,28 @@ async function main() {
   ok(boot.bg === 'rgb(20, 18, 16)', `首屏深色底正确（${boot.bg}）`);
   ok(boot.logoLoaded, '首屏使用真实应用图标');
   ok(boot.text.includes('顺手大匣') && boot.text.includes('科技改变生活'), '首屏有品牌名与标语');
+  ok(boot.line === '科技改变生活，提高工作效率', '首屏文案使用确认版');
+  ok(boot.hasSkip, '启动动画提供跳过入口');
   ok(boot.role === 'status' && boot.live === 'polite', '首屏占位可被读屏识别');
   ok(boot.label === '正在打开顺手大匣', '首屏占位有明确中文标签');
   await splash.waitFor({ state: 'detached', timeout: 5000 });
   ok(true, 'Vue 挂载后首屏占位自动移除');
   await bootCtx.close();
+
+  const skipCtx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const skipPage = await skipCtx.newPage();
+  await skipPage.goto(BASE + '/', { waitUntil: 'commit' });
+  const skipSplash = skipPage.locator('#boot-splash');
+  await skipSplash.waitFor({ state: 'visible', timeout: 3000 });
+  await skipPage.locator('.boot-splash__skip').click();
+  await skipSplash.waitFor({ state: 'detached', timeout: 3000 });
+  ok(true, '启动动画可跳过');
+  await skipCtx.close();
 
   /* ---------- 1.0.5 P0：慢路由 300ms 后骨架，完成后消失 ---------- */
   const routeProbe = await open(390, 844, 1, { serviceWorkers: 'block' });

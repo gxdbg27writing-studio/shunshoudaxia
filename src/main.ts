@@ -7,10 +7,15 @@ import './ui/theme/tokens.css';
 // 网页形态下注册 Service Worker；桌面 Tauri 里这个函数是空操作
 registerServiceWorker();
 
-/** 首屏静态品牌占位：Vue 挂载完成后淡出移除，不伪造进度 */
+/** 首屏品牌占位：交给启动动画脚本收尾；脚本不存在时保留旧版淡出兜底 */
 function dismissBootSplash() {
   const splash = document.getElementById('boot-splash');
   if (!splash) return;
+  const api = (window as unknown as { __ssdxBootSplash?: { ready?: () => void } }).__ssdxBootSplash;
+  if (api?.ready) {
+    api.ready();
+    return;
+  }
   splash.classList.add('is-out');
   window.setTimeout(() => splash.remove(), 260);
 }
