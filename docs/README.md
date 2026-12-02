@@ -1,6 +1,6 @@
 # 文档目录
 
-> 2026-12-02 重组：`docs/` 根目录只保留本索引，按用途分到 `product/`、`plans/`、`dev/`、`design/`、`release/`、`user/`、`legal/`、`archive/`。新文档不再直接堆在 `docs/` 根下。
+> 2026-12-02 重组：`docs/` 根目录只保留本索引，按用途分到 `product/`、`plans/`、`dev/`、`design/`、`release/`、`user/`、`legal/`、`archive/`。新文档不再直接堆在 `docs/` 根下。仓库级 Agent 入口见 [AGENTS.md](../AGENTS.md)。
 
 ## 先看这 5 份
 
@@ -45,7 +45,7 @@
 ### `dev/` 开发规范与工程
 
 - 架构与数据：[开发设计-v0.10.md](./dev/开发设计-v0.10.md)、[存储设计.md](./dev/存储设计.md)、[数据备份与导入导出.md](./dev/数据备份与导入导出.md)、[批量粘贴格式.md](./dev/批量粘贴格式.md)、[日志设计.md](./dev/日志设计.md)
-- 规范与流程：[代码规范.md](./dev/代码规范.md)、[代码规范落实.md](./dev/代码规范落实.md)、[Git提交规范.md](./dev/Git提交规范.md)、[版本与分支.md](./dev/版本与分支.md)
+- 规范与流程：[代码规范.md](./dev/代码规范.md)、[代码规范落实.md](./dev/代码规范落实.md)、[Git提交规范.md](./dev/Git提交规范.md)、[版本与分支.md](./dev/版本与分支.md)、[Agent协作规范.md](./dev/Agent协作规范.md)
 - 构建与调试：[构建与环境.md](./dev/构建与环境.md)、[安卓APK打包.md](./dev/安卓APK打包.md)、[iOS安装与签名.md](./dev/iOS安装与签名.md)、[移动端调试.md](./dev/移动端调试.md)、[网页与PWA.md](./dev/网页与PWA.md)
 
 ### `design/` 界面与视觉

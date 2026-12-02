@@ -115,7 +115,7 @@ npm run test:ui      # 多尺寸 UI 回归（需本机 Chrome）
 - **更远**：图片压缩、格式转换、PDF、批量处理、二维码、番茄钟、护眼提醒、白噪音等。
 - **不做**：库存进销存、ERP、多店协同、需要自建服务端的功能，以及任何帮助欺骗考勤/伪装工作的功能。
 
-完整排期见 [排期](./docs/product/排期.md)，设计决策见 [设计日志](./docs/product/设计日志.md)，文档入口见 [docs/README](./docs/README.md)。
+完整排期见 [排期](./docs/product/排期.md)，设计决策见 [设计日志](./docs/product/设计日志.md)，文档入口见 [docs/README](./docs/README.md)，仓库级 Agent 规则见 [AGENTS.md](./AGENTS.md)。
 
 ## 参与贡献
 
