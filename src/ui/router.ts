@@ -7,6 +7,7 @@ import SettingsPage from '../pages/settings/index.vue';
 const ShelfPage = () => import('../pages/shelf/index.vue');
 const ConvertPage = () => import('../pages/convert/index.vue');
 const NotesPage = () => import('../pages/notes/index.vue');
+const FarmPage = () => import('../pages/farm/index.vue');
 const AppearancePage = () => import('../pages/appearance/index.vue');
 const DataPage = () => import('../pages/data/index.vue');
 const NetworkPage = () => import('../pages/network/index.vue');
@@ -34,6 +35,7 @@ export const router = createRouter({
     { path: '/convert', name: 'convert', component: ConvertPage },
     { path: '/date', redirect: { path: '/convert', query: { cat: 'datetime' } } },
     { path: '/notes', name: 'notes', component: NotesPage },
+    { path: '/farm', name: 'farm', component: FarmPage },
     { path: '/settings', name: 'settings', component: SettingsPage },
     { path: '/settings/appearance', name: 'appearance', component: AppearancePage },
     { path: '/settings/data', name: 'data', component: DataPage },

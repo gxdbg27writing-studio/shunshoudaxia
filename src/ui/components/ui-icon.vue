@@ -17,6 +17,7 @@ import chevronUp from '../../assets/icons/chevron-up.svg?raw';
 import house from '../../assets/icons/house.svg?raw';
 import image from '../../assets/icons/image.svg?raw';
 import languages from '../../assets/icons/languages.svg?raw';
+import mic from '../../assets/icons/mic.svg?raw';
 import minus from '../../assets/icons/minus.svg?raw';
 import notebookPen from '../../assets/icons/notebook-pen.svg?raw';
 import plus from '../../assets/icons/plus.svg?raw';
@@ -59,6 +60,7 @@ const REGISTRY: Record<string, string> = {
   house,
   image,
   languages,
+  mic,
   minus,
   'notebook-pen': notebookPen,
   plus,

@@ -60,7 +60,7 @@ export function parseBackup(text: string): ParseResult {
 }
 
 /** 合并时按 id 去重的列表型数据 */
-const MERGE_LIST_KEYS = ['shelf.items'];
+const MERGE_LIST_KEYS = ['shelf.items', 'farm.plans'];
 
 function asList(value: unknown): Record<string, unknown>[] | null {
   return Array.isArray(value) ? (value as Record<string, unknown>[]) : null;

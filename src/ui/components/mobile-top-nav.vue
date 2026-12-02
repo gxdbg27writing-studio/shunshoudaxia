@@ -38,6 +38,7 @@ const { t } = useI18n();
       v-if="showSearch"
       class="mtop-find"
       dense
+      voice
       :model-value="keyword ?? ''"
       :placeholder="t('home.search')"
       @update:model-value="emit('update:keyword', $event)"

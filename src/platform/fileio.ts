@@ -9,7 +9,12 @@ import { isCapacitor, isTauri } from './storage/backend';
  * - 安卓 APK：写进应用文档目录，再拉起系统分享面板，让用户自己选保存位置
  * - 浏览器 PWA：走 blob 下载，拿不到真实路径（返回 null）
  */
-export async function saveTextFile(name: string, text: string): Promise<string | null> {
+export async function saveTextFile(
+  name: string,
+  text: string,
+  mime = 'application/json',
+  shareTitle = '顺手大匣 · 数据备份',
+): Promise<string | null> {
   if (isTauri()) {
     return invoke<string>('save_text', { name, content: text });
   }
@@ -25,14 +30,14 @@ export async function saveTextFile(name: string, text: string): Promise<string |
     });
     await Share.share({
       title: name,
-      text: '顺手大匣 · 数据备份',
+      text: shareTitle,
       url: uri,
-      dialogTitle: '保存备份文件',
+      dialogTitle: '保存文件',
     });
     return uri;
   }
 
-  const blob = new Blob([text], { type: 'application/json' });
+  const blob = new Blob([text], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

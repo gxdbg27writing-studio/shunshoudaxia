@@ -7,7 +7,7 @@
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -149,7 +149,7 @@ async function noHorizontalOverflow(page, label) {
 async function noRawKeys(page, label) {
   const text = await bodyText(page);
   ok(
-    !/\b(convert|shelf|notes|settings|app|common|about|guide|data|network|records)\.[a-zA-Z]/.test(text),
+    !/\b(convert|shelf|notes|farm|settings|app|common|about|guide|data|network|records)\.[a-zA-Z]/.test(text),
     `${label} 无裸 i18n key`,
   );
 }
@@ -376,6 +376,7 @@ async function main() {
     ['/shelf', '商品日期'],
     ['/convert?cat=weight', '单位换算'],
     ['/notes', '记事本'],
+    ['/farm', '农事提醒'],
     ['/settings', '设置'],
     ['/settings/appearance', '外观'],
     ['/about', '关于'],
@@ -590,6 +591,7 @@ async function main() {
     ['/convert?cat=weight', '单位换算'],
     ['/convert?cat=datetime', '日期与时间'],
     ['/notes', '记事本'],
+    ['/farm', '农事提醒'],
     ['/settings', '设置'],
     ['/settings/appearance', '外观'],
     ['/settings/data', '数据'],
@@ -685,6 +687,99 @@ async function main() {
   ok(inputCheck.width >= 72, '390 数字输入框宽度 ≥ 4.5rem');
   ok(inputCheck.textWidth <= inputCheck.width - inputCheck.pad + 2, '390 十位数字不被输入框裁切');
 
+  /* ---------- 1.0.5 P1：语音降级与农事全流程 ---------- */
+  await go(page, '/notes');
+  ok((await page.locator('.compose .voice-btn').count()) === 2, '记事本标题与正文都带语音按钮');
+  ok((await page.locator('.search .voice-btn').count()) === 1, '记事本搜索框带语音按钮');
+  await page.locator('.compose .title-row .voice-btn').click();
+  const voiceDialog = page.locator('[role="dialog"]');
+  await voiceDialog.waitFor({ state: 'visible', timeout: 2000 });
+  ok((await voiceDialog.innerText()).length > 4, '语音失败时给出可读说明，而不是静默失败');
+  ok(await voiceDialog.getByRole('button', { name: '改用键盘' }).isVisible(), '语音失败弹窗提供键盘降级');
+  await voiceDialog.getByRole('button', { name: '改用键盘' }).click();
+  await page.waitForTimeout(120);
+  const focused = await page.evaluate(() => ({
+    tag: document.activeElement?.tagName ?? '',
+    parent: document.activeElement?.parentElement?.className ?? '',
+  }));
+  ok(focused.tag === 'INPUT' && focused.parent.includes('title-row'), '改用键盘后回到标题输入');
+
+  await go(page, '/shelf');
+  ok((await page.locator('.name-row .voice-btn').count()) === 1, '商品名输入带语音按钮');
+  await noHorizontalOverflow(page, '390 商品日期带语音');
+
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+    now.getDate(),
+  ).padStart(2, '0')}`;
+  const safe = new Date(now.getTime() + 7 * 86400000);
+  const safeIso = `${safe.getFullYear()}-${String(safe.getMonth() + 1).padStart(2, '0')}-${String(
+    safe.getDate(),
+  ).padStart(2, '0')}`;
+  await go(page, '/farm');
+  await page.getByRole('button', { name: '新建计划' }).click();
+  ok((await page.locator('.template-chip').count()) === 5, '农事首批提供 5 个作物模板');
+  let templateText = '';
+  for (const chip of await page.locator('.template-chip').all())
+    templateText += (await chip.innerText()) + ' ';
+  for (const crop of ['水稻', '甘蔗', '柑橘', '叶菜', '玉米']) {
+    ok(templateText.includes(crop), `农事模板含${crop}`);
+  }
+  ok(await page.locator('.creator .voice-btn').isVisible(), '农事地块输入带语音按钮');
+  await page.locator('.creator input[type="text"]').first().fill('UI测试田');
+  await page.locator('.creator .date-field .text').fill(todayIso);
+  await page.getByRole('button', { name: '生成计划' }).click();
+  await page.waitForTimeout(300);
+  ok((await page.locator('.plan-head').count()) === 1, '新建计划后出现计划卡');
+  ok((await page.locator('.node').count()) === 7, '水稻模板生成 7 个节点');
+  ok((await page.locator('.agenda-item').count()) >= 2, '今日卡包含过期项与当天节点');
+
+  const sowItem = page.locator('.agenda-item').filter({ hasText: '播种' }).first();
+  await sowItem.getByRole('button', { name: '完成', exact: true }).click();
+  await page.waitForTimeout(200);
+  ok((await page.locator('.plan-meta').first().innerText()).includes('1/7'), '今日卡完成节点后进度更新');
+
+  const sprayNode = page.locator('.node').filter({ hasText: '打药' }).first();
+  await sprayNode.locator('.icon-op').first().click();
+  await page.locator('[role="dialog"] .date-field .text').fill(todayIso);
+  await page.getByRole('button', { name: '保存' }).click();
+  await page.waitForTimeout(250);
+  const sprayToday = page.locator('.node').filter({ hasText: '打药' }).first();
+  await sprayToday.getByRole('button', { name: '记录打药' }).click();
+  await page.locator('[role="dialog"] input[type="number"]').fill('7');
+  await page.getByRole('button', { name: '保存' }).click();
+  await page.waitForTimeout(250);
+  const sprayText = await page.locator('.node').filter({ hasText: '打药' }).first().innerText();
+  ok(sprayText.includes('还要等 7 天'), '打药后显示安全间隔倒计时');
+  ok(sprayText.includes('后可采收'), '安全间隔给出可采收日期');
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: /导出农事记录 CSV/ }).click();
+  const download = await downloadPromise;
+  const csvPath = await download.path();
+  const csv = await readFile(csvPath, 'utf8');
+  ok(download.suggestedFilename().endsWith('.csv'), 'CSV 导出文件名为 .csv');
+  ok(csv.includes('计划,作物,地块') && csv.includes('水稻'), 'CSV 含表头与计划数据');
+  ok(csv.includes('安全间隔天数') && csv.includes(safeIso), 'CSV 含安全间隔与可采收日期');
+
+  await page.getByRole('button', { name: /复制到下一季/ }).click();
+  await page.waitForTimeout(250);
+  ok((await page.locator('.plan-head').count()) === 2, '复制到下一季生成第二套计划');
+  const copied = await page.evaluate(() => JSON.parse(localStorage.getItem('ssdx.farm.plans') || '[]')[0]);
+  ok(
+    copied.startDate.startsWith(String(now.getFullYear() + 1) + '-'),
+    `复制计划播种日顺延一年（${copied.startDate}）`,
+  );
+  ok(
+    copied.nodes.every((node) => node.done === false),
+    '复制计划节点全部重置为待办',
+  );
+
+  await page.getByRole('button', { name: '发一条测试通知' }).click();
+  await page.waitForTimeout(200);
+  ok((await page.locator('.notice').innerText()).includes('还没开启通知'), '网页未授权时测试通知降级提示');
+  await noHorizontalOverflow(page, '390 农事提醒');
+
   await m.ctx.close();
   ok(errors.length === 0, `390 控制台无 error（${errors.join(' | ')}）`);
 
@@ -739,6 +834,12 @@ async function main() {
   await n.page.locator('.amount input').fill('1234567890');
   await n.page.waitForTimeout(200);
   ok((await bodyText(n.page)).includes('十二亿三千四百五十六万七千八百九十'), '320 数字读法可见');
+
+  await go(n.page, '/farm');
+  await noHorizontalOverflow(n.page, '320 农事提醒');
+  await n.page.getByRole('button', { name: '新建计划' }).click();
+  await noHorizontalOverflow(n.page, '320 农事新建计划');
+  ok(await n.page.locator('.creator .voice-btn').isVisible(), '320 农事地块语音按钮可见');
   await n.ctx.close();
 
   /* ---------- 1280：桌面分类不落单、结果两列 ---------- */
@@ -763,6 +864,10 @@ async function main() {
   await go(d.page, '/shelf');
   ok(await d.page.locator('.col-prod').first().isVisible(), '桌面列表显示生产日期列');
   ok(!(await d.page.locator('.prod-mobile').first().isVisible()), '桌面列表不重复显示手机生产日期行');
+
+  await go(d.page, '/farm');
+  await noHorizontalOverflow(d.page, '1280 农事提醒');
+  ok(await d.page.getByRole('button', { name: '新建计划' }).isVisible(), '1280 农事页有新建计划入口');
 
   // 标签栏：标签上沿要和顶栏分隔线留出间距，不能贴边。
   const tabTrack = await d.page.locator('.tabs .track').evaluate((el) => {

@@ -24,6 +24,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>用于把农事、商品或记事内容说进输入框；音频不保存、不上传。</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>用于把普通话转成可编辑文字；识别结果只填入当前输入框，不自动提交。</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

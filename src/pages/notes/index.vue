@@ -1,7 +1,7 @@
 /** * 记事本：随手记几笔，纯本地。 * 不做富文本与分类，一条 = 标题 + 正文，改完即存（kb 级数据，同步写 kv
 足够）。 */
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHead from '../../ui/components/page-head.vue';
 import { kv } from '../../platform/storage/kv';
@@ -10,6 +10,8 @@ import SearchField from '../../ui/components/search-field.vue';
 import EmptyState from '../../ui/components/empty-state.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
 import UiDialog from '../../ui/components/ui-dialog.vue';
+import VoiceInputButton from '../../ui/components/voice-input-button.vue';
+import { insertAtCursor, restoreCaret } from '../../ui/voice';
 
 interface Note {
   id: string;
@@ -24,7 +26,22 @@ const { t, locale } = useI18n();
 const notes = ref<Note[]>(kv.get<Note[]>(KEY, []));
 const keyword = ref('');
 const draft = ref({ title: '', body: '' });
+const titleInput = ref<HTMLInputElement | null>(null);
+const bodyInput = ref<HTMLTextAreaElement | null>(null);
 const editing = ref<string | null>(null);
+
+function onTitleVoice(text: string) {
+  const el = titleInput.value;
+  const inserted = insertAtCursor(draft.value.title, text, el?.selectionStart, el?.selectionEnd);
+  draft.value.title = inserted.value;
+  void nextTick(() => restoreCaret(el, inserted.caret));
+}
+function onBodyVoice(text: string) {
+  const el = bodyInput.value;
+  const inserted = insertAtCursor(draft.value.body, text, el?.selectionStart, el?.selectionEnd);
+  draft.value.body = inserted.value;
+  void nextTick(() => restoreCaret(el, inserted.caret));
+}
 
 watch(notes, (v) => kv.set(KEY, v), { deep: true });
 
@@ -87,15 +104,26 @@ function stamp(n: Note): string {
     <PageHead :title="t('notes.title')" />
 
     <div class="compose">
-      <input v-model="draft.title" type="text" :placeholder="t('notes.titlePlaceholder')" />
-      <textarea v-model="draft.body" rows="3" :placeholder="t('notes.bodyPlaceholder')" />
+      <div class="title-row">
+        <input
+          ref="titleInput"
+          v-model="draft.title"
+          type="text"
+          :placeholder="t('notes.titlePlaceholder')"
+        />
+        <VoiceInputButton :lang="locale" @result="onTitleVoice" @keyboard="titleInput?.focus()" />
+      </div>
+      <div class="body-row">
+        <textarea ref="bodyInput" v-model="draft.body" rows="3" :placeholder="t('notes.bodyPlaceholder')" />
+        <VoiceInputButton :lang="locale" @result="onBodyVoice" @keyboard="bodyInput?.focus()" />
+      </div>
       <div class="ops">
         <small>{{ t('notes.autoSave') }}</small>
         <button class="primary" type="button" @click="add">{{ t('notes.add') }}</button>
       </div>
     </div>
 
-    <SearchField v-model="keyword" :placeholder="t('notes.search')" />
+    <SearchField v-model="keyword" :placeholder="t('notes.search')" voice />
 
     <ul v-if="filtered.length" class="list">
       <li v-for="n in filtered" :key="n.id" class="note">
@@ -168,6 +196,17 @@ function stamp(n: Note): string {
 }
 .compose textarea {
   resize: vertical;
+}
+.title-row,
+.body-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.title-row input,
+.body-row textarea {
+  flex: 1 1 auto;
 }
 .ops {
   display: flex;

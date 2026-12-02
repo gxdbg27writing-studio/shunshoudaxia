@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHead from '../../ui/components/page-head.vue';
 import {
@@ -22,6 +22,8 @@ import UiButton from '../../ui/components/ui-button.vue';
 import UiIcon from '../../ui/components/ui-icon.vue';
 import UiDialog from '../../ui/components/ui-dialog.vue';
 import StatusDot from '../../ui/components/status-dot.vue';
+import VoiceInputButton from '../../ui/components/voice-input-button.vue';
+import { insertAtCursor, restoreCaret } from '../../ui/voice';
 import iconMinus from '../../assets/icons/minus.svg';
 
 interface Item {
@@ -54,6 +56,14 @@ const form = ref({
   exp: '',
   mode: 'prod' as 'prod' | 'exp',
 });
+const nameInput = ref<HTMLInputElement | null>(null);
+
+function onNameVoice(text: string) {
+  const el = nameInput.value;
+  const inserted = insertAtCursor(form.value.name, text, el?.selectionStart, el?.selectionEnd);
+  form.value.name = inserted.value;
+  void nextTick(() => restoreCaret(el, inserted.caret));
+}
 /** 保质期拆成「数字 + 单位」，内部仍拼成 “21天” 存，兼容旧数据与批量导入 */
 const shelfNum = ref('');
 const shelfUnit = ref<'hour' | 'day' | 'week' | 'month' | 'year'>('day');
@@ -80,6 +90,7 @@ const error = ref('');
 const notice = ref('');
 
 const { t, locale } = useI18n();
+const voiceLang = computed(() => (locale.value === 'zh-CN' ? 'zh-CN' : 'en-US'));
 const today = ref<YMD>(todayParts());
 
 const options = computed<EvalOptions>(() => ({
@@ -304,12 +315,16 @@ function remainText(r: Row): string {
     </div>
 
     <div class="form">
-      <input
-        v-model="form.name"
-        type="text"
-        :placeholder="t('shelf.namePlaceholder')"
-        :aria-label="t('shelf.name')"
-      />
+      <div class="name-row">
+        <input
+          ref="nameInput"
+          v-model="form.name"
+          type="text"
+          :placeholder="t('shelf.namePlaceholder')"
+          :aria-label="t('shelf.name')"
+        />
+        <VoiceInputButton :lang="voiceLang" @result="onNameVoice" @keyboard="nameInput?.focus()" />
+      </div>
       <DateField
         v-model="form.prod"
         :placeholder="t('shelf.prod') + ' 2026-11-20'"
@@ -537,6 +552,15 @@ function remainText(r: Row): string {
   border-radius: var(--radius-s);
   background: var(--c-bg);
   font-size: 0.95rem;
+}
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.name-row input {
+  flex: 1 1 auto;
 }
 /* 保质期：数字输入 + 单位下拉，两个控件拼成一行 */
 .shelf-life {

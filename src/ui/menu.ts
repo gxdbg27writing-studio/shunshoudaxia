@@ -22,6 +22,7 @@ export const FEATURE_MENU: MenuItem[] = [
   { name: 'shelf', icon: 'calendar-days', key: 'shelf.title' },
   { name: 'convert', icon: 'scale', key: 'convert.title' },
   { name: 'notes', icon: 'notebook-pen', key: 'notes.title' },
+  { name: 'farm', icon: 'calendar-clock', key: 'farm.title' },
 ];
 
 /** 路由 name → 页面标题的 i18n 键；没登记的按首页标题兜底 */
@@ -31,6 +32,7 @@ const TITLE_KEYS: Record<string, string> = {
   shelf: 'shelf.title',
   convert: 'convert.title',
   notes: 'notes.title',
+  farm: 'farm.title',
   appearance: 'hub.appearance',
   data: 'data.title',
   network: 'network.title',

@@ -81,6 +81,8 @@ export const StorageKeys = {
   uiConsent: 'ui.consent',
   records: 'app.records',
   rates: 'app.rates',
+  farmPlans: 'farm.plans',
+  farmSettings: 'farm.settings',
 } as const;
 
 /** 导出全部本地数据（键名不带前缀） */

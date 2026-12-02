@@ -4,7 +4,7 @@
  */
 import { kv, StorageKeys } from './kv';
 
-export type RecordRoute = 'shelf' | 'convert' | 'notes';
+export type RecordRoute = 'shelf' | 'convert' | 'notes' | 'farm';
 
 export interface ActionRecord {
   id: string;

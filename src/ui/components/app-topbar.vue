@@ -19,6 +19,7 @@ const { t } = useI18n();
     <SearchField
       class="find"
       dense
+      voice
       :model-value="keyword"
       :placeholder="t('home.search')"
       @update:model-value="emit('update:keyword', $event)"

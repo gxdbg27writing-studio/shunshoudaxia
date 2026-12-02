@@ -54,6 +54,16 @@ const MENU: MenuItem[] = [
     ready: true,
   },
   {
+    id: 'farm',
+    route: '/farm',
+    icon: 'calendar-clock',
+    zh: '农事提醒',
+    en: 'Farm reminders',
+    zhDesc: '作物节点、打药安全间隔',
+    enDesc: 'Crop tasks & spray intervals',
+    ready: true,
+  },
+  {
     id: 'image',
     icon: 'image',
     zh: '图片压缩',
