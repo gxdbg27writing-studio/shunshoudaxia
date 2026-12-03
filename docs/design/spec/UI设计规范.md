@@ -91,7 +91,7 @@
 | `ui-card.vue` | 面底卡片，md 16 / sm 12 | 第二批 |
 | `ui-list.vue` | 描边圆角的列表外壳 | 第二批 |
 | `setting-row.vue` | 图标 + 主副文案 + 箭头入口行 | 第二批 |
-| `search-field.vue` | 搜索框 | 待收口（第三批） |
+| `search-field.vue` | 搜索框；顶栏密集态与右侧语音圆钮同为 2.75rem 高，边框各自独立 | 已有 |
 | `empty-state.vue` | 空状态（一张小插画 + 一句说明） | 已有 |
 | `mobile-top-nav.vue` | 手机顶栏：返回/首页胶囊、首页找功能、设置齿轮 | v3 |
 | `update-hint.vue` / `install-hint.vue` | 更新、安装提示条 | 待收口（第三批） |
