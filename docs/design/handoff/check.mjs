@@ -85,6 +85,11 @@ await page.locator('[data-nav-group="help"]').hover();
 await page.waitForTimeout(250);
 ok((await count('#navFlyout .nf-col')) === 7, '帮助组 7 个二级栏目');
 ok((await count('#navFlyout .nf-leaf')) === 7, '帮助组 7 个无子页栏目各补自身');
+const colTops = await page
+  .locator('#navFlyout .nf-col')
+  .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+ok(colTops.filter((top) => top === colTops[0]).length === 4, '帮助组第一行 4 栏');
+ok(new Set(colTops).size === 2, '帮助组第 5 栏换到第二行');
 await page.mouse.move(700, 650);
 await page.waitForTimeout(320);
 ok(await page.locator('#navFlyout').isHidden(), '移出后弹层延迟关闭');

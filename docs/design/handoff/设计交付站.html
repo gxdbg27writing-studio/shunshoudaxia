@@ -538,7 +538,7 @@
       }
       .nf-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 18px 10px;
       }
       .nf-col {
@@ -3389,20 +3389,21 @@
             </section>`;
           })
           .join('');
+        const colCount = Math.min(group.items.length, 4);
         const count = group.items.reduce((n, item) => n + itemPageCount(item), 0);
         navFlyout.innerHTML = `<div class="nf-head">
             <span class="nf-title">${esc(group.name)}</span>
             <span class="nf-sub">${group.items.length} 栏 · ${count} 页</span>
             <button class="nf-close" data-nav-close aria-label="关闭菜单">${icon('x', 12)}</button>
           </div>
-          <div class="nf-grid">${cols}</div>`;
+          <div class="nf-grid" style="grid-template-columns:repeat(${colCount},minmax(0,1fr))">${cols}</div>`;
         navFlyout.hidden = false;
         $$('.nav-root').forEach((root) => {
           const on = root.dataset.navGroup === id;
           root.classList.toggle('open', on);
           root.setAttribute('aria-expanded', String(on));
         });
-        setFlyoutWidth(Math.min(720, Math.max(320, group.items.length * 132 + 36)));
+        setFlyoutWidth(Math.min(720, Math.max(320, colCount * 132 + 36)));
         positionFlyout(anchor);
         navFlyout.scrollTop = 0;
       }
