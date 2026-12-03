@@ -435,6 +435,174 @@
         text-align: center;
       }
 
+      /* 一级菜单 + 悬浮二级/三级弹出层 */
+      .nav-root {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        padding: 11px 10px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--w-muted);
+        text-align: left;
+      }
+      .nav-root:hover,
+      .nav-root.open {
+        background: var(--w-panel-2);
+        color: var(--w-text);
+      }
+      .nav-root.on {
+        background: var(--w-accent-soft);
+        color: var(--w-text);
+      }
+      .nav-root .nr-bar {
+        width: 3px;
+        height: 18px;
+        border-radius: 2px;
+        background: transparent;
+        flex: 0 0 auto;
+      }
+      .nav-root.on .nr-bar {
+        background: var(--w-accent);
+      }
+      .nr-name {
+        flex: 1;
+        min-width: 0;
+        font-size: 12.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .nr-count {
+        font-size: 9.5px;
+        color: var(--w-faint);
+      }
+      .nr-arrow {
+        color: var(--w-faint);
+        display: grid;
+        place-items: center;
+      }
+      .nav-root.open .nr-arrow {
+        color: var(--w-accent);
+      }
+
+      .nav-flyout {
+        position: fixed;
+        z-index: 36;
+        width: min(720px, calc(100vw - 248px));
+        max-height: calc(100vh - 24px);
+        overflow: auto;
+        padding: 15px 16px 16px;
+        border: 1px solid var(--w-line);
+        border-radius: 12px;
+        background: var(--w-panel);
+        box-shadow: 0 26px 70px rgba(0, 0, 0, 0.32);
+      }
+      [data-ui-theme='light'] .nav-flyout {
+        box-shadow: 0 24px 60px rgba(45, 33, 18, 0.18);
+      }
+      .nf-head {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        padding: 0 2px 11px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid var(--w-line-soft);
+      }
+      .nf-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--w-text);
+      }
+      .nf-sub {
+        font-size: 10px;
+        color: var(--w-faint);
+      }
+      .nf-close {
+        margin-left: auto;
+        width: 24px;
+        height: 24px;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--w-faint);
+        display: grid;
+        place-items: center;
+      }
+      .nf-close:hover {
+        background: var(--w-panel-2);
+        color: var(--w-text);
+      }
+      .nf-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+        gap: 18px 10px;
+      }
+      .nf-col {
+        min-width: 0;
+      }
+      .nf-parent {
+        display: block;
+        width: 100%;
+        padding: 2px 6px 7px;
+        border: 0;
+        background: transparent;
+        color: var(--w-text);
+        text-align: left;
+        font-size: 12.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .nf-parent:hover {
+        color: var(--w-accent);
+      }
+      .nf-route {
+        display: block;
+        margin-top: 1px;
+        color: var(--w-muted);
+        font-size: 9.5px;
+        font-family: ui-monospace, Consolas, monospace;
+        font-weight: 400;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .nf-leaf {
+        display: block;
+        width: 100%;
+        padding: 5px 6px;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--w-muted);
+        text-align: left;
+        font-size: 11.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .nf-leaf:hover {
+        background: var(--w-panel-2);
+        color: var(--w-text);
+      }
+      .nf-leaf.on {
+        background: var(--w-accent-soft);
+        color: var(--w-text);
+      }
+      .nf-leaf.self {
+        color: var(--w-muted);
+      }
+      .nf-search-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
       .lib-list {
         padding: 0 6px;
       }
@@ -2066,6 +2234,7 @@
               <input id="pageFilter" type="search" placeholder="搜页面名或路由" autocomplete="off" />
             </div>
             <div id="pageList" role="list"></div>
+            <div id="navFlyout" class="nav-flyout" hidden></div>
 
             <div class="sec-title">规范与交付</div>
             <nav class="lib-list" id="libList">
@@ -2597,7 +2766,7 @@
         },
         smart: {
           route: '/smart',
-          files: ['src/pages/smart/index.vue', 'src/core/smart/parser.ts', 'src/ui/components/voice-hold-button.vue', 'src/ui/smart-prefill.ts'],
+          files: ['src/pages/home/subpages/smart/index.vue', 'src/core/smart/parser.ts', 'src/ui/components/voice-hold-button.vue', 'src/ui/smart-prefill.ts'],
           structure: '说明 → 输入方式（文字 / 语音）→ 示例 → 识别结果 → 去填写',
           notes: [
             '文字与长按语音两种入口；partial 结果实时上屏，单次上限 15 秒。',
@@ -2609,7 +2778,7 @@
         },
         'smart-voice': {
           route: '/smart?mode=voice',
-          files: ['src/pages/smart/index.vue', 'src/ui/components/voice-hold-button.vue', 'src/platform/voice.ts'],
+          files: ['src/pages/home/subpages/smart/index.vue', 'src/ui/components/voice-hold-button.vue', 'src/platform/voice.ts'],
           structure: '说明 → 文字 / 语音分段 → 语音输入卡（长按区 / 实时文字 / 失败原因）→ 识别结果',
           notes: [
             '语音卡与文字框各自独立边框，外加大卡不套边框；长按区横向铺满。',
@@ -2621,7 +2790,7 @@
         },
         shelf: {
           route: '/shelf',
-          files: ['src/pages/shelf/index.vue', 'src/core/date/shelf.ts', 'src/core/date/batch.ts'],
+          files: ['src/pages/home/subpages/shelf/index.vue', 'src/core/date/shelf.ts', 'src/core/date/batch.ts'],
           structure: '临期阈值 → 录入表单 → 批量粘贴 → 汇总 → 状态表',
           notes: [
             '四档状态：正常 / 临期 / 今日到期 / 过期；颜色之外必须有文字。',
@@ -2633,7 +2802,7 @@
         },
         'convert-weight': {
           route: '/convert?cat=weight',
-          files: ['src/pages/convert/index.vue', 'src/core/convert/index.ts', 'src/core/convert/range.ts'],
+          files: ['src/pages/home/subpages/convert/index.vue', 'src/core/convert/index.ts', 'src/core/convert/range.ts'],
           structure: '分类 chip → 金额步进 → 单位选择 → 结果列表 → 说明',
           notes: [
             '固定 10 类：重量 / 长度 / 面积 / 体积容量 / 日期时间 / 速度 / 电量 / 单价 / 数字 / 货币。',
@@ -2645,14 +2814,14 @@
         },
         notes: {
           route: '/notes',
-          files: ['src/pages/notes/index.vue', 'src/platform/storage/records.ts'],
+          files: ['src/pages/home/subpages/notes/index.vue', 'src/platform/storage/records.ts'],
           structure: '编辑区（标题 + 正文）→ 搜索 → 列表',
           notes: ['标题 + 正文，改完即存，不设保存按钮。', '列表显示标题、摘要与时间；搜索匹配标题与正文。', '删除要确认；空标题回退为正文首行。', '语音插入按光标位置，不自动提交。'],
           accept: ['失焦即保存；重开应用内容还在。', '删除有确认，确认前不删。', '空状态不占满整屏。'],
         },
         farm: {
           route: '/farm',
-          files: ['src/pages/farm/index.vue', 'src/core/farm/model.ts', 'src/platform/farm-notify.ts'],
+          files: ['src/pages/home/subpages/farm/index.vue', 'src/core/farm/model.ts', 'src/platform/farm-notify.ts'],
           structure: '计划卡 → 今日 → 未来 7 天 → 节点动作 → 安全间隔 → 通知设置',
           notes: [
             '今日 / 未来 7 天两段；节点可完成、推迟、跳过。',
@@ -2741,7 +2910,7 @@
         },
         welcome: {
           route: '/welcome',
-          files: ['src/pages/welcome/index.vue', 'src/ui/consent.ts'],
+          files: ['src/pages/home/subpages/welcome/index.vue', 'src/ui/consent.ts'],
           structure: '三张数据边界卡 → 两份条款 → 同意 / 拒绝',
           notes: ['三条数据边界 + 两份条款 + 拒绝即退出。', '未同意前只放行 welcome / terms / privacy / third。', '同意值带协议版本号，改协议要升版本。'],
           accept: ['不同意不进入首页。', '条款链接可打开且能返回。'],
@@ -2764,7 +2933,7 @@
       Object.entries(CONVERT_META).forEach(([cat, info]) => {
         PAGE_META[`convert-${cat}`] = {
           route: `/convert?cat=${cat}`,
-          files: ['src/pages/convert/index.vue', 'src/core/convert/index.ts', 'src/core/convert/range.ts'],
+          files: ['src/pages/home/subpages/convert/index.vue', 'src/core/convert/index.ts', 'src/core/convert/range.ts'],
           structure: `${info.name}分类 → 数值输入 → 源单位 → 结果列表`,
           notes: [info.note, '分类 chip 桌面 1280 一行排开；手机换行，不产生页面横向滚动。', '每个单位同时显示中文名与符号，如「公斤 (kg)」。', '超范围先软提示确认，硬上限直接拒绝。'],
           accept: [`单位覆盖：${info.units}。`, '结果列表标出源单位一行。', '切分类不清空输入，只重算。'],
@@ -3105,30 +3274,17 @@
         },
       ];
 
-      const NAV_KEY = 'ssdx.handoff.nav';
-      const NAV_DEFAULT_GROUPS = { start: true, tools: true, settings: false, help: false };
-      const NAV_DEFAULT_PARENTS = { 'convert-weight': true, settings: true };
-      let navPrefs = { groups: { ...NAV_DEFAULT_GROUPS }, parents: { ...NAV_DEFAULT_PARENTS } };
-      try {
-        const saved = JSON.parse(localStorage.getItem(NAV_KEY) || 'null');
-        if (saved && typeof saved === 'object') {
-          navPrefs.groups = { ...NAV_DEFAULT_GROUPS, ...(saved.groups || {}) };
-          navPrefs.parents = { ...NAV_DEFAULT_PARENTS, ...(saved.parents || {}) };
-        }
-      } catch {
-        /* 坏值回默认 */
-      }
-      const saveNav = () => localStorage.setItem(NAV_KEY, JSON.stringify(navPrefs));
+      /* 左侧只放一级菜单；悬浮/点击后在右侧弹出二级栏目，栏目内列三级页面。
+         二级只有一页时，把该页本身再作为三级补一行，避免空栏。 */
+      let navOpenGroup = null;
+      let navCloseTimer = null;
+      const navFlyout = $('#navFlyout');
+      const navRail = $('#pageList');
 
-      function renderPageList() {
+      function navGroups() {
         const platformPages = pagesOf(state.platform);
         const avail = new Map(platformPages.map((p) => [p.key, p]));
-        const q = state.filter.trim().toLowerCase();
-        const current = state.key;
-
-        let visiblePages = 0;
-        const groups = NAV_GROUPS.map((group) => {
-          const groupHit = Boolean(q) && group.name.toLowerCase().includes(q);
+        return NAV_GROUPS.map((group) => {
           const items = group.items
             .map((item) => {
               const page = avail.get(item.key);
@@ -3136,118 +3292,221 @@
               const children = (item.children || [])
                 .map((child) => ({ ...child, page: avail.get(child.key) }))
                 .filter((child) => child.page);
-              return { ...item, page, children };
-            })
-            .filter(Boolean)
-            .map((item) => {
-              if (!q || groupHit) return item;
-              const selfHit = `${item.label || item.page.name} ${item.page.name} ${item.page.route}`.toLowerCase().includes(q);
-              const kids = item.children.filter((child) => `${child.label} ${child.page.route}`.toLowerCase().includes(q));
-              if (!selfHit && !kids.length) return null;
-              return { ...item, children: kids };
+              return { ...item, label: item.label || page.name, page, children };
             })
             .filter(Boolean);
-
-          items.forEach((item) => (visiblePages += 1 + item.children.length));
-          if (!items.length && !groupHit) return null;
           return { ...group, items };
-        }).filter(Boolean);
-
-        $('#pageCount').textContent = q
-          ? `${visiblePages} / ${platformPages.length} 页`
-          : `${platformPages.length} 页`;
-
-        const rowHtml = (page, { sub = false, label = '' } = {}) => {
-          const variants = variantsOf(page.key, state.platform).length;
-          const on = page.key === current;
-          return `<div class="page-row">
-            <button class="page-item ${on ? 'on' : ''}" data-page="${page.key}" role="listitem">
-              <span class="pi-main">
-                <span class="pi-name">${esc(label || page.name)}</span>
-                <span class="pi-route">${esc(page.route)}</span>
-              </span>
-              ${sub ? '' : variants ? `<span class="pi-badge alt">${variants} 变体</span>` : `<span class="pi-badge">基线</span>`}
-            </button>
-          </div>`;
-        };
-
-        $('#pageList').innerHTML = groups.length
-          ? groups
-              .map((group) => {
-                const childrenOfCurrent = group.items.some(
-                  (item) => item.key === current || item.children.some((child) => child.key === current),
-                );
-                const open = q ? true : childrenOfCurrent || navPrefs.groups[group.id] !== false;
-                const count = group.items.reduce((n, item) => n + 1 + item.children.length, 0);
-                const body = group.items
-                  .map((item) => {
-                    const isSelected = current === item.key || item.children.some((child) => child.key === current);
-                    const parentOpen = q
-                      ? true
-                      : isSelected || navPrefs.parents[item.key] !== false;
-                    if (!item.children.length) return rowHtml(item.page);
-                    return `<div class="page-row">
-                        <button class="page-item ${current === item.key ? 'on' : isSelected ? 'near' : ''}" data-page="${item.key}">
-                          <span class="pi-main">
-                            <span class="pi-name">${esc(item.label || item.page.name)}</span>
-                            <span class="pi-route">${esc(item.page.route)}</span>
-                          </span>
-                          <span class="pi-badge alt">${item.children.length} 子项</span>
-                        </button>
-                        <button class="nav-caret ${parentOpen ? 'open' : ''}" data-parent-toggle="${item.key}"
-                          aria-label="${parentOpen ? '收起' : '展开'}子页" aria-expanded="${parentOpen}">
-                          ${icon('chevron-right', 12)}
-                        </button>
-                      </div>
-                      ${
-                        parentOpen
-                          ? `<div class="nav-subs">${item.children
-                              .map((child) => rowHtml(child.page, { sub: true, label: child.label }))
-                              .join('')}</div>`
-                          : ''
-                      }`;
-                  })
-                  .join('');
-                return `<div class="nav-group" data-group="${group.id}">
-                  <button class="nav-group-head" data-group-toggle="${group.id}" aria-expanded="${open}">
-                    <span class="ng-caret ${open ? 'open' : ''}">${icon('chevron-right', 12)}</span>
-                    <span class="ng-name">${group.name}</span>
-                    <span class="ng-count">${count} 项</span>
-                  </button>
-                  ${open ? `<div class="nav-group-body">${body}</div>` : ''}
-                </div>`;
-              })
-              .join('')
-          : '<div class="nav-empty">没有匹配的页面，换个关键词试试。</div>';
-
-        $('#pageList').onclick = (e) => {
-          const head = e.target.closest('[data-group-toggle]');
-          if (head) {
-            const id = head.dataset.groupToggle;
-            const openNow = navPrefs.groups[id] !== false;
-            navPrefs.groups[id] = !openNow;
-            saveNav();
-            renderPageList();
-            return;
-          }
-          const caret = e.target.closest('[data-parent-toggle]');
-          if (caret) {
-            const key = caret.dataset.parentToggle;
-            const openNow = navPrefs.parents[key] !== false;
-            navPrefs.parents[key] = !openNow;
-            saveNav();
-            renderPageList();
-            return;
-          }
-          const btn = e.target.closest('.page-item');
-          if (!btn) return;
-          state.key = btn.dataset.page;
-          state.box = null;
-          state.zoom = null;
-          setView('pages');
-          render();
-        };
+        }).filter((group) => group.items.length);
       }
+
+      function itemPageCount(item) {
+        return new Set([item.page.key, ...item.children.map((child) => child.page.key)]).size;
+      }
+
+      function navTotal(groups) {
+        return groups.reduce(
+          (n, group) => n + group.items.reduce((m, item) => m + itemPageCount(item), 0),
+          0,
+        );
+      }
+
+      function navSearch(groups, q) {
+        const out = [];
+        const seen = new Set();
+        const add = (page, label, meta) => {
+          if (seen.has(page.key)) return;
+          seen.add(page.key);
+          out.push({ page, label, meta });
+        };
+        groups.forEach((group) => {
+          const groupHit = group.name.toLowerCase().includes(q);
+          group.items.forEach((item) => {
+            const selfHit = `${item.label} ${item.page.name} ${item.page.route}`.toLowerCase().includes(q);
+            if (groupHit || selfHit) {
+              add(item.page, item.label, group.name);
+              item.children.forEach((child) => add(child.page, child.label, `${group.name} · ${item.label}`));
+            } else {
+              item.children.forEach((child) => {
+                if (`${child.label} ${child.page.route}`.toLowerCase().includes(q)) {
+                  add(child.page, child.label, `${group.name} · ${item.label}`);
+                }
+              });
+            }
+          });
+        });
+        return out;
+      }
+
+      function positionFlyout(anchor) {
+        const r = anchor.getBoundingClientRect();
+        navFlyout.style.left = `${r.right + 8}px`;
+        navFlyout.style.top = `${Math.max(8, Math.min(r.top - 12, window.innerHeight - 180))}px`;
+      }
+
+      function setFlyoutWidth(width) {
+        navFlyout.style.width = `min(${width}px, calc(100vw - 248px))`;
+      }
+
+      function closeNavFlyout() {
+        navOpenGroup = null;
+        clearTimeout(navCloseTimer);
+        navFlyout.hidden = true;
+        navFlyout.innerHTML = '';
+        $$('.nav-root').forEach((root) => {
+          root.classList.remove('open');
+          root.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      function scheduleNavClose() {
+        clearTimeout(navCloseTimer);
+        navCloseTimer = setTimeout(closeNavFlyout, 180);
+      }
+
+      function openGroupFlyout(id, anchor) {
+        const groups = navGroups();
+        const group = groups.find((g) => g.id === id);
+        if (!group) return;
+        navOpenGroup = id;
+        const current = state.key;
+        const cols = group.items
+          .map((item) => {
+            const leaves = item.children.length
+              ? item.children
+              : [{ key: item.key, label: item.label, page: item.page, self: true }];
+            const kids = leaves
+              .map(
+                (leaf) => `<button class="nf-leaf ${leaf.self ? 'self' : ''} ${leaf.page.key === current ? 'on' : ''}"
+                  data-page="${leaf.page.key}">${esc(leaf.label)}</button>`,
+              )
+              .join('');
+            return `<section class="nf-col">
+              <button class="nf-parent" data-page="${item.page.key}">
+                <span>${esc(item.label)}</span>
+                <span class="nf-route">${esc(item.page.route)}</span>
+              </button>
+              ${kids}
+            </section>`;
+          })
+          .join('');
+        const count = group.items.reduce((n, item) => n + itemPageCount(item), 0);
+        navFlyout.innerHTML = `<div class="nf-head">
+            <span class="nf-title">${esc(group.name)}</span>
+            <span class="nf-sub">${group.items.length} 栏 · ${count} 页</span>
+            <button class="nf-close" data-nav-close aria-label="关闭菜单">${icon('x', 12)}</button>
+          </div>
+          <div class="nf-grid">${cols}</div>`;
+        navFlyout.hidden = false;
+        $$('.nav-root').forEach((root) => {
+          const on = root.dataset.navGroup === id;
+          root.classList.toggle('open', on);
+          root.setAttribute('aria-expanded', String(on));
+        });
+        setFlyoutWidth(Math.min(720, Math.max(320, group.items.length * 132 + 36)));
+        positionFlyout(anchor);
+        navFlyout.scrollTop = 0;
+      }
+
+      function openSearchFlyout(anchor, results) {
+        navOpenGroup = null;
+        $$('.nav-root').forEach((root) => root.classList.remove('open'));
+        if (!results.length) {
+          navFlyout.hidden = true;
+          navFlyout.innerHTML = '';
+          return;
+        }
+        const rows = results
+          .map(
+            (hit) => `<button class="page-item ${hit.page.key === state.key ? 'on' : ''}" data-page="${hit.page.key}">
+              <span class="pi-main">
+                <span class="pi-name">${esc(hit.label)}</span>
+                <span class="pi-route">${esc(hit.meta)} · ${esc(hit.page.route)}</span>
+              </span>
+            </button>`,
+          )
+          .join('');
+        navFlyout.innerHTML = `<div class="nf-head">
+            <span class="nf-title">搜索结果</span>
+            <span class="nf-sub">${results.length} 页</span>
+            <button class="nf-close" data-nav-close aria-label="关闭菜单">${icon('x', 12)}</button>
+          </div>
+          <div class="nf-search-list">${rows}</div>`;
+        navFlyout.hidden = false;
+        setFlyoutWidth(420);
+        positionFlyout(anchor);
+        navFlyout.scrollTop = 0;
+      }
+
+      function renderPageList() {
+        const groups = navGroups();
+        const total = navTotal(groups);
+        const q = state.filter.trim().toLowerCase();
+        const current = state.key;
+        const results = q ? navSearch(groups, q) : null;
+
+        $('#pageCount').textContent = q ? `${results.length} / ${total} 页` : `${total} 页`;
+
+        navRail.innerHTML = groups
+          .map((group) => {
+            const on = group.items.some(
+              (item) => item.key === current || item.children.some((child) => child.key === current),
+            );
+            const count = group.items.reduce((n, item) => n + itemPageCount(item), 0);
+            return `<button class="nav-root ${on ? 'on' : ''}" data-nav-group="${group.id}"
+              aria-haspopup="true" aria-expanded="false">
+              <span class="nr-bar"></span>
+              <span class="nr-name">${esc(group.name)}</span>
+              <span class="nr-count">${count} 页</span>
+              <span class="nr-arrow">${icon('chevron-right', 12)}</span>
+            </button>`;
+          })
+          .join('');
+
+        if (q) openSearchFlyout($('.page-search'), results);
+        else closeNavFlyout();
+      }
+
+      function chooseNavPage(key) {
+        state.key = key;
+        state.box = null;
+        state.zoom = null;
+        setView('pages');
+        closeNavFlyout();
+        render();
+      }
+
+      navRail.addEventListener('mouseover', (e) => {
+        if (state.filter.trim()) return;
+        const root = e.target.closest('[data-nav-group]');
+        if (!root) return;
+        clearTimeout(navCloseTimer);
+        if (root.dataset.navGroup !== navOpenGroup) openGroupFlyout(root.dataset.navGroup, root);
+      });
+      navRail.addEventListener('mouseleave', scheduleNavClose);
+      navRail.addEventListener('click', (e) => {
+        if (state.filter.trim()) return;
+        const root = e.target.closest('[data-nav-group]');
+        if (!root) return;
+        openGroupFlyout(root.dataset.navGroup, root);
+      });
+      navFlyout.addEventListener('mouseenter', () => clearTimeout(navCloseTimer));
+      navFlyout.addEventListener('mouseleave', scheduleNavClose);
+      navFlyout.addEventListener('click', (e) => {
+        if (e.target.closest('[data-nav-close]')) {
+          closeNavFlyout();
+          return;
+        }
+        const btn = e.target.closest('[data-page]');
+        if (btn) chooseNavPage(btn.dataset.page);
+      });
+      document.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#navFlyout') || e.target.closest('#pageList') || e.target.closest('.page-search')) return;
+        closeNavFlyout();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeNavFlyout();
+      });
+      window.addEventListener('resize', closeNavFlyout);
 
       /* ================= 画布 ================= */
       function frameMarkup(screen, zoom) {

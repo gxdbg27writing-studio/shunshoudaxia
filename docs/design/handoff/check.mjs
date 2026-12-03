@@ -1,8 +1,8 @@
 /**
  * 设计交付站 · 冒烟走查
  *
- * 不重新出图，只打开已生成的 设计交付站.html，验证目录分组、子页折叠、
- * 搜索、三端页数与标注盒子是否仍可用。改了交付站 HTML 或重采后跑一遍。
+ * 不重新出图，只打开已生成的 设计交付站.html，验证一级菜单、悬浮
+ * 二级/三级弹层、搜索、三端页数与标注盒子是否仍可用。改了交付站 HTML 或重采后跑一遍。
  *
  * 用法（仓库根目录）：
  *   node docs/design/handoff/check.mjs
@@ -57,35 +57,47 @@ await page.locator('#btnUiTheme').click();
 ok((await page.locator('html').getAttribute('data-ui-theme')) === 'dark', '可切深色');
 ok((await page.locator('.brand img').evaluate((el) => getComputedStyle(el).filter)).includes('invert(1)'), '深色下 Logo 转白');
 await page.locator('#btnUiTheme').click();
-ok((await count('.nav-group')) === 4, '目录 4 组');
-ok((await count('[data-group="tools"] .page-item')) > 4, '工具组默认展开');
-ok((await count('[data-group="tools"] .nav-subs .page-item')) === 10, '换算 10 个子页默认展开');
-ok((await count('.page-item[data-page="smart-voice"]')) === 1, '智能识别语音模式在目录里');
-await page.locator('.page-item[data-page="smart-voice"]').click();
+
+ok((await count('.nav-root')) === 4, '一级菜单 4 项');
+await page.locator('[data-nav-group="start"]').hover();
+await page.waitForTimeout(250);
+ok(await page.locator('#navFlyout').isVisible(), '悬浮一级菜单出现弹层');
+ok((await count('#navFlyout .nf-col')) === 2, '开始组 2 个二级栏目');
+ok((await count('#navFlyout .nf-leaf')) === 2, '开始组首页自身补为三级');
+ok((await count('#navFlyout .nf-leaf[data-page="smart-voice"]')) === 1, '语音模式在三级菜单里');
+await page.locator('#navFlyout .nf-leaf[data-page="smart-voice"]').click();
 await page.waitForTimeout(300);
 ok((await page.locator('.shotwrap img').getAttribute('src')).endsWith('m-smart-voice.png'), '切到语音模式快照');
 ok((await page.locator('#inspector').innerText()).includes('语音输入'), '右栏说明语音输入');
+ok(await page.locator('#navFlyout').isHidden(), '选页后弹层关闭');
 
-await page.locator('[data-group-toggle="tools"]').click();
-ok((await count('[data-group="tools"] .page-item')) === 0, '工具组可收起');
-await page.locator('[data-group-toggle="tools"]').click();
-ok((await count('[data-group="tools"] .page-item')) > 4, '工具组可展开');
-
-await page.locator('[data-group-toggle="settings"]').click();
-ok((await count('[data-group="settings"] .page-item')) === 5, '设置组含 3 个子页可展开');
-await page.locator('[data-parent-toggle="convert-weight"]').click();
-ok((await count('[data-group="tools"] .nav-subs')) === 0, '换算子项可收起');
-await page.locator('[data-parent-toggle="convert-weight"]').click();
-ok((await count('[data-group="tools"] .nav-subs .page-item')) === 10, '换算子项可展开');
-
-await page.locator('.nav-subs .page-item[data-page="convert-area"]').click();
+await page.locator('[data-nav-group="tools"]').hover();
+await page.waitForTimeout(250);
+ok((await count('#navFlyout .nf-col')) === 4, '工具组 4 个二级栏目');
+ok((await count('#navFlyout .nf-leaf')) === 13, '工具组 13 个三级项');
+ok((await count('#navFlyout .nf-leaf[data-page="convert-area"]')) === 1, '换算面积在三级菜单里');
+await page.locator('#navFlyout .nf-leaf[data-page="convert-area"]').click();
 await page.waitForTimeout(300);
 ok((await page.locator('.shotwrap img').getAttribute('src')).endsWith('m-convert-area.png'), '切到面积子页');
 ok((await page.locator('#inspector').innerText()).includes('面积'), '右栏切到面积');
 
+await page.locator('[data-nav-group="help"]').hover();
+await page.waitForTimeout(250);
+ok((await count('#navFlyout .nf-col')) === 7, '帮助组 7 个二级栏目');
+ok((await count('#navFlyout .nf-leaf')) === 7, '帮助组 7 个无子页栏目各补自身');
+await page.mouse.move(700, 650);
+await page.waitForTimeout(320);
+ok(await page.locator('#navFlyout').isHidden(), '移出后弹层延迟关闭');
+
+await page.locator('[data-nav-group="settings"]').click();
+await page.waitForTimeout(200);
+ok(await page.locator('#navFlyout').isVisible(), '点击一级菜单可打开（触屏）');
+await page.keyboard.press('Escape');
+ok(await page.locator('#navFlyout').isHidden(), 'Escape 关闭弹层');
+
 await page.locator('#pageFilter').fill('隐私');
 await page.waitForTimeout(300);
-ok((await count('.page-item')) === 1, '搜索「隐私」只剩 1 项');
+ok((await count('#navFlyout .nf-search-list .page-item')) === 1, '搜索「隐私」只剩 1 项');
 ok((await page.locator('#pageCount').innerText()) === '1 / 28 页', '搜索计数');
 await page.locator('#pageFilter').fill('');
 await page.waitForTimeout(200);
@@ -96,7 +108,7 @@ await page.locator('#platTabs button[data-plat="web"]').click();
 ok((await page.locator('#pageCount').innerText()) === '17 页', '网页 17 页');
 await page.locator('#platTabs button[data-plat="mobile"]').click();
 
-ok((await count('[data-group="settings"] .page-item')) === 5, '折叠状态写入本机');
+ok((await count('[data-nav-group="settings"] .nr-count')) === 1, '一级菜单带页数');
 await page.locator('.box').first().waitFor({ timeout: 3000 });
 ok((await count('.box')) > 20, '面积页标注盒子存在');
 
@@ -125,3 +137,4 @@ if (failed.length) {
   process.exit(1);
 }
 console.log('OK 交付站冒烟通过');
+
