@@ -62,6 +62,7 @@ const CONVERT_CATS = [
 const SCREENS = [
   { id: 'm-home', platform: 'mobile', name: '首页', route: '/', full: true, file: 'src/pages/home/index.vue' },
   { id: 'm-smart', platform: 'mobile', name: '智能识别', route: '/smart', full: true, file: 'src/pages/smart/index.vue' },
+  { id: 'm-smart-voice', platform: 'mobile', name: '智能识别 · 语音', route: '/smart?mode=voice', full: true, voice: true, file: 'src/pages/smart/index.vue' },
   { id: 'm-shelf', platform: 'mobile', name: '商品日期', route: '/shelf', full: true, file: 'src/pages/shelf/index.vue' },
   ...CONVERT_CATS.map(([cat, name]) => ({
     id: `m-convert-${cat}`,
@@ -74,16 +75,16 @@ const SCREENS = [
   { id: 'm-notes', platform: 'mobile', name: '记事本', route: '/notes', full: true, file: 'src/pages/notes/index.vue' },
   { id: 'm-farm', platform: 'mobile', name: '农事提醒', route: '/farm', full: true, file: 'src/pages/farm/index.vue' },
   { id: 'm-settings', platform: 'mobile', name: '设置', route: '/settings', full: true, file: 'src/pages/settings/index.vue' },
-  { id: 'm-appearance', platform: 'mobile', name: '外观设置', route: '/settings/appearance', full: true, file: 'src/pages/appearance/index.vue' },
-  { id: 'm-data', platform: 'mobile', name: '数据备份', route: '/settings/data', full: true, file: 'src/pages/data/index.vue' },
-  { id: 'm-network', platform: 'mobile', name: '联网数据', route: '/settings/network', full: true, file: 'src/pages/network/index.vue' },
-  { id: 'm-records', platform: 'mobile', name: '操作记录', route: '/records', full: true, file: 'src/pages/records/index.vue' },
-  { id: 'm-guide', platform: 'mobile', name: '使用说明', route: '/guide', full: true, file: 'src/pages/guide/index.vue' },
-  { id: 'm-feedback', platform: 'mobile', name: '问题反馈', route: '/feedback', full: true, file: 'src/pages/feedback/index.vue' },
-  { id: 'm-about', platform: 'mobile', name: '关于', route: '/about', full: true, file: 'src/pages/about/index.vue' },
-  { id: 'm-terms', platform: 'mobile', name: '服务条款', route: '/terms', full: true, file: 'src/pages/legal/index.vue' },
-  { id: 'm-privacy', platform: 'mobile', name: '隐私政策', route: '/privacy', full: true, file: 'src/pages/legal/index.vue' },
-  { id: 'm-third', platform: 'mobile', name: '第三方许可', route: '/third', full: true, file: 'src/pages/legal/index.vue' },
+  { id: 'm-appearance', platform: 'mobile', name: '外观设置', route: '/settings/appearance', full: true, file: 'src/pages/settings/subpages/appearance/index.vue' },
+  { id: 'm-data', platform: 'mobile', name: '数据备份', route: '/settings/data', full: true, file: 'src/pages/settings/subpages/data/index.vue' },
+  { id: 'm-network', platform: 'mobile', name: '联网数据', route: '/settings/network', full: true, file: 'src/pages/settings/subpages/network/index.vue' },
+  { id: 'm-records', platform: 'mobile', name: '操作记录', route: '/settings/records', full: true, file: 'src/pages/settings/subpages/records/index.vue' },
+  { id: 'm-guide', platform: 'mobile', name: '使用说明', route: '/settings/guide', full: true, file: 'src/pages/settings/subpages/guide/index.vue' },
+  { id: 'm-feedback', platform: 'mobile', name: '问题反馈', route: '/settings/feedback', full: true, file: 'src/pages/settings/subpages/feedback/index.vue' },
+  { id: 'm-about', platform: 'mobile', name: '关于', route: '/settings/about', full: true, file: 'src/pages/settings/subpages/about/index.vue' },
+  { id: 'm-terms', platform: 'mobile', name: '服务条款', route: '/settings/terms', full: true, file: 'src/pages/settings/subpages/legal/index.vue' },
+  { id: 'm-privacy', platform: 'mobile', name: '隐私政策', route: '/settings/privacy', full: true, file: 'src/pages/settings/subpages/legal/index.vue' },
+  { id: 'm-third', platform: 'mobile', name: '第三方许可', route: '/settings/third', full: true, file: 'src/pages/settings/subpages/legal/index.vue' },
   { id: 'm-welcome', platform: 'mobile', name: '首启同意', route: '/welcome', full: true, noConsent: true, file: 'src/pages/welcome/index.vue' },
   { id: 'm-home-dark', platform: 'mobile', name: '首页 · 深色', route: '/', full: true, theme: 'dark', file: 'src/pages/home/index.vue', base: 'm-home' },
   { id: 'm-shelf-dark', platform: 'mobile', name: '商品日期 · 深色', route: '/shelf', full: true, theme: 'dark', file: 'src/pages/shelf/index.vue', base: 'm-shelf' },
@@ -104,14 +105,15 @@ const SCREENS = [
   })),
   { id: 'd-notes', platform: 'desktop', name: '记事本', route: '/notes', file: 'src/pages/notes/index.vue' },
   { id: 'd-smart', platform: 'desktop', name: '智能识别', route: '/smart', file: 'src/pages/smart/index.vue' },
+  { id: 'd-smart-voice', platform: 'desktop', name: '智能识别 · 语音', route: '/smart?mode=voice', voice: true, file: 'src/pages/smart/index.vue' },
   { id: 'd-farm', platform: 'desktop', name: '农事提醒', route: '/farm', file: 'src/pages/farm/index.vue' },
   { id: 'd-settings', platform: 'desktop', name: '设置', route: '/settings', file: 'src/pages/settings/index.vue' },
-  { id: 'd-guide', platform: 'desktop', name: '使用说明', route: '/guide', file: 'src/pages/guide/index.vue' },
-  { id: 'd-feedback', platform: 'desktop', name: '问题反馈', route: '/feedback', file: 'src/pages/feedback/index.vue' },
-  { id: 'd-about', platform: 'desktop', name: '关于', route: '/about', file: 'src/pages/about/index.vue' },
-  { id: 'd-terms', platform: 'desktop', name: '服务条款', route: '/terms', file: 'src/pages/legal/index.vue' },
-  { id: 'd-privacy', platform: 'desktop', name: '隐私政策', route: '/privacy', file: 'src/pages/legal/index.vue' },
-  { id: 'd-third', platform: 'desktop', name: '第三方许可', route: '/third', file: 'src/pages/legal/index.vue' },
+  { id: 'd-guide', platform: 'desktop', name: '使用说明', route: '/settings/guide', file: 'src/pages/settings/subpages/guide/index.vue' },
+  { id: 'd-feedback', platform: 'desktop', name: '问题反馈', route: '/settings/feedback', file: 'src/pages/settings/subpages/feedback/index.vue' },
+  { id: 'd-about', platform: 'desktop', name: '关于', route: '/settings/about', file: 'src/pages/settings/subpages/about/index.vue' },
+  { id: 'd-terms', platform: 'desktop', name: '服务条款', route: '/settings/terms', file: 'src/pages/settings/subpages/legal/index.vue' },
+  { id: 'd-privacy', platform: 'desktop', name: '隐私政策', route: '/settings/privacy', file: 'src/pages/settings/subpages/legal/index.vue' },
+  { id: 'd-third', platform: 'desktop', name: '第三方许可', route: '/settings/third', file: 'src/pages/settings/subpages/legal/index.vue' },
   { id: 'd-home-dark', platform: 'desktop', name: '首页 · 深色', route: '/', theme: 'dark', file: 'src/pages/home/index.vue', base: 'd-home' },
 
   { id: 'w-home', platform: 'web', name: '首页', route: '/', file: 'src/pages/home/index.vue' },
@@ -123,11 +125,11 @@ const SCREENS = [
     route: `/convert?cat=${cat}`,
     file: 'src/pages/convert/index.vue',
   })),
-  { id: 'w-guide', platform: 'web', name: '使用说明', route: '/guide', file: 'src/pages/guide/index.vue' },
-  { id: 'w-feedback', platform: 'web', name: '问题反馈', route: '/feedback', file: 'src/pages/feedback/index.vue' },
-  { id: 'w-terms', platform: 'web', name: '服务条款', route: '/terms', file: 'src/pages/legal/index.vue' },
-  { id: 'w-privacy', platform: 'web', name: '隐私政策', route: '/privacy', file: 'src/pages/legal/index.vue' },
-  { id: 'w-third', platform: 'web', name: '第三方许可', route: '/third', file: 'src/pages/legal/index.vue' },
+  { id: 'w-guide', platform: 'web', name: '使用说明', route: '/settings/guide', file: 'src/pages/settings/subpages/guide/index.vue' },
+  { id: 'w-feedback', platform: 'web', name: '问题反馈', route: '/settings/feedback', file: 'src/pages/settings/subpages/feedback/index.vue' },
+  { id: 'w-terms', platform: 'web', name: '服务条款', route: '/settings/terms', file: 'src/pages/settings/subpages/legal/index.vue' },
+  { id: 'w-privacy', platform: 'web', name: '隐私政策', route: '/settings/privacy', file: 'src/pages/settings/subpages/legal/index.vue' },
+  { id: 'w-third', platform: 'web', name: '第三方许可', route: '/settings/third', file: 'src/pages/settings/subpages/legal/index.vue' },
 ];
 
 function seedScript(theme, scale, noConsent) {
@@ -326,6 +328,10 @@ try {
     const { ctx, page } = await open(browser, screen, theme, scale);
     const frame = FRAMES[screen.platform];
     try {
+      if (screen.voice) {
+        await page.getByRole('button', { name: '语音识别' }).click();
+        await page.waitForTimeout(160);
+      }
       if (screen.full) await expandToContent(page, frame.width);
       const size = await page.evaluate(() => ({
         w: document.documentElement.clientWidth,

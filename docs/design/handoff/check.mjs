@@ -50,7 +50,7 @@ const ok = (v, label) => {
   if (!v) failed.push(label);
 };
 
-ok((await page.locator('#pageCount').innerText()) === '27 页', '手机默认 27 页');
+ok((await page.locator('#pageCount').innerText()) === '28 页', '手机默认 28 页');
 ok((await page.locator('html').getAttribute('data-ui-theme')) === 'light', '交付站默认浅色');
 ok((await page.locator('.brand img').evaluate((el) => getComputedStyle(el).filter)) === 'none', '浅色下 Logo 为黑');
 await page.locator('#btnUiTheme').click();
@@ -59,7 +59,12 @@ ok((await page.locator('.brand img').evaluate((el) => getComputedStyle(el).filte
 await page.locator('#btnUiTheme').click();
 ok((await count('.nav-group')) === 4, '目录 4 组');
 ok((await count('[data-group="tools"] .page-item')) > 4, '工具组默认展开');
-ok((await count('.nav-subs .page-item')) === 10, '换算 10 个子页默认展开');
+ok((await count('[data-group="tools"] .nav-subs .page-item')) === 10, '换算 10 个子页默认展开');
+ok((await count('.page-item[data-page="smart-voice"]')) === 1, '智能识别语音模式在目录里');
+await page.locator('.page-item[data-page="smart-voice"]').click();
+await page.waitForTimeout(300);
+ok((await page.locator('.shotwrap img').getAttribute('src')).endsWith('m-smart-voice.png'), '切到语音模式快照');
+ok((await page.locator('#inspector').innerText()).includes('语音输入'), '右栏说明语音输入');
 
 await page.locator('[data-group-toggle="tools"]').click();
 ok((await count('[data-group="tools"] .page-item')) === 0, '工具组可收起');
@@ -81,12 +86,12 @@ ok((await page.locator('#inspector').innerText()).includes('面积'), '右栏切
 await page.locator('#pageFilter').fill('隐私');
 await page.waitForTimeout(300);
 ok((await count('.page-item')) === 1, '搜索「隐私」只剩 1 项');
-ok((await page.locator('#pageCount').innerText()) === '1 / 27 页', '搜索计数');
+ok((await page.locator('#pageCount').innerText()) === '1 / 28 页', '搜索计数');
 await page.locator('#pageFilter').fill('');
 await page.waitForTimeout(200);
 
 await page.locator('#platTabs button[data-plat="desktop"]').click();
-ok((await page.locator('#pageCount').innerText()) === '22 页', '桌面 22 页');
+ok((await page.locator('#pageCount').innerText()) === '23 页', '桌面 23 页');
 await page.locator('#platTabs button[data-plat="web"]').click();
 ok((await page.locator('#pageCount').innerText()) === '17 页', '网页 17 页');
 await page.locator('#platTabs button[data-plat="mobile"]').click();
